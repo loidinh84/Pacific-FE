@@ -1,6 +1,7 @@
-import { useRef, useState } from "react";
-import { Search, Camera, X } from "lucide-react";
+import { useRef, useState, useEffect } from "react";
+import { Search, Camera, Image as ImageIcon, X } from "lucide-react";
 import { useLanguage } from "../../hooks/useLanguage";
+import { useClickOutside } from "../../hooks/useClickOutside";
 
 const SUGGESTIONS = [
   { vi: "Sinh vật phát sáng ở biển sâu", en: "Bioluminescent deep sea fish" },
@@ -59,18 +60,34 @@ export function SearchHeroHeader({
 }) {
   const { t, language } = useLanguage();
   const isEn = language === "en";
-  const fileInputRef = useRef(null);
+  const albumInputRef = useRef(null);
+  const cameraInputRef = useRef(null);
+  const photoMenuRef = useRef(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [isPhotoMenuOpen, setIsPhotoMenuOpen] = useState(false);
   const [imageError, setImageError] = useState("");
+
+  useClickOutside(photoMenuRef, () => setIsPhotoMenuOpen(false));
+
+  useEffect(() => {
+    if (!isPhotoMenuOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") setIsPhotoMenuOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isPhotoMenuOpen]);
 
   const processSelectedFile = async (file) => {
     if (!file || !onImageSearch) return;
     setImageError("");
-    if (!/^image\/(jpeg|jpg|png|webp)$/i.test(file.type)) {
+    const isImageMime = file.type && file.type.startsWith("image/");
+    const isImageExt = /\.(jpe?g|png|webp|heic|heif|bmp|gif)$/i.test(file.name || "");
+    if (!isImageMime && !isImageExt) {
       setImageError(
         isEn
-          ? "Please choose a JPG, PNG, or WebP image."
-          : "Vui lòng chọn ảnh định dạng JPG, PNG hoặc WebP."
+          ? "Please choose a valid photo (JPG, PNG, WebP, or HEIC)."
+          : "Vui lòng chọn tệp hình ảnh hợp lệ (JPG, PNG, WebP hoặc ảnh chụp)."
       );
       return;
     }
@@ -128,15 +145,24 @@ export function SearchHeroHeader({
         }}
         onDragLeave={() => setIsDragging(false)}
         onDrop={handleDrop}
-        className="relative max-w-2xl mx-auto mb-4"
+        className="relative z-30 max-w-2xl mx-auto mb-4"
       >
         <input
-          ref={fileInputRef}
+          ref={albumInputRef}
           type="file"
-          accept="image/jpeg,image/png,image/webp"
+          accept="image/*"
           onChange={handleFileChange}
           className="hidden"
-          aria-label={isEn ? "Upload marine species photo" : "Tải ảnh sinh vật biển"}
+          aria-label={isEn ? "Choose photo from album" : "Chọn ảnh sinh vật biển từ album"}
+        />
+        <input
+          ref={cameraInputRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          onChange={handleFileChange}
+          className="hidden"
+          aria-label={isEn ? "Take marine species photo with camera" : "Chụp ảnh sinh vật biển bằng camera"}
         />
 
         <div
@@ -163,17 +189,76 @@ export function SearchHeroHeader({
             className="w-full py-3 sm:py-3.5 pl-10 sm:pl-11 pr-28 sm:pr-40 liquid-glass-strong rounded-xl text-xs sm:text-sm text-[#0f172a] placeholder:text-[#475569] focus:outline-none focus:border-[#0284c7] focus:ring-2 focus:ring-sky-500/15 transition-colors"
           />
 
-          <div className="absolute right-1.5 flex items-center gap-1 sm:gap-1.5 z-10">
+          <div className="absolute right-1.5 flex items-center gap-1 sm:gap-1.5 z-20">
             {onImageSearch && (
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={imageLoading}
-                title={isEn ? "Search by image (or paste/drop)" : "Tìm kiếm bằng hình ảnh (chọn, kéo thả hoặc dán Ctrl+V)"}
-                className="p-1.5 sm:p-2 rounded-lg text-[#475569] hover:text-[#0284c7] hover:bg-[#0f172a]/5 transition-colors cursor-pointer disabled:opacity-50"
-              >
-                <Camera size={17} />
-              </button>
+              <div className="relative" ref={photoMenuRef}>
+                <button
+                  type="button"
+                  onClick={() => setIsPhotoMenuOpen((prev) => !prev)}
+                  disabled={imageLoading}
+                  aria-expanded={isPhotoMenuOpen}
+                  aria-haspopup="menu"
+                  title={isEn ? "Search by photo or camera" : "Tìm kiếm bằng hình ảnh hoặc camera"}
+                  className={`p-1.5 sm:p-2 rounded-lg transition-colors cursor-pointer disabled:opacity-50 ${
+                    isPhotoMenuOpen
+                      ? "text-[#0284c7] bg-sky-600/12"
+                      : "text-[#475569] hover:text-[#0284c7] hover:bg-[#0f172a]/5"
+                  }`}
+                >
+                  <Camera size={17} />
+                </button>
+
+                {isPhotoMenuOpen && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 top-full mt-2 w-56 rounded-xl liquid-glass-strong p-1.5 z-40 text-left shadow-lg animate-in fade-in zoom-in-95 duration-150"
+                  >
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setIsPhotoMenuOpen(false);
+                        cameraInputRef.current?.click();
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left hover:bg-sky-600/10 transition-colors cursor-pointer"
+                    >
+                      <span className="w-8 h-8 rounded-lg bg-sky-600/10 text-[#0284c7] flex items-center justify-center shrink-0">
+                        <Camera size={15} />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-xs font-semibold text-[#0f172a]">
+                          {isEn ? "Take photo" : "Chụp bằng camera"}
+                        </span>
+                        <span className="block text-[11px] text-[#475569] truncate">
+                          {isEn ? "Open camera on phone" : "Mở camera trực tiếp"}
+                        </span>
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setIsPhotoMenuOpen(false);
+                        albumInputRef.current?.click();
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left hover:bg-sky-600/10 transition-colors cursor-pointer mt-0.5"
+                    >
+                      <span className="w-8 h-8 rounded-lg bg-slate-900/6 text-[#334155] flex items-center justify-center shrink-0">
+                        <ImageIcon size={15} />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-xs font-semibold text-[#0f172a]">
+                          {isEn ? "Choose from album" : "Chọn từ album"}
+                        </span>
+                        <span className="block text-[11px] text-[#475569] truncate">
+                          {isEn ? "Library, file, or Ctrl+V" : "Thư viện ảnh hoặc dán Ctrl+V"}
+                        </span>
+                      </span>
+                    </button>
+                  </div>
+                )}
+              </div>
             )}
             <button
               type="submit"
