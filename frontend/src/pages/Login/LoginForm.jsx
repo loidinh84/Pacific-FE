@@ -9,6 +9,8 @@ import { FloatingInput } from "../../components/ui/FloatingInput";
 import { SocialLoginButtons } from "../../components/ui/SocialLoginButtons";
 import { ForgotPasswordModal } from "../../components/auth/ForgotPasswordModal";
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/api";
+
 export function LoginForm() {
   const { t, language } = useLanguage();
   const navigate = useNavigate();
@@ -28,8 +30,37 @@ export function LoginForm() {
 
   const hasProcessedCodeRef = useRef(false);
 
-  // Xử lý xác thực GitHub
+  // Xử lý xác thực email (verifyToken) hoặc GitHub OAuth (?code=...)
   useEffect(() => {
+    const verifyToken = searchParams.get("verifyToken");
+    if (verifyToken && !hasProcessedCodeRef.current) {
+      hasProcessedCodeRef.current = true;
+      window.history.replaceState({}, document.title, window.location.pathname);
+      axios
+        .post(`${API_BASE_URL}/auth/verify-email`, { token: verifyToken })
+        .then((res) => {
+          setSuccessMessage(
+            localizeMessage(
+              res.data?.message,
+              language,
+              language === "en" ? "Email verified successfully!" : "Xác thực email thành công!"
+            )
+          );
+        })
+        .catch((err) => {
+          setErrorMessage(
+            localizeMessage(
+              err,
+              language,
+              language === "en"
+                ? "Email verification link is invalid or expired."
+                : "Liên kết xác thực email không hợp lệ hoặc đã hết hạn."
+            )
+          );
+        });
+      return;
+    }
+
     const code = searchParams.get("code");
     if (code && !hasProcessedCodeRef.current) {
       hasProcessedCodeRef.current = true;
@@ -42,7 +73,7 @@ export function LoginForm() {
       setSuccessMessage(t("auth.githubAuthLoading", "Đang xác thực tài khoản GitHub..."));
 
       axios
-        .post("/api/auth/github", { code })
+        .post(`${API_BASE_URL}/auth/github`, { code })
         .then((res) => {
           if (res.data?.token) {
             localStorage.setItem("pacific_token", res.data.token);
@@ -85,7 +116,7 @@ export function LoginForm() {
     setIsLoading(true);
 
     try {
-      const res = await axios.post("/api/auth/login", { email, password });
+      const res = await axios.post(`${API_BASE_URL}/auth/login`, { email, password });
       
       // Save token and user info
       if (res.data?.token) {

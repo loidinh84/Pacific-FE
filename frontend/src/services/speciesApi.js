@@ -253,11 +253,15 @@ export const uploadMediaFile = async (file) => {
       reader.readAsDataURL(file);
     });
 
-    const response = await axios.post(`${API_BASE_URL}/upload`, {
-      filename: file.name,
-      fileData: base64,
-      mimeType: file.type,
-    });
+    const response = await axios.post(
+      `${API_BASE_URL}/upload`,
+      {
+        filename: file.name,
+        fileData: base64,
+        mimeType: file.type,
+      },
+      getAuthHeaders()
+    );
 
     return response.data;
   } catch (error) {

@@ -9,7 +9,9 @@ export function LoginBrandPanel() {
     try {
       const saved = localStorage.getItem("pacific_system_settings");
       if (saved) return JSON.parse(saved)?.general?.websiteName || "Pacific";
-    } catch (_) {}
+    } catch {
+      // ignore malformed localStorage settings
+    }
     return "Pacific";
   })();
 

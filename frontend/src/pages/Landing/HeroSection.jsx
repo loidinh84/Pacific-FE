@@ -3,7 +3,7 @@ import { Compass, Search } from "lucide-react";
 import { useLanguage } from "../../hooks/useLanguage";
 
 export default function HeroSection() {
-  const { language, t } = useLanguage();
+  const { t } = useLanguage();
 
   return (
     <section

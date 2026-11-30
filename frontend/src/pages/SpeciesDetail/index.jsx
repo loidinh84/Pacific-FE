@@ -187,7 +187,7 @@ export default function SpeciesDetail() {
             fallbackPng ||
             null;
 
-          let gallery = [];
+          let gallery;
           if (apiGallery.length > 0) {
             gallery = fallbackPng && !apiGallery.includes(fallbackPng)
               ? [fallbackPng, ...apiGallery]

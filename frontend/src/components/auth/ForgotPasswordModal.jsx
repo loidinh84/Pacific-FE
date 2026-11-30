@@ -4,6 +4,8 @@ import axios from "axios";
 import { useLanguage } from "../../hooks/useLanguage";
 import { localizeMessage } from "../../utils/errorTranslator";
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/api";
+
 export function ForgotPasswordModal({ isOpen, onClose }) {
   const { t, language } = useLanguage();
   const [email, setEmail] = useState("");
@@ -21,7 +23,7 @@ export function ForgotPasswordModal({ isOpen, onClose }) {
 
     try {
       // Gọi API khôi phục mật khẩu
-      const res = await axios.post("/api/auth/forgot-password", { email });
+      const res = await axios.post(`${API_BASE_URL}/auth/forgot-password`, { email });
       setStatusMessage({
         type: "success",
         text: localizeMessage(

@@ -21,12 +21,10 @@ export default function SpeciesSection() {
   const { language, t } = useLanguage();
   const isEn = language === "en";
   const [speciesList, setSpeciesList] = useState(SPECIES_DATA);
-  const [isLoading, setIsLoading] = useState(false);
 
   // Load Featured Species List on Mount
   useEffect(() => {
     let isMounted = true;
-    setIsLoading(true);
 
     fetchSpeciesList({ limit: 4, sortBy: "views" })
       .then((res) => {
@@ -77,9 +75,6 @@ export default function SpeciesSection() {
       })
       .catch(() => {
         // Fallback giữ nguyên SPECIES_DATA
-      })
-      .finally(() => {
-        if (isMounted) setIsLoading(false);
       });
 
     return () => {

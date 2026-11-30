@@ -5,7 +5,7 @@ import { useLanguage } from "../../hooks/useLanguage";
 import { localizeMessage } from "../../utils/errorTranslator";
 
 export default function GeneralTab({ user, onOpenEditModal, onProfileUpdated }) {
-  const { language, t } = useLanguage();
+  const { language } = useLanguage();
   const isEn = language === "en";
   // State for Email Change Card
   const [newEmail, setNewEmail] = useState("");

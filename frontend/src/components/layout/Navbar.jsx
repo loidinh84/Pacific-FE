@@ -47,10 +47,11 @@ export default function Navbar() {
     }
   };
 
-  // Tự động đóng menu mobile khi chuyển trang, bấm phím Escape hoặc mở rộng sang desktop
-  useEffect(() => {
-    setIsMobileOpen(false);
-  }, [location.pathname]);
+  const [prevPathname, setPrevPathname] = useState(location.pathname);
+  if (location.pathname !== prevPathname) {
+    setPrevPathname(location.pathname);
+    if (isMobileOpen) setIsMobileOpen(false);
+  }
 
   useEffect(() => {
     if (!isMobileOpen) return;

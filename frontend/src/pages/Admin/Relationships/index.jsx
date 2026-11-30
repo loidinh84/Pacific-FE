@@ -254,7 +254,7 @@ export default function RelationshipsManagement() {
         setRelationships(res.data);
         setTotal(res.pagination?.total || 0);
       }
-    } catch (err) {
+    } catch {
       showError("Không thể tải danh sách quan hệ sinh thái");
     } finally {
       setLoading(false);
@@ -262,7 +262,14 @@ export default function RelationshipsManagement() {
   };
 
   useEffect(() => {
-    loadData();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadData();
+    });
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, selectedType]);
 
   // Tải danh sách sinh vật phục vụ dropdown

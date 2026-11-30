@@ -82,7 +82,9 @@ export const initSystemBranding = () => {
         updateDocumentMetaSEO(parsed.general);
       }
     }
-  } catch (_) {}
+  } catch {
+    // ignore malformed localStorage settings
+  }
 
   // Lắng nghe sự kiện cập nhật cấu hình toàn cục
   window.addEventListener("pacific_settings_update", (e) => {

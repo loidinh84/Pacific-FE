@@ -1,4 +1,3 @@
-import React from "react";
 import ErrorLayout from "./ErrorLayout";
 import { useLanguage } from "../../hooks/useLanguage";
 

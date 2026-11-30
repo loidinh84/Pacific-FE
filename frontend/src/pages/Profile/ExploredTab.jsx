@@ -30,7 +30,14 @@ export default function ExploredTab() {
   };
 
   useEffect(() => {
-    loadExplored(1);
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadExplored(1);
+    });
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

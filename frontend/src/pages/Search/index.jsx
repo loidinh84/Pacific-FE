@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { useSearchParams, useNavigationType } from "react-router-dom";
 import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
@@ -85,18 +85,92 @@ export default function Search() {
     }
   }, [urlQuery]);
 
+  const searchTermRef = useRef(searchTerm);
+  useEffect(() => {
+    searchTermRef.current = searchTerm;
+  }, [searchTerm]);
+
+  const executeSemanticSearch = useCallback(
+    async (queryText, options = {}) => {
+      const q = (queryText ?? searchTermRef.current ?? "").trim();
+      setImagePreview(null);
+
+      // Hủy mọi truy vấn cũ đang bay để tránh ghi đè kết quả chập chờn
+      if (semanticAbortRef.current) {
+        semanticAbortRef.current.abort();
+        semanticAbortRef.current = null;
+      }
+
+      if (!q || q.length < 2) {
+        lastExecutedSemanticRef.current = "";
+        setSemanticResults(null);
+        setSemanticQuery("");
+        setSemanticLoading(false);
+        return;
+      }
+
+      const requestId = ++semanticRequestIdRef.current;
+      const controller = new AbortController();
+      semanticAbortRef.current = controller;
+
+      lastExecutedSemanticRef.current = q;
+      setSemanticLoading(true);
+      setSemanticQuery(q);
+      try {
+        const res = await searchSemantic(q, controller.signal);
+        if (res?.canceled || requestId !== semanticRequestIdRef.current) {
+          return;
+        }
+        if (res && res.success) {
+          setSemanticResults(res);
+          if (!options.skipScroll && res.data && res.data.length > 0) {
+            setTimeout(() => {
+              document
+                .getElementById("search-results")
+                ?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }, 100);
+          }
+        } else {
+          setSemanticResults(null);
+        }
+      } catch (e) {
+        if (requestId !== semanticRequestIdRef.current) return;
+        console.warn("Lỗi semantic search:", e);
+        setSemanticResults(null);
+      } finally {
+        if (requestId === semanticRequestIdRef.current) {
+          setSemanticLoading(false);
+        }
+      }
+    },
+    []
+  );
+
   // Tự động kích hoạt Tìm kiếm Ngữ nghĩa khi truy cập trang với ?q=... từ Landing, F5 hoặc Back
   useEffect(() => {
     const trimmed = urlQuery.trim();
     if (trimmed.length >= 2 && trimmed !== lastExecutedSemanticRef.current) {
-      executeSemanticSearch(trimmed, { skipScroll: true });
+      let active = true;
+      Promise.resolve().then(() => {
+        if (active) executeSemanticSearch(trimmed, { skipScroll: true });
+      });
+      return () => {
+        active = false;
+      };
     } else if (!trimmed && lastExecutedSemanticRef.current) {
       lastExecutedSemanticRef.current = "";
-      setSemanticResults(null);
-      setSemanticQuery("");
+      let active = true;
+      Promise.resolve().then(() => {
+        if (active) {
+          setSemanticResults(null);
+          setSemanticQuery("");
+        }
+      });
+      return () => {
+        active = false;
+      };
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [urlQuery]);
+  }, [urlQuery, executeSemanticSearch]);
 
   // Hủy request semantic còn treo khi rời trang
   useEffect(() => {
@@ -319,59 +393,6 @@ export default function Search() {
     }
     return activeCatalog;
   }, [semanticResults, activeCatalog, selectedCategory, sortBy, rawSortParam, language]);
-
-  const executeSemanticSearch = async (queryText, options = {}) => {
-    const q = (queryText ?? searchTerm ?? "").trim();
-    setImagePreview(null);
-
-    // Hủy mọi truy vấn cũ đang bay để tránh ghi đè kết quả chập chờn
-    if (semanticAbortRef.current) {
-      semanticAbortRef.current.abort();
-      semanticAbortRef.current = null;
-    }
-
-    if (!q || q.length < 2) {
-      lastExecutedSemanticRef.current = "";
-      setSemanticResults(null);
-      setSemanticQuery("");
-      setSemanticLoading(false);
-      return;
-    }
-
-    const requestId = ++semanticRequestIdRef.current;
-    const controller = new AbortController();
-    semanticAbortRef.current = controller;
-
-    lastExecutedSemanticRef.current = q;
-    setSemanticLoading(true);
-    setSemanticQuery(q);
-    try {
-      const res = await searchSemantic(q, controller.signal);
-      if (res?.canceled || requestId !== semanticRequestIdRef.current) {
-        return;
-      }
-      if (res && res.success) {
-        setSemanticResults(res);
-        if (!options.skipScroll && res.data && res.data.length > 0) {
-          setTimeout(() => {
-            document
-              .getElementById("search-results")
-              ?.scrollIntoView({ behavior: "smooth", block: "start" });
-          }, 100);
-        }
-      } else {
-        setSemanticResults(null);
-      }
-    } catch (e) {
-      if (requestId !== semanticRequestIdRef.current) return;
-      console.warn("Lỗi semantic search:", e);
-      setSemanticResults(null);
-    } finally {
-      if (requestId === semanticRequestIdRef.current) {
-        setSemanticLoading(false);
-      }
-    }
-  };
 
   const handleImageSearch = async ({ previewUrl, imageBase64, mimeType }) => {
     setImagePreview(previewUrl);

@@ -295,7 +295,7 @@ export default function SpeciesManagement() {
     return () => {
       ignore = true;
     };
-  }, [refreshKey, page, perPage, sortBy, sortOrder, selectedGroupId]);
+  }, [refreshKey, page, perPage, sortBy, sortOrder, selectedGroupId, showToast]);
 
   // Filtered & Client-Sorted Species
   const filteredList = useMemo(() => {

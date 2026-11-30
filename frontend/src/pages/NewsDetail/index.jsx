@@ -79,7 +79,9 @@ export default function NewsDetail() {
       try {
         const saved = localStorage.getItem("pacific_system_settings");
         if (saved) brandName = JSON.parse(saved)?.general?.websiteName || brandName;
-      } catch (_) {}
+      } catch {
+        // ignore malformed localStorage settings
+      }
       setPageMeta(
         `${article.title} | ${t("news.pageTitle")} - ${brandName}`,
         article.excerpt || t("news.metaDescription")

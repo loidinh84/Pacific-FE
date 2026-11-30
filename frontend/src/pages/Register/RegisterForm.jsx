@@ -7,6 +7,8 @@ import { localizeMessage } from "../../utils/errorTranslator";
 import { FloatingInput } from "../../components/ui/FloatingInput";
 import { SocialLoginButtons } from "../../components/ui/SocialLoginButtons";
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/api";
+
 export function RegisterForm() {
   const { t, language } = useLanguage();
   const navigate = useNavigate();
@@ -40,7 +42,7 @@ export function RegisterForm() {
     setIsLoading(true);
 
     try {
-      const res = await axios.post("/api/auth/register", {
+      const res = await axios.post(`${API_BASE_URL}/auth/register`, {
         fullName,
         email,
         password,

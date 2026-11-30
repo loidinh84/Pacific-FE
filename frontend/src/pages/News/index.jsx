@@ -48,7 +48,9 @@ export default function News() {
     try {
       const saved = localStorage.getItem("pacific_system_settings");
       if (saved) brandName = JSON.parse(saved)?.general?.websiteName || brandName;
-    } catch (_) {}
+    } catch {
+      // ignore malformed localStorage settings
+    }
     setPageMeta(
       `${t("news.pageTitle")} | ${brandName}`,
       t("news.metaDescription")
@@ -77,7 +79,13 @@ export default function News() {
   }, []);
 
   useEffect(() => {
-    loadInitialData();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadInitialData();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadInitialData]);
 
   // 2. Tải danh sách bài viết theo bộ lọc
@@ -124,12 +132,18 @@ export default function News() {
         setIsLoadingMore(false);
       }
     },
-    [selectedCategory, submittedSearch, sortBy]
+    [selectedCategory, submittedSearch, sortBy, language]
   );
 
   // Tải lại bài viết khi bộ lọc thay đổi
   useEffect(() => {
-    loadArticles(1, false);
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadArticles(1, false);
+    });
+    return () => {
+      active = false;
+    };
   }, [loadArticles]);
 
   const handleSearchSubmit = (e) => {

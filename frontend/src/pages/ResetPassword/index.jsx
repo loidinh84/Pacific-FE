@@ -7,6 +7,8 @@ import Footer from "../../components/layout/Footer";
 import { useLanguage } from "../../hooks/useLanguage";
 import { localizeMessage } from "../../utils/errorTranslator";
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/api";
+
 /* Background bubbles */
 const BUBBLES = [
   { size: "w-2.5 h-2.5", left: "left-[12%]", delay: "0s", duration: "8s" },
@@ -55,7 +57,7 @@ export default function ResetPassword() {
     setStatus(null);
 
     try {
-      const res = await axios.post("/api/auth/reset-password", {
+      const res = await axios.post(`${API_BASE_URL}/auth/reset-password`, {
         token,
         newPassword,
       });

@@ -178,7 +178,9 @@ export function stopSpeciesSound() {
   if (currentAbortController) {
     try {
       currentAbortController.abort();
-    } catch (_) {}
+    } catch {
+      // ignore abort errors
+    }
     currentAbortController = null;
   }
 
@@ -186,7 +188,9 @@ export function stopSpeciesSound() {
     try {
       activeAudioElement.pause();
       activeAudioElement.currentTime = 0;
-    } catch (_) {}
+    } catch {
+      // ignore pause errors
+    }
     activeAudioElement = null;
   }
 
@@ -194,7 +198,9 @@ export function stopSpeciesSound() {
     try {
       osc.stop();
       osc.disconnect();
-    } catch (_) {}
+    } catch {
+      // ignore oscillator stop errors
+    }
   });
   activeOscillators = [];
 }

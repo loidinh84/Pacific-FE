@@ -1218,6 +1218,7 @@ export default function LocationsManagement() {
     sortBy,
     sortOrder,
     debouncedSearch,
+    showToast,
     filterFeatured,
     filterZone,
   ]);

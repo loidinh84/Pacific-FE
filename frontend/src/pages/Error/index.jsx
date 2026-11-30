@@ -1,4 +1,3 @@
-import React from "react";
 import { useParams } from "react-router-dom";
 import ErrorLayout from "./ErrorLayout";
 import NotFound from "./NotFound";

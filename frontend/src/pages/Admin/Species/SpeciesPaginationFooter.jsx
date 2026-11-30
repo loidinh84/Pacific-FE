@@ -7,7 +7,6 @@ export default function SpeciesPaginationFooter({
   page = 1,
   totalPages = 1,
   totalCount = 0,
-  filteredCount = 0,
   perPage = 20,
   onPageChange = () => {},
   onPerPageChange = () => {},

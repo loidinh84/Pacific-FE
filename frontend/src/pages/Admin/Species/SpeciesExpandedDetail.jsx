@@ -31,22 +31,23 @@ export default function SpeciesExpandedDetail({
     if (!selectedSpecies?.id || activeDetailTab !== "stats") return;
 
     let isMounted = true;
-    setLoadingViews(true);
-    fetchAdminSpeciesViews(selectedSpecies.id, 7)
-      .then((res) => {
+    const loadViews = async () => {
+      setLoadingViews(true);
+      try {
+        const res = await fetchAdminSpeciesViews(selectedSpecies.id, 7);
         if (!isMounted) return;
         if (res?.success && Array.isArray(res.data)) {
           setDailyViews(res.data);
         } else {
           setDailyViews([]);
         }
-      })
-      .catch(() => {
+      } catch {
         if (isMounted) setDailyViews([]);
-      })
-      .finally(() => {
+      } finally {
         if (isMounted) setLoadingViews(false);
-      });
+      }
+    };
+    Promise.resolve().then(loadViews);
 
     return () => {
       isMounted = false;

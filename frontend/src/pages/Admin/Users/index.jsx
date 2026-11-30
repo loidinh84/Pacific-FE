@@ -1047,7 +1047,7 @@ const UserDetailModal = ({
                               <span className={`text-xs font-semibold ${statusColor(c.status)}`}>
                                 {c.status === "visible" ? "• Hiển thị" : c.status === "hidden" ? "• Ẩn" : `• ${c.status}`}
                                 {c.reportCount > 0 && (
-                                  <span className="ml-2 text-rose-400">⚠ {c.reportCount} báo cáo</span>
+                                  <span className="ml-2 text-rose-400">({c.reportCount} báo cáo)</span>
                                 )}
                               </span>
                               <span className="text-[11px] text-slate-500 shrink-0">
@@ -1701,12 +1701,12 @@ export default function UsersManagement() {
           }`}
         >
           <option value="all" className={isDark ? "bg-[#0f172a] text-white" : ""}>Tất cả vai trò</option>
-          <option value="super_admin" className={isDark ? "bg-[#0f172a] text-white" : ""}>👑 Tổng quản trị</option>
-          <option value="admin" className={isDark ? "bg-[#0f172a] text-white" : ""}>🛡️ Quản trị viên</option>
-          <option value="moderator" className={isDark ? "bg-[#0f172a] text-white" : ""}>🌿 Biên tập viên</option>
-          <option value="expert" className={isDark ? "bg-[#0f172a] text-white" : ""}>🔬 Chuyên gia biển</option>
-          <option value="top_fan" className={isDark ? "bg-[#0f172a] text-white" : ""}>🌟 Fan cứng đại dương</option>
-          <option value="user" className={isDark ? "bg-[#0f172a] text-white" : ""}>🤿 Thành viên khám phá</option>
+          <option value="super_admin" className={isDark ? "bg-[#0f172a] text-white" : ""}>Tổng quản trị</option>
+          <option value="admin" className={isDark ? "bg-[#0f172a] text-white" : ""}>Quản trị viên</option>
+          <option value="moderator" className={isDark ? "bg-[#0f172a] text-white" : ""}>Biên tập viên</option>
+          <option value="expert" className={isDark ? "bg-[#0f172a] text-white" : ""}>Chuyên gia biển</option>
+          <option value="top_fan" className={isDark ? "bg-[#0f172a] text-white" : ""}>Fan cứng đại dương</option>
+          <option value="user" className={isDark ? "bg-[#0f172a] text-white" : ""}>Thành viên khám phá</option>
         </select>
 
         {/* Status filter */}

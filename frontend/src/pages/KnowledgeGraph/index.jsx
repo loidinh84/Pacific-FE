@@ -162,7 +162,7 @@ export default function KnowledgeGraph() {
       const gId = Number(node.groupId || 1);
       const name = (node.name || "").toLowerCase();
 
-      let baseTrophic = 3.0;
+      let baseTrophic;
       if (gId === 5) {
         baseTrophic = 1.0;
       } else if (gId === 4) {
@@ -212,7 +212,7 @@ export default function KnowledgeGraph() {
       const nId = node.id.toString();
       const rawTL = trophicMap.get(nId) || 3.0;
 
-      let tier = 3;
+      let tier;
       if (rawTL >= 4.4) tier = 5;
       else if (rawTL >= 3.6) tier = 4;
       else if (rawTL >= 2.5) tier = 3;

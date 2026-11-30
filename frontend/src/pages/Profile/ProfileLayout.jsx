@@ -45,7 +45,14 @@ export default function ProfileLayout() {
   };
 
   useEffect(() => {
-    loadUserData();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadUserData();
+    });
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleProfileUpdated = (updatedUser) => {

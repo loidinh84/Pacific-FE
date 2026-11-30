@@ -1,24 +1,27 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { X, Camera, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
-import { updateMyProfile, updateAvatar } from "../../services/userService";
+import { updateMyProfile } from "../../services/userService";
 import { useLanguage } from "../../hooks/useLanguage";
 import { localizeMessage } from "../../utils/errorTranslator";
 
 export default function EditProfileModal({ isOpen, onClose, user, onProfileUpdated }) {
   const { language, t } = useLanguage();
   const isEn = language === "en";
-  const [fullName, setFullName] = useState("");
-  const [bio, setBio] = useState("");
-  const [phoneNumber, setPhoneNumber] = useState("");
-  const [dateOfBirth, setDateOfBirth] = useState("");
-  const [avatarUrl, setAvatarUrl] = useState("");
-  const [avatarPreview, setAvatarPreview] = useState("");
+  const [fullName, setFullName] = useState(user?.fullName || "");
+  const [bio, setBio] = useState(user?.bio || "");
+  const [phoneNumber, setPhoneNumber] = useState(user?.phoneNumber || "");
+  const [dateOfBirth, setDateOfBirth] = useState(user?.dateOfBirth ? user.dateOfBirth.split("T")[0] : "");
+  const [avatarUrl, setAvatarUrl] = useState(user?.avatar || "");
+  const [avatarPreview, setAvatarPreview] = useState(user?.avatar || "");
 
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
-  useEffect(() => {
+  const syncKey = `${isOpen ? "1" : "0"}::${user?.id || ""}::${user?.updatedAt || ""}`;
+  const [prevSyncKey, setPrevSyncKey] = useState(syncKey);
+  if (syncKey !== prevSyncKey) {
+    setPrevSyncKey(syncKey);
     if (user) {
       setFullName(user.fullName || "");
       setBio(user.bio || "");
@@ -29,7 +32,7 @@ export default function EditProfileModal({ isOpen, onClose, user, onProfileUpdat
     }
     setErrorMessage("");
     setSuccessMessage("");
-  }, [user, isOpen]);
+  }
 
   if (!isOpen) return null;
 

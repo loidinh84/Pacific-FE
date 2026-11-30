@@ -124,7 +124,13 @@ export default function FeedbackManagement() {
   }, [page, limit, debouncedSearch, userTypeFilter, showToast, isEn, language]);
 
   useEffect(() => {
-    loadFeedback();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadFeedback();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadFeedback]);
 
   // Handle Delete

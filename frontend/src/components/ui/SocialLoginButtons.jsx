@@ -5,12 +5,14 @@ import axios from "axios";
 import { useLanguage } from "../../hooks/useLanguage";
 import { localizeMessage } from "../../utils/errorTranslator";
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/api";
+
 export function SocialLoginButtons() {
   const { language } = useLanguage();
 
   const handleGoogleSuccess = async (tokenResponse) => {
     try {
-      const res = await axios.post("/api/auth/google", {
+      const res = await axios.post(`${API_BASE_URL}/auth/google`, {
         accessToken: tokenResponse.access_token,
       });
 

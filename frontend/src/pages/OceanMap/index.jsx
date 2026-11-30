@@ -29,6 +29,15 @@ import {
   RED_LIST_COLORS,
 } from "./oceanMapData";
 import { fetchMapDistribution } from "../../services/speciesApi";
+import clownfishFallbackImg from "../../assets/creatures/clownfish.png";
+
+const escapeHtml = (value) =>
+  String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 
 export default function OceanMap() {
   const { language } = useLanguage();
@@ -65,9 +74,19 @@ export default function OceanMap() {
   const creatureLayerGroupRef = useRef(null);
   const zoneLayerGroupRef = useRef(null);
   const creatureMarkersMapRef = useRef({});
+  const renderCreatureLayersRef = useRef(null);
+  const isEnRef = useRef(isEn);
+  const hasAppliedDeepLinkRef = useRef(false);
 
   const zoneQuery = searchParams.get("zone");
   const speciesQuery = searchParams.get("species");
+  const initialLatParam = searchParams.get("lat");
+  const initialLngParam = searchParams.get("lng");
+  const initialZoomParam = searchParams.get("zoom");
+
+  useEffect(() => {
+    isEnRef.current = isEn;
+  }, [isEn]);
 
   // Kéo chuột và cuộn mượt cho thanh danh mục sinh vật
   const categoryScrollRef = useRef(null);
@@ -187,26 +206,37 @@ export default function OceanMap() {
   const createCreaturePopupHtml = useCallback(
     (creature) => {
       const categoryColor = CATEGORY_COLORS[creature.groupId] || "#0284c7";
-      const redListCode = creature.redList || "LC";
-      const redListColor = RED_LIST_COLORS[redListCode] || "#10b981";
-      const creatureName = isEn ? creature.nameEn : creature.nameVi;
+      const redListCode = escapeHtml(creature.redList || "LC");
+      const redListColor = RED_LIST_COLORS[creature.redList || "LC"] || "#10b981";
+      const creatureName = escapeHtml(isEn ? creature.nameEn : creature.nameVi);
+      const sciName = escapeHtml(creature.sciName);
+      const groupName = escapeHtml(creature.groupName || (isEn ? "Marine Species" : "Sinh vật biển"));
+      const coordDec = escapeHtml(
+        creature.coordDecimal || `${creature.lat.toFixed(3)}° B, ${creature.lng.toFixed(3)}° Đ`
+      );
+      const coordText = creature.coordText ? escapeHtml(creature.coordText) : "";
+      const zoneNameVi = escapeHtml(creature.zoneNameVi);
+      const depth = escapeHtml(creature.depth);
+      const conservationName = escapeHtml(creature.conservationName || creature.redList || "LC");
+      const imgSrc = escapeHtml(creature.image || clownfishFallbackImg);
+      const slug = encodeURIComponent(creature.slug || creature.id);
 
       return `
         <div style="font-family: inherit; color: #0f172a; min-width: 240px; max-width: 280px; padding: 2px;">
           <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
             <div style="width: 44px; height: 44px; border-radius: 10px; background: #ffffff; border: 2px solid ${categoryColor}; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
-              <img src="${creature.image || '/assets/creatures/clownfish.png'}" alt="${creatureName}" style="width: 100%; height: 100%; object-fit: cover;" />
+              <img src="${imgSrc}" alt="${creatureName}" style="width: 100%; height: 100%; object-fit: cover;" />
             </div>
             <div style="flex: 1; min-width: 0;">
               <div style="font-size: 13px; font-weight: 700; color: #0f172a; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                 ${creatureName}
               </div>
               <div style="font-size: 10.5px; color: #64748b; font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                ${creature.sciName}
+                ${sciName}
               </div>
               <div style="margin-top: 3px; display: flex; align-items: center; gap: 4px;">
                 <span style="display: inline-block; font-size: 9.5px; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: ${categoryColor}18; color: ${categoryColor};">
-                  ${creature.groupName || (isEn ? "Marine Species" : "Sinh vật biển")}
+                  ${groupName}
                 </span>
                 <span style="display: inline-block; font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: ${redListColor}18; color: ${redListColor}; border: 1px solid ${redListColor}40;">
                   ${redListCode}
@@ -219,36 +249,36 @@ export default function OceanMap() {
             <div style="display: flex; justify-content: space-between; color: #475569;">
               <span>${isEn ? "Coordinates" : "Tọa độ"}</span>
               <span style="font-family: monospace; font-weight: 700; color: #0284c7;">
-                ${creature.coordDecimal || `${creature.lat.toFixed(3)}° B, ${creature.lng.toFixed(3)}° Đ`}
+                ${coordDec}
               </span>
             </div>
             ${
-              creature.coordText
+              coordText
                 ? `
             <div style="text-align: right; font-size: 9.5px; font-family: monospace; color: #64748b;">
-              ${creature.coordText}
+              ${coordText}
             </div>
             `
                 : ""
             }
             <div style="display: flex; justify-content: space-between; color: #475569; margin-top: 2px;">
               <span>${isEn ? "Habitat" : "Vùng cư ngụ"}</span>
-              <span style="font-weight: 600; color: #0f172a;">${creature.zoneNameVi}</span>
+              <span style="font-weight: 600; color: #0f172a;">${zoneNameVi}</span>
             </div>
             <div style="display: flex; justify-content: space-between; color: #475569;">
               <span>${isEn ? "Depth" : "Tầng độ sâu"}</span>
-              <span style="font-weight: 600; color: #0f172a;">${creature.depth}</span>
+              <span style="font-weight: 600; color: #0f172a;">${depth}</span>
             </div>
             <div style="display: flex; justify-content: space-between; color: #475569;">
               <span>${isEn ? "Red List Status" : "Sách Đỏ / Bảo tồn"}</span>
               <span style="font-weight: 700; color: ${redListColor}; font-size: 10.5px;">
-                ${creature.conservationName || redListCode}
+                ${conservationName}
               </span>
             </div>
           </div>
 
           <a
-            href="/species/${creature.slug}"
+            href="/species/${slug}"
             style="display: block; text-align: center; margin-top: 8px; padding: 6px 12px; background: #0284c7; color: #ffffff; border-radius: 6px; font-size: 11px; font-weight: 600; text-decoration: none; transition: background 0.15s ease;"
           >
             ${isEn ? "View Species Profile →" : "Xem hồ sơ sinh vật →"}
@@ -271,11 +301,13 @@ export default function OceanMap() {
 
     if (!showCreatures || creaturesList.length === 0) return;
 
-    // Lọc theo danh mục được chọn VÀ tình trạng Sách Đỏ
+    // Lọc theo danh mục được chọn VÀ tình trạng Sách Đỏ + cắt theo khung nhìn để giữ mượt 60fps
+    const paddedBounds = map.getBounds().pad(0.25);
     const visibleSpecies = creaturesList.filter((c) => {
       const matchCategory = selectedCategory === "all" || c.groupId === selectedCategory;
       const matchRedList = selectedRedList === "all" || c.redList === selectedRedList;
-      return matchCategory && matchRedList;
+      if (!matchCategory || !matchRedList) return false;
+      return paddedBounds.contains([c.lat, c.lng]);
     });
 
     if (visibleSpecies.length === 0) return;
@@ -287,10 +319,6 @@ export default function OceanMap() {
     });
 
     const currentZoom = map.getZoom();
-    // Ngưỡng gom cụm động thích ứng theo cấp độ zoom:
-    // - Zoom <= 6 (toàn cảnh Biển Đông): 48px -> gom thành các phân vùng hải dương học lớn
-    // - Zoom 7 - 9: 32px
-    // - Zoom >= 10: Tự động tách từng loài thành cánh hoa / nan hoa (spiderfy 22px), không còn hiển thị avatar kèm số (2), (3), (4) đè nén nữa
     const CLUSTER_THRESHOLD_PX = currentZoom >= 10 ? 22 : currentZoom >= 8 ? 32 : 46;
 
     const clusters = [];
@@ -314,12 +342,11 @@ export default function OceanMap() {
 
       if (group.length === 1) {
         clusters.push({ isCluster: false, creature: group[0] });
-      } else if (currentZoom >= 10) {
-        // Cấp độ zoom cận cảnh (>=10): Tản đều các loài theo nan hoa (spiderfy), mỗi loài là 1 avatar độc lập
+      } else if (currentZoom >= 10 && group.length <= 16) {
         const sumLat = group.reduce((s, item) => s + item.lat, 0);
         const sumLng = group.reduce((s, item) => s + item.lng, 0);
         const centerPt = map.latLngToContainerPoint([sumLat / group.length, sumLng / group.length]);
-        const spreadRadiusPx = group.length <= 3 ? 20 : Math.min(36, 16 + group.length * 3);
+        const spreadRadiusPx = group.length <= 3 ? 20 : Math.min(44, 18 + group.length * 2.5);
 
         group.forEach((sp, idx) => {
           const angle = (2 * Math.PI * idx) / group.length - Math.PI / 2;
@@ -351,12 +378,11 @@ export default function OceanMap() {
       }
     }
 
-    // Vẽ các cụm hoặc từng loài độc lập dưới dạng pin tròn gọn gàng (không chữ rườm rà trên bản đồ)
+    // Vẽ các cụm hoặc từng loài độc lập dưới dạng pin tròn gọn gàng
     clusters.forEach((item) => {
       if (item.isCluster) {
-        // TRƯỜNG HỢP 1: Cụm từ 2 loài trở lên -> Pin tròn 38px kèm huy hiệu số lượng nhỏ gọn góc trên
-        const representativePhoto =
-          item.species[0]?.image || "/assets/creatures/clownfish.png";
+        const representativePhoto = escapeHtml(item.species[0]?.image || clownfishFallbackImg);
+        const safeName = escapeHtml(item.name);
 
         const clusterHtml = `
           <div class="ocean-cluster-pin" style="
@@ -382,7 +408,7 @@ export default function OceanMap() {
             ">
               <img
                 src="${representativePhoto}"
-                alt="${item.name}"
+                alt="${safeName}"
                 style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;"
               />
             </div>
@@ -423,7 +449,7 @@ export default function OceanMap() {
         });
 
         const clusterMarker = L.marker([item.centerLat, item.centerLng], { icon: clusterIcon })
-          .bindTooltip(`${item.name} • ${item.count} loài`, {
+          .bindTooltip(`${safeName} • ${item.count} ${isEn ? "species" : "loài"}`, {
             direction: "top",
             offset: [0, -44],
             opacity: 0.95,
@@ -441,10 +467,10 @@ export default function OceanMap() {
 
         layerGroup.addLayer(clusterMarker);
       } else {
-        // TRƯỜNG HỢP 2: Loài đứng độc lập với khoảng cách thoáng đãng -> Vẽ Pin tròn 32px sắc nét
         const creature = item.creature;
         const categoryColor = CATEGORY_COLORS[creature.groupId] || "#0284c7";
-        const creatureName = isEn ? creature.nameEn : creature.nameVi;
+        const creatureName = escapeHtml(isEn ? creature.nameEn : creature.nameVi);
+        const creaturePhoto = escapeHtml(creature.image || clownfishFallbackImg);
 
         const creaturePinHtml = `
           <div class="creature-pin-node" style="
@@ -468,8 +494,8 @@ export default function OceanMap() {
               box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9) inset;
             ">
               <img
-                src="${creature.image || '/assets/creatures/clownfish.png'}"
-                alt="${creature.nameVi}"
+                src="${creaturePhoto}"
+                alt="${creatureName}"
                 style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;"
               />
             </div>
@@ -516,7 +542,11 @@ export default function OceanMap() {
     });
   }, [creaturesList, selectedCategory, selectedRedList, showCreatures, isEn, createCreaturePopupHtml]);
 
-  // Khởi tạo bản đồ Leaflet
+  useEffect(() => {
+    renderCreatureLayersRef.current = renderCreatureLayers;
+  }, [renderCreatureLayers]);
+
+  // Khởi tạo bản đồ Leaflet DUY NHẤT 1 LẦN khi mount (không hủy/vẽ lại bản đồ khi đổi bộ lọc)
   useEffect(() => {
     const container = mapContainerRef.current;
     if (!container) return;
@@ -536,12 +566,30 @@ export default function OceanMap() {
     container.innerHTML = "";
 
     const initialProvider = BASEMAP_PROVIDERS.ocean;
+    const parsedLat = Number(initialLatParam);
+    const parsedLng = Number(initialLngParam);
+    const parsedZoom = Number(initialZoomParam);
+    const initCenter =
+      Number.isFinite(parsedLat) &&
+      Number.isFinite(parsedLng) &&
+      initialLatParam !== null &&
+      initialLngParam !== null &&
+      parsedLat >= -90 &&
+      parsedLat <= 90 &&
+      parsedLng >= -180 &&
+      parsedLng <= 180
+        ? [parsedLat, parsedLng]
+        : [14.8, 111.5];
+    const initZoom =
+      Number.isFinite(parsedZoom) && initialZoomParam !== null && parsedZoom >= 4 && parsedZoom <= 18
+        ? parsedZoom
+        : 6;
 
     let map;
     try {
       map = L.map(container, {
-        center: [14.8, 111.5],
-        zoom: 6,
+        center: initCenter,
+        zoom: initZoom,
         minZoom: 4,
         maxZoom: initialProvider.maxZoom,
         scrollWheelZoom: true,
@@ -552,10 +600,8 @@ export default function OceanMap() {
       return;
     }
 
-    // Zoom control góc trên bên phải
     L.control.zoom({ position: "topright" }).addTo(map);
 
-    // Layer bản đồ ban đầu với giới hạn zoom an toàn
     const tileLayer = L.tileLayer(initialProvider.url, {
       attribution: initialProvider.attribution,
       maxZoom: initialProvider.maxZoom,
@@ -563,29 +609,65 @@ export default function OceanMap() {
     }).addTo(map);
     tileLayerRef.current = tileLayer;
 
-    // Cập nhật tọa độ chuột
     map.on("mousemove", (e) => {
       const lat = e.latlng.lat.toFixed(3);
       const lng = e.latlng.lng.toFixed(3);
-      setCursorCoords(isEn ? `${lat}° N, ${lng}° E` : `${lat}° B, ${lng}° Đ`);
+      setCursorCoords(isEnRef.current ? `${lat}° N, ${lng}° E` : `${lat}° B, ${lng}° Đ`);
     });
 
     map.on("mouseout", () => setCursorCoords(null));
 
-    // LayerGroup dành riêng cho các loài sinh vật biển & cụm
     const creatureGroup = L.layerGroup().addTo(map);
     creatureLayerGroupRef.current = creatureGroup;
 
-    // LayerGroup dành riêng cho các phân vùng biển / Khu bảo tồn trọng điểm
     const zoneGroup = L.layerGroup().addTo(map);
     zoneLayerGroupRef.current = zoneGroup;
 
-    // 1. Khởi tạo Marker phân vùng biển / Khu bảo tồn (Icon hải dương học gọn gàng 24px, không chữ đè lên bản đồ)
+    mapInstanceRef.current = map;
+
+    const handleViewportUpdate = () => renderCreatureLayersRef.current?.();
+    map.on("zoomend", handleViewportUpdate);
+    map.on("moveend", handleViewportUpdate);
+
+    const resizeObserver = new ResizeObserver(() => {
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.invalidateSize();
+      }
+    });
+    resizeObserver.observe(container);
+
+    const timer = setTimeout(() => {
+      map.invalidateSize();
+      renderCreatureLayersRef.current?.();
+    }, 180);
+
+    return () => {
+      clearTimeout(timer);
+      resizeObserver.disconnect();
+      map.off("zoomend", handleViewportUpdate);
+      map.off("moveend", handleViewportUpdate);
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.remove();
+        mapInstanceRef.current = null;
+      }
+    };
+  }, [initialLatParam, initialLngParam, initialZoomParam]);
+
+  // Đồng bộ marker phân vùng biển / khu bảo tồn độc lập (không reset bản đồ)
+  useEffect(() => {
+    const zoneGroup = zoneLayerGroupRef.current;
+    if (!mapInstanceRef.current || !zoneGroup) return;
+
+    zoneGroup.clearLayers();
     markersRef.current = {};
+
     zonesList.forEach((zone) => {
-      const zoneName = isEn ? zone.nameEn : zone.nameVi;
-      const category = isEn ? zone.categoryEn : zone.categoryVi;
-      const desc = isEn ? zone.descEn : zone.descVi;
+      const zoneName = escapeHtml(isEn ? zone.nameEn : zone.nameVi);
+      const category = escapeHtml(isEn ? zone.categoryEn : zone.categoryVi);
+      const desc = escapeHtml(isEn ? zone.descEn : zone.descVi);
+      const coordText = escapeHtml(zone.coordText);
+      const depthText = escapeHtml(zone.depth);
+      const residentCount = zone.residentCount ?? zone.residentSpecies?.length ?? 0;
 
       const zonePinHtml = `
         <div style="cursor:pointer; display:flex; flex-direction:column; align-items:center; filter: drop-shadow(0 2px 4px rgba(15,23,42,0.4)); transition: transform 0.15s ease;">
@@ -618,16 +700,16 @@ export default function OceanMap() {
           ? `
           <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid #e2e8f0;">
             <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: #0284c7; font-weight: 700; margin-bottom: 5px;">
-              ${isEn ? "Resident Marine Life" : "Sinh vật cư trú đặc trưng"} (${zone.residentSpecies.length})
+              ${isEn ? "Resident Marine Life" : "Sinh vật cư trú đặc trưng"} (${residentCount})
             </div>
             <div style="display: flex; flex-direction: column; gap: 4px; max-height: 120px; overflow-y: auto;">
               ${zone.residentSpecies
                 .slice(0, 6)
                 .map(
                   (sp) => `
-                <a href="/species/${sp.slug}" style="display: flex; align-items: center; gap: 8px; text-decoration: none; padding: 4px 6px; border-radius: 6px; background: #f8fafc; border: 1px solid #e2e8f0; color: #0f172a; transition: background 0.15s ease;">
-                  <img src="${sp.image}" alt="${sp.nameVi}" style="width: 22px; height: 22px; object-fit: contain; flex-shrink: 0;" />
-                  <span style="font-size: 11px; font-weight: 600; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${isEn ? sp.nameEn : sp.nameVi}</span>
+                <a href="/species/${encodeURIComponent(sp.slug || sp.id)}" style="display: flex; align-items: center; gap: 8px; text-decoration: none; padding: 4px 6px; border-radius: 6px; background: #f8fafc; border: 1px solid #e2e8f0; color: #0f172a; transition: background 0.15s ease;">
+                  <img src="${escapeHtml(sp.image || clownfishFallbackImg)}" alt="${escapeHtml(sp.nameVi)}" style="width: 22px; height: 22px; object-fit: cover; border-radius: 4px; flex-shrink: 0;" />
+                  <span style="font-size: 11px; font-weight: 600; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(isEn ? sp.nameEn : sp.nameVi)}</span>
                   <span style="font-size: 11px; color: #0284c7; font-weight: 700;">→</span>
                 </a>
               `
@@ -648,11 +730,11 @@ export default function OceanMap() {
           </div>
           <div style="display: flex; justify-content: space-between; font-size: 11px; padding: 4px 0; border-top: 1px solid #e2e8f0; color: #475569;">
             <span>${isEn ? "Coordinates" : "Tọa độ tâm"}</span>
-            <span style="font-family: monospace; font-weight: 600; color: #0284c7;">${zone.coordText}</span>
+            <span style="font-family: monospace; font-weight: 600; color: #0284c7;">${coordText}</span>
           </div>
           <div style="display: flex; justify-content: space-between; font-size: 11px; padding: 2px 0; color: #475569;">
             <span>${isEn ? "Average Depth" : "Độ sâu trung bình"}</span>
-            <span style="font-weight: 600; color: #0f172a;">${zone.depth}</span>
+            <span style="font-weight: 600; color: #0f172a;">${depthText}</span>
           </div>
           <div style="font-size: 11px; color: #334155; line-height: 1.45; margin-top: 6px; padding-top: 6px; border-top: 1px solid #e2e8f0;">
             ${desc}
@@ -684,65 +766,40 @@ export default function OceanMap() {
 
       markersRef.current[zone.id] = marker;
 
-      // Chỉ hiển thị pin phân vùng khi người dùng tắt hiển thị sinh vật (tránh trùng lặp với pin sinh vật tại cùng tọa độ)
       if (!showCreatures) {
         zoneGroup.addLayer(marker);
       }
     });
+  }, [zonesList, creaturesList, isEn, showCreatures]);
 
-    mapInstanceRef.current = map;
-
-    // Lắng nghe sự kiện zoom và kéo bản đồ để tự động gom cụm theo khoảng cách pixel thực tế
-    map.on("zoomend", renderCreatureLayers);
-    map.on("moveend", renderCreatureLayers);
-
-    // Render khởi đầu
-    renderCreatureLayers();
-
-    // ResizeObserver tự động cập nhật map size
-    const resizeObserver = new ResizeObserver(() => {
-      if (mapInstanceRef.current) {
-        mapInstanceRef.current.invalidateSize();
-      }
-    });
-    resizeObserver.observe(container);
-
-    const timer = setTimeout(() => {
-      map.invalidateSize();
-
-      const targetZoneId = zoneQuery;
-      if (targetZoneId && markersRef.current[targetZoneId]) {
-        map.flyTo(markersRef.current[targetZoneId].getLatLng(), 8, { duration: 1.2 });
-        markersRef.current[targetZoneId].openPopup();
-      } else if (speciesQuery && creatureMarkersMapRef.current[speciesQuery]) {
-        map.flyTo(creatureMarkersMapRef.current[speciesQuery].getLatLng(), 9, { duration: 1.2 });
-        creatureMarkersMapRef.current[speciesQuery].openPopup();
-      }
-    }, 250);
-
-    return () => {
-      clearTimeout(timer);
-      resizeObserver.disconnect();
-      if (mapInstanceRef.current) {
-        mapInstanceRef.current.remove();
-        mapInstanceRef.current = null;
-      }
-    };
-  }, [isEn, zoneQuery, speciesQuery, zonesList, creaturesList, renderCreatureLayers, showCreatures]);
-
-  // Cập nhật khi danh mục lọc hoặc công tắc hiển thị sinh vật thay đổi
+  // Cập nhật lớp sinh vật mỗi khi danh mục lọc, Sách Đỏ hoặc công tắc thay đổi
   useEffect(() => {
     renderCreatureLayers();
+  }, [renderCreatureLayers]);
 
-    if (zoneLayerGroupRef.current) {
-      zoneLayerGroupRef.current.clearLayers();
-      if (!showCreatures) {
-        Object.values(markersRef.current).forEach((m) => {
-          zoneLayerGroupRef.current.addLayer(m);
-        });
+  // Bay tới zone/species trên URL (?zone=... hoặc ?species=...) sau khi dữ liệu sẵn sàng
+  useEffect(() => {
+    if (hasAppliedDeepLinkRef.current || !mapInstanceRef.current) return;
+    const map = mapInstanceRef.current;
+
+    if (zoneQuery && markersRef.current[zoneQuery]) {
+      hasAppliedDeepLinkRef.current = true;
+      map.flyTo(markersRef.current[zoneQuery].getLatLng(), 8, { duration: 1.1 });
+      setTimeout(() => markersRef.current[zoneQuery]?.openPopup(), 400);
+    } else if (speciesQuery && creaturesList.length > 0) {
+      const targetSp = creaturesList.find(
+        (c) => String(c.id) === String(speciesQuery) || c.slug === speciesQuery
+      );
+      if (targetSp) {
+        hasAppliedDeepLinkRef.current = true;
+        map.flyTo([targetSp.lat, targetSp.lng], 11, { duration: 1.1 });
+        setTimeout(() => {
+          renderCreatureLayersRef.current?.();
+          creatureMarkersMapRef.current[targetSp.id]?.openPopup();
+        }, 650);
       }
     }
-  }, [renderCreatureLayers, showCreatures]);
+  }, [zoneQuery, speciesQuery, zonesList, creaturesList]);
 
   // Bật/tắt hiển thị sinh vật biển
   const toggleCreatures = () => {
@@ -1182,7 +1239,7 @@ export default function OceanMap() {
                             }}
                           >
                             <img
-                              src={c.image || "/assets/creatures/clownfish.png"}
+                              src={c.image || clownfishFallbackImg}
                               alt={c.nameVi}
                               className="w-full h-full object-cover rounded-full"
                             />
@@ -1300,7 +1357,7 @@ export default function OceanMap() {
                       style={{ border: `2px solid ${CATEGORY_COLORS[sp.groupId] || "#0284c7"}` }}
                     >
                       <img
-                        src={sp.image || "/assets/creatures/clownfish.png"}
+                        src={sp.image || clownfishFallbackImg}
                         alt={sp.nameVi}
                         className="w-full h-full object-cover rounded-full"
                       />
