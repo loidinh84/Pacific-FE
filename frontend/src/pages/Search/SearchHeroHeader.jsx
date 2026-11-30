@@ -15,14 +15,16 @@ const SUGGESTIONS = [
 /**
  * Thu gọn kích thước ảnh trên trình duyệt (tối đa 1024px, JPEG 0.82) để tải nhanh & ổn định
  */
-function compressImageFile(file) {
+function compressImageFile(file, isEn = false) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error("Không thể đọc tệp hình ảnh."));
+    reader.onerror = () =>
+      reject(new Error(isEn ? "Unable to read image file." : "Không thể đọc tệp hình ảnh."));
     reader.onload = () => {
       const dataUrl = reader.result;
       const img = new Image();
-      img.onerror = () => reject(new Error("Tệp không phải hình ảnh hợp lệ."));
+      img.onerror = () =>
+        reject(new Error(isEn ? "Invalid image file." : "Tệp không phải hình ảnh hợp lệ."));
       img.onload = () => {
         const MAX_DIM = 1024;
         let { width, height } = img;
@@ -92,7 +94,7 @@ export function SearchHeroHeader({
       return;
     }
     try {
-      const compressed = await compressImageFile(file);
+      const compressed = await compressImageFile(file, isEn);
       onImageSearch(compressed);
     } catch (err) {
       setImageError(err.message || (isEn ? "Invalid image file." : "Không thể đọc tệp ảnh."));

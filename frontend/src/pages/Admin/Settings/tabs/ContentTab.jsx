@@ -11,12 +11,14 @@ import {
   ShieldCheck,
   Clock,
 } from "lucide-react";
+import { useLanguage } from "../../../../hooks/useLanguage";
 import CustomSelect from "../../Dashboard/components/CustomSelect";
 import {
   AI_SENSITIVITY_OPTIONS,
   PROFANITY_ACTION_OPTIONS,
   MAX_REPORTS_OPTIONS,
   COOLDOWN_OPTIONS,
+  localizeOptions,
 } from "../settingsConstants";
 
 export default function ContentTab({
@@ -28,19 +30,23 @@ export default function ContentTab({
   handleAddBannedWord,
   handleRemoveBannedWord,
 }) {
+  const { language } = useLanguage();
+  const isEn = language === "en";
+
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Header Tab 3 */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-white/10">
         <div>
           <h2 className="text-xl md:text-2xl font-bold font-heading flex items-center gap-2">
-            <span>Nội dung & Bình luận</span>
+            <span>{isEn ? "Content & Comments" : "Nội dung & Bình luận"}</span>
           </h2>
           <p
             className={`text-xs mt-1 ${isDark ? "text-slate-400" : "text-slate-500"}`}
           >
-            Thiết lập quy tắc kiểm duyệt AI, bộ lọc từ khóa nhạy cảm, chống spam
-            và cơ chế xử lý báo cáo vi phạm
+            {isEn
+              ? "Configure AI moderation rules, sensitive keyword filters, anti-spam controls, and violation report handling"
+              : "Thiết lập quy tắc kiểm duyệt AI, bộ lọc từ khóa nhạy cảm, chống spam và cơ chế xử lý báo cáo vi phạm"}
           </p>
         </div>
 
@@ -53,7 +59,9 @@ export default function ContentTab({
           }`}
         >
           <MessageCircle size={14} />
-          <span>Trang quản lý bình luận</span>
+          <span>
+            {isEn ? "Comment Management" : "Trang quản lý bình luận"}
+          </span>
           <ExternalLink size={12} />
         </Link>
       </div>
@@ -69,13 +77,16 @@ export default function ContentTab({
         <div>
           <h3 className="text-xs font-bold text-cyan-400 flex items-center gap-1.5">
             <Bot size={15} />
-            <span>Kiểm duyệt thông minh bằng AI</span>
+            <span>
+              {isEn ? "Smart AI Moderation" : "Kiểm duyệt thông minh bằng AI"}
+            </span>
           </h3>
           <p
             className={`text-[11px] mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
           >
-            Tự động phân tích ngữ nghĩa bình luận, nhận diện phát ngôn thù địch,
-            xúc phạm danh dự hoặc spam
+            {isEn
+              ? "Automatically analyze comment semantics to detect hate speech, harassment, or spam"
+              : "Tự động phân tích ngữ nghĩa bình luận, nhận diện phát ngôn thù địch, xúc phạm danh dự hoặc spam"}
           </p>
         </div>
 
@@ -89,17 +100,20 @@ export default function ContentTab({
               <div>
                 <div className="flex items-center gap-2">
                   <h4 className="text-sm font-bold">
-                    Kích hoạt kiểm duyệt tự động bằng AI
+                    {isEn
+                      ? "Enable Automatic AI Moderation"
+                      : "Kích hoạt kiểm duyệt tự động bằng AI"}
                   </h4>
                   <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 font-semibold border border-cyan-500/30">
-                    Khuyên dùng
+                    {isEn ? "Recommended" : "Khuyên dùng"}
                   </span>
                 </div>
                 <p
                   className={`text-xs mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
                 >
-                  Mô hình NLP sẽ quét các bình luận ngay khi người dùng gửi và
-                  tự động gắn cờ nếu phát hiện nội dung độc hại.
+                  {isEn
+                    ? "The NLP model scans comments upon submission and automatically flags harmful content."
+                    : "Mô hình NLP sẽ quét các bình luận ngay khi người dùng gửi và tự động gắn cờ nếu phát hiện nội dung độc hại."}
                 </p>
               </div>
             </div>
@@ -140,23 +154,27 @@ export default function ContentTab({
               <div className="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h4 className="text-sm font-bold">
-                    Mức độ nhạy kiểm duyệt của AI
+                    {isEn
+                      ? "AI Moderation Sensitivity"
+                      : "Mức độ nhạy kiểm duyệt của AI"}
                   </h4>
                   <p
                     className={`text-xs mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
                   >
-                    Xác định ngưỡng phân loại để mô hình quyết định gắn cờ cảnh
-                    báo
+                    {isEn
+                      ? "Set the classification threshold for the model to flag suspicious comments"
+                      : "Xác định ngưỡng phân loại để mô hình quyết định gắn cờ cảnh báo"}
                   </p>
                 </div>
                 <CustomSelect
-                  options={AI_SENSITIVITY_OPTIONS}
+                  options={localizeOptions(AI_SENSITIVITY_OPTIONS, isEn)}
                   value={formData.content.aiSensitivity || "medium"}
                   onChange={(val) =>
                     updateSection("content", "aiSensitivity", val)
                   }
                   isDark={isDark}
                   size="sm"
+                  placeholder={isEn ? "Select..." : "Chọn..."}
                   className="w-full sm:w-72 shrink-0"
                 />
               </div>
@@ -169,13 +187,16 @@ export default function ContentTab({
                   </div>
                   <div>
                     <h4 className="text-sm font-bold">
-                      Cảnh báo tức thì đến quản trị viên
+                      {isEn
+                        ? "Instant Admin Alerts"
+                        : "Cảnh báo tức thì đến quản trị viên"}
                     </h4>
                     <p
                       className={`text-xs mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
                     >
-                      Hiển thị chấm đỏ thông báo trên thanh điều hướng Admin khi
-                      có bình luận mới bị AI gắn cờ vi phạm.
+                      {isEn
+                        ? "Show a red notification badge on the Admin navigation bar when a new comment is flagged by AI."
+                        : "Hiển thị chấm đỏ thông báo trên thanh điều hướng Admin khi có bình luận mới bị AI gắn cờ vi phạm."}
                     </p>
                   </div>
                 </div>
@@ -224,13 +245,18 @@ export default function ContentTab({
         <div>
           <h3 className="text-xs font-bold text-cyan-400 flex items-center gap-1.5">
             <Filter size={15} />
-            <span>Bộ lọc từ ngữ nhạy cảm & Từ khóa cấm</span>
+            <span>
+              {isEn
+                ? "Profanity Filter & Banned Keywords"
+                : "Bộ lọc từ ngữ nhạy cảm & Từ khóa cấm"}
+            </span>
           </h3>
           <p
             className={`text-[11px] mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
           >
-            Kiểm soát các từ ngữ thô tục, xúc phạm hoặc lừa đảo tài chính trong
-            các cuộc thảo luận
+            {isEn
+              ? "Control profanity, offensive language, or financial scam terms in discussions"
+              : "Kiểm soát các từ ngữ thô tục, xúc phạm hoặc lừa đảo tài chính trong các cuộc thảo luận"}
           </p>
         </div>
 
@@ -244,17 +270,20 @@ export default function ContentTab({
               <div>
                 <div className="flex items-center gap-2">
                   <h4 className="text-sm font-bold">
-                    Kích hoạt bộ lọc từ ngữ nhạy cảm
+                    {isEn
+                      ? "Enable Sensitive Word Filter"
+                      : "Kích hoạt bộ lọc từ ngữ nhạy cảm"}
                   </h4>
                   <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-300 font-semibold border border-purple-500/30">
-                    Bảo vệ cộng đồng
+                    {isEn ? "Community Safety" : "Bảo vệ cộng đồng"}
                   </span>
                 </div>
                 <p
                   className={`text-xs mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
                 >
-                  Tự động nhận diện danh sách từ cấm và áp dụng hành vi xử lý khi
-                  người dùng bình luận.
+                  {isEn
+                    ? "Automatically detect banned words and apply the configured action when users post comments."
+                    : "Tự động nhận diện danh sách từ cấm và áp dụng hành vi xử lý khi người dùng bình luận."}
                 </p>
               </div>
             </div>
@@ -294,23 +323,27 @@ export default function ContentTab({
               <div className="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h4 className="text-sm font-bold">
-                    Hành vi khi phát hiện từ cấm
+                    {isEn
+                      ? "Action on Detected Banned Words"
+                      : "Hành vi khi phát hiện từ cấm"}
                   </h4>
                   <p
                     className={`text-xs mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
                   >
-                    Cách hệ thống phản hồi khi người dùng nhập từ trong danh sách
-                    cấm
+                    {isEn
+                      ? "How the system responds when a user submits a word from the banned list"
+                      : "Cách hệ thống phản hồi khi người dùng nhập từ trong danh sách cấm"}
                   </p>
                 </div>
                 <CustomSelect
-                  options={PROFANITY_ACTION_OPTIONS}
+                  options={localizeOptions(PROFANITY_ACTION_OPTIONS, isEn)}
                   value={formData.content.profanityAction || "mask"}
                   onChange={(val) =>
                     updateSection("content", "profanityAction", val)
                   }
                   isDark={isDark}
                   size="sm"
+                  placeholder={isEn ? "Select..." : "Chọn..."}
                   className="w-full sm:w-80 shrink-0"
                 />
               </div>
@@ -320,14 +353,16 @@ export default function ContentTab({
                 <div className="flex items-center justify-between">
                   <div>
                     <h4 className="text-sm font-bold">
-                      Danh sách từ khóa cấm tùy chỉnh
+                      {isEn
+                        ? "Custom Banned Keywords List"
+                        : "Danh sách từ khóa cấm tùy chỉnh"}
                     </h4>
                     <p
                       className={`text-xs mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
                     >
-                      Đã thiết lập{" "}
-                      {formData.content.customBannedWords?.length || 0} từ khóa
-                      cấm
+                      {isEn
+                        ? `${formData.content.customBannedWords?.length || 0} banned keywords configured`
+                        : `Đã thiết lập ${formData.content.customBannedWords?.length || 0} từ khóa cấm`}
                     </p>
                   </div>
                 </div>
@@ -344,7 +379,11 @@ export default function ContentTab({
                         handleAddBannedWord();
                       }
                     }}
-                    placeholder="Nhập từ hoặc cụm từ cần cấm rồi nhấn Enter..."
+                    placeholder={
+                      isEn
+                        ? "Type a word or phrase to ban and press Enter..."
+                        : "Nhập từ hoặc cụm từ cần cấm rồi nhấn Enter..."
+                    }
                     className={`flex-1 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm border outline-none font-medium transition-colors ${
                       isDark
                         ? "bg-[#0b1329] border-white/15 text-white focus:border-cyan-400"
@@ -357,7 +396,7 @@ export default function ContentTab({
                     className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-400 border border-cyan-500/30 transition-all cursor-pointer shrink-0"
                   >
                     <Plus size={14} />
-                    <span>Thêm từ</span>
+                    <span>{isEn ? "Add Word" : "Thêm từ"}</span>
                   </button>
                 </div>
 
@@ -378,7 +417,7 @@ export default function ContentTab({
                           type="button"
                           onClick={() => handleRemoveBannedWord(word)}
                           className="hover:opacity-60 cursor-pointer ml-1 p-0.5 text-red-400"
-                          title={`Xóa "${word}"`}
+                          title={isEn ? `Remove "${word}"` : `Xóa "${word}"`}
                         >
                           <X size={12} />
                         </button>
@@ -390,8 +429,9 @@ export default function ContentTab({
                     <div
                       className={`text-xs italic py-2 ${isDark ? "text-slate-500" : "text-slate-400"}`}
                     >
-                      Chưa có từ khóa cấm nào. Hãy nhập từ khóa ở ô trên để thêm
-                      vào danh sách.
+                      {isEn
+                        ? "No banned keywords yet. Enter a keyword above to add it to the list."
+                        : "Chưa có từ khóa cấm nào. Hãy nhập từ khóa ở ô trên để thêm vào danh sách."}
                     </div>
                   )}
                 </div>
@@ -412,13 +452,18 @@ export default function ContentTab({
         <div>
           <h3 className="text-xs font-bold text-cyan-400 flex items-center gap-1.5">
             <Flag size={15} />
-            <span>Xử lý báo cáo vi phạm từ cộng đồng</span>
+            <span>
+              {isEn
+                ? "Community Violation Report Handling"
+                : "Xử lý báo cáo vi phạm từ cộng đồng"}
+            </span>
           </h3>
           <p
             className={`text-[11px] mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
           >
-            Quy định ngưỡng cảnh báo tự động khi thành viên trong portal gửi báo
-            cáo về một bình luận
+            {isEn
+              ? "Define automatic threshold rules when portal members report a comment"
+              : "Quy định ngưỡng cảnh báo tự động khi thành viên trong portal gửi báo cáo về một bình luận"}
           </p>
         </div>
 
@@ -431,30 +476,33 @@ export default function ContentTab({
               <div>
                 <div className="flex items-center gap-2">
                   <h4 className="text-sm font-bold">
-                    Ngưỡng báo cáo tự động tạm ẩn bình luận
+                    {isEn
+                      ? "Auto-Hide Report Threshold"
+                      : "Ngưỡng báo cáo tự động tạm ẩn bình luận"}
                   </h4>
                   <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 font-semibold border border-rose-500/30">
-                    Tự động ẩn
+                    {isEn ? "Auto-Hide" : "Tự động ẩn"}
                   </span>
                 </div>
                 <p
                   className={`text-xs mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
                 >
-                  Khi số lượt người dùng báo cáo một bình luận đạt ngưỡng này, hệ
-                  thống sẽ tự động chuyển trạng thái bình luận sang "Tạm ẩn" để
-                  chờ quản trị viên duyệt.
+                  {isEn
+                    ? 'When user reports on a comment reach this threshold, the system automatically switches its status to "Hidden" pending administrator review.'
+                    : 'Khi số lượt người dùng báo cáo một bình luận đạt ngưỡng này, hệ thống sẽ tự động chuyển trạng thái bình luận sang "Tạm ẩn" để chờ quản trị viên duyệt.'}
                 </p>
               </div>
             </div>
 
             <CustomSelect
-              options={MAX_REPORTS_OPTIONS}
+              options={localizeOptions(MAX_REPORTS_OPTIONS, isEn)}
               value={formData.content.maxReportsToHide || 3}
               onChange={(val) =>
                 updateSection("content", "maxReportsToHide", Number(val))
               }
               isDark={isDark}
               size="sm"
+              placeholder={isEn ? "Select..." : "Chọn..."}
               className="w-full sm:w-64 shrink-0"
             />
           </div>
@@ -472,13 +520,18 @@ export default function ContentTab({
         <div>
           <h3 className="text-xs font-bold text-cyan-400 flex items-center gap-1.5">
             <Clock size={15} />
-            <span>Chính sách thảo luận & Tần suất đăng</span>
+            <span>
+              {isEn
+                ? "Discussion Policy & Posting Rate"
+                : "Chính sách thảo luận & Tần suất đăng"}
+            </span>
           </h3>
           <p
             className={`text-[11px] mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
           >
-            Chống spam bot, kiểm soát chất lượng nội dung trước khi xuất bản công
-            khai
+            {isEn
+              ? "Prevent spam bots and control content quality before public publishing"
+              : "Chống spam bot, kiểm soát chất lượng nội dung trước khi xuất bản công khai"}
           </p>
         </div>
 
@@ -491,13 +544,16 @@ export default function ContentTab({
               </div>
               <div>
                 <h4 className="text-sm font-bold">
-                  Kiểm duyệt thủ công trước khi hiển thị
+                  {isEn
+                    ? "Manual Approval Before Publishing"
+                    : "Kiểm duyệt thủ công trước khi hiển thị"}
                 </h4>
                 <p
                   className={`text-xs mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
                 >
-                  Mọi bình luận mới sẽ ở trạng thái chờ duyệt và chỉ xuất hiện
-                  khi quản trị viên phê duyệt.
+                  {isEn
+                    ? "All new comments will remain pending and only appear after administrator approval."
+                    : "Mọi bình luận mới sẽ ở trạng thái chờ duyệt và chỉ xuất hiện khi quản trị viên phê duyệt."}
                 </p>
               </div>
             </div>
@@ -539,19 +595,22 @@ export default function ContentTab({
               </div>
               <div>
                 <h4 className="text-sm font-bold">
-                  Khoảng thời gian chờ giữa 2 bình luận
+                  {isEn
+                    ? "Cooldown Between Comments"
+                    : "Khoảng thời gian chờ giữa 2 bình luận"}
                 </h4>
                 <p
                   className={`text-xs mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
                 >
-                  Ngăn chặn người dùng gửi liên tiếp quá nhanh hoặc bot spam bình
-                  luận hàng loạt.
+                  {isEn
+                    ? "Prevent users from posting too rapidly in succession or mass comment spam bots."
+                    : "Ngăn chặn người dùng gửi liên tiếp quá nhanh hoặc bot spam bình luận hàng loạt."}
                 </p>
               </div>
             </div>
 
             <CustomSelect
-              options={COOLDOWN_OPTIONS}
+              options={localizeOptions(COOLDOWN_OPTIONS, isEn)}
               value={formData.content.commentCooldownSeconds ?? 15}
               onChange={(val) =>
                 updateSection(
@@ -562,6 +621,7 @@ export default function ContentTab({
               }
               isDark={isDark}
               size="sm"
+              placeholder={isEn ? "Select..." : "Chọn..."}
               className="w-full sm:w-72 shrink-0"
             />
           </div>

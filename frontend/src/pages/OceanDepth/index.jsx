@@ -160,14 +160,14 @@ function formatDuration(sec) {
 
 // ─── Ruler Tick Definitions ──────────────────────────────────────────────────
 const RULER_MAJOR_TICKS = [
-  { d: 0,    label: "0m",     sub: "Mực nước biển" },
-  { d: 200,  label: "200m",   sub: "Ranh giới ánh sáng" },
-  { d: 500,  label: "500m",   sub: "" },
-  { d: 1000, label: "1,000m", sub: "Vùng nửa đêm" },
-  { d: 2000, label: "2,000m", sub: "" },
-  { d: 3000, label: "3,000m", sub: "" },
-  { d: 4000, label: "4,000m", sub: "Vực thẳm" },
-  { d: 5016, label: "5,016m", sub: "Rãnh Manila", isMax: true },
+  { d: 0,    label: "0m",     subVi: "Mực nước biển",      subEn: "Sea Level" },
+  { d: 200,  label: "200m",   subVi: "Ranh giới ánh sáng", subEn: "Photic Boundary" },
+  { d: 500,  label: "500m",   subVi: "",                   subEn: "" },
+  { d: 1000, label: "1,000m", subVi: "Vùng nửa đêm",       subEn: "Midnight Zone" },
+  { d: 2000, label: "2,000m", subVi: "",                   subEn: "" },
+  { d: 3000, label: "3,000m", subVi: "",                   subEn: "" },
+  { d: 4000, label: "4,000m", subVi: "Vực thẳm",           subEn: "Abyssal Zone" },
+  { d: 5016, label: "5,016m", subVi: "Rãnh Manila",        subEn: "Manila Trench", isMax: true },
 ];
 
 // ─── Floating Adaptive Depth Ruler ───────────────────────────────────────────
@@ -232,8 +232,9 @@ function FixedRuler({ depth, isSurface, isHidden, onJumpDepth }) {
         </div>
 
         <div className="od-ruler-major-ticks">
-          {RULER_MAJOR_TICKS.map(({ d, label, sub, isMax }) => {
+          {RULER_MAJOR_TICKS.map(({ d, label, subVi, subEn, isMax }) => {
             const isPassed = depth >= d;
+            const sub = language === "en" ? subEn : subVi;
             return (
               <button
                 key={`rt-${d}`}

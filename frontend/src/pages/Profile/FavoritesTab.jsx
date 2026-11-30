@@ -117,8 +117,10 @@ export default function FavoritesTab() {
                     </p>
                   </div>
                   <div className="mt-3 pt-2.5 border-t border-[#0f172a]/10 flex items-center justify-between text-[10px] text-[#475569]">
-                    <span>Mã: {item.code}</span>
-                    <span className="text-pacific-cyan font-semibold group-hover:underline">Chi tiết →</span>
+                    <span>{isEn ? `Code: ${item.code}` : `Mã: ${item.code}`}</span>
+                    <span className="text-pacific-cyan font-semibold group-hover:underline">
+                      {isEn ? "Details →" : "Chi tiết →"}
+                    </span>
                   </div>
                 </div>
               </Link>
@@ -136,7 +138,7 @@ export default function FavoritesTab() {
                 <ChevronLeft size={16} />
               </button>
               <span className="text-xs font-semibold text-[#334155] px-3">
-                Trang {pagination.page} / {pagination.totalPages}
+                {isEn ? "Page" : "Trang"} {pagination.page} / {pagination.totalPages}
               </span>
               <button
                 onClick={() => loadFavorites(pagination.page + 1)}

@@ -12,25 +12,31 @@ import {
   Users,
   ExternalLink,
 } from "lucide-react";
+import { useLanguage } from "../../../../hooks/useLanguage";
 import CustomSelect from "../../Dashboard/components/CustomSelect";
 import {
   MIN_PASSWORD_OPTIONS,
   MAX_LOGIN_ATTEMPTS_OPTIONS,
+  localizeOptions,
 } from "../settingsConstants";
 
 export default function UsersTab({ formData, updateSection, isDark }) {
+  const { language } = useLanguage();
+  const isEn = language === "en";
+
   return (
     <div className="space-y-7 animate-in fade-in duration-200">
       {/* Header Tab */}
       <div className="border-b pb-4 border-white/10">
         <h1 className="text-xl md:text-2xl font-bold font-heading flex items-center gap-2">
-          <span>Tài khoản người dùng</span>
+          <span>{isEn ? "User Accounts" : "Tài khoản người dùng"}</span>
         </h1>
         <p
           className={`text-xs mt-1 ${isDark ? "text-slate-400" : "text-slate-500"}`}
         >
-          Chính sách đăng ký thành viên mới, tiêu chuẩn mật khẩu an toàn và phân
-          quyền ban đầu
+          {isEn
+            ? "New member registration policies, secure password standards, and initial role settings"
+            : "Chính sách đăng ký thành viên mới, tiêu chuẩn mật khẩu an toàn và phân quyền ban đầu"}
         </p>
       </div>
 
@@ -45,12 +51,18 @@ export default function UsersTab({ formData, updateSection, isDark }) {
         <div>
           <h3 className="text-xs font-bold text-cyan-400 flex items-center gap-1.5">
             <UserPlus size={14} />
-            <span>Chính sách đăng ký thành viên mới</span>
+            <span>
+              {isEn
+                ? "New Member Registration Policy"
+                : "Chính sách đăng ký thành viên mới"}
+            </span>
           </h3>
           <p
             className={`text-[11px] mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
           >
-            Quản lý luồng tiếp nhận người dùng mới tham gia vào cổng thông tin
+            {isEn
+              ? "Manage how new users join and onboard onto the portal"
+              : "Quản lý luồng tiếp nhận người dùng mới tham gia vào cổng thông tin"}
           </p>
         </div>
 
@@ -64,17 +76,20 @@ export default function UsersTab({ formData, updateSection, isDark }) {
               <div>
                 <div className="flex items-center gap-2">
                   <h4 className="text-sm font-bold">
-                    Mở cổng đăng ký tài khoản mới
+                    {isEn
+                      ? "Allow New Account Registration"
+                      : "Mở cổng đăng ký tài khoản mới"}
                   </h4>
                   <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 font-semibold border border-cyan-500/30">
-                    Công khai
+                    {isEn ? "Public" : "Công khai"}
                   </span>
                 </div>
                 <p
                   className={`text-xs mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
                 >
-                  Cho phép khách truy cập tự do tạo tài khoản thành viên trên
-                  cổng thông tin.
+                  {isEn
+                    ? "Allow visitors to freely create member accounts on the portal."
+                    : "Cho phép khách truy cập tự do tạo tài khoản thành viên trên cổng thông tin."}
                 </p>
               </div>
             </div>
@@ -118,13 +133,16 @@ export default function UsersTab({ formData, updateSection, isDark }) {
                   </div>
                   <div>
                     <h4 className="text-sm font-bold">
-                      Bắt buộc xác thực địa chỉ email
+                      {isEn
+                        ? "Require Email Verification"
+                        : "Bắt buộc xác thực địa chỉ email"}
                     </h4>
                     <p
                       className={`text-xs mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
                     >
-                      Gửi liên kết kích hoạt đến hộp thư trước khi người dùng
-                      được phép đăng nhập chính thức.
+                      {isEn
+                        ? "Send an activation link to the user's inbox before allowing official login."
+                        : "Gửi liên kết kích hoạt đến hộp thư trước khi người dùng được phép đăng nhập chính thức."}
                     </p>
                   </div>
                 </div>
@@ -166,13 +184,16 @@ export default function UsersTab({ formData, updateSection, isDark }) {
                   </div>
                   <div>
                     <h4 className="text-sm font-bold">
-                      Phê duyệt thủ công trước khi kích hoạt
+                      {isEn
+                        ? "Manual Approval Before Activation"
+                        : "Phê duyệt thủ công trước khi kích hoạt"}
                     </h4>
                     <p
                       className={`text-xs mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
                     >
-                      Tài khoản mới sẽ ở trạng thái chờ duyệt và chỉ kích hoạt
-                      khi quản trị viên phê duyệt.
+                      {isEn
+                        ? "New accounts will remain pending and only be activated upon administrator approval."
+                        : "Tài khoản mới sẽ ở trạng thái chờ duyệt và chỉ kích hoạt khi quản trị viên phê duyệt."}
                     </p>
                   </div>
                 </div>
@@ -220,12 +241,14 @@ export default function UsersTab({ formData, updateSection, isDark }) {
               />
               <div className="text-xs leading-relaxed">
                 <p className="font-semibold">
-                  Cổng đăng ký người dùng hiện đang đóng
+                  {isEn
+                    ? "User registration is currently closed"
+                    : "Cổng đăng ký người dùng hiện đang đóng"}
                 </p>
                 <p className="opacity-90 mt-0.5">
-                  Khách truy cập sẽ không thể tự đăng ký tài khoản. Quản trị
-                  viên vẫn có thể tạo và cấp tài khoản trực tiếp trong trang quản
-                  lý thành viên.
+                  {isEn
+                    ? "Visitors cannot self-register for an account. Administrators can still create and issue accounts directly from the member management page."
+                    : "Khách truy cập sẽ không thể tự đăng ký tài khoản. Quản trị viên vẫn có thể tạo và cấp tài khoản trực tiếp trong trang quản lý thành viên."}
                 </p>
               </div>
             </div>
@@ -244,12 +267,18 @@ export default function UsersTab({ formData, updateSection, isDark }) {
         <div>
           <h3 className="text-xs font-bold text-cyan-400 flex items-center gap-1.5">
             <Lock size={14} />
-            <span>Quy chuẩn mật khẩu & Bảo mật đăng nhập</span>
+            <span>
+              {isEn
+                ? "Password Standards & Login Security"
+                : "Quy chuẩn mật khẩu & Bảo mật đăng nhập"}
+            </span>
           </h3>
           <p
             className={`text-[11px] mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
           >
-            Bảo vệ an toàn tài khoản người dùng và ngăn chặn tấn công tự động
+            {isEn
+              ? "Protect user accounts and prevent automated brute-force attacks"
+              : "Bảo vệ an toàn tài khoản người dùng và ngăn chặn tấn công tự động"}
           </p>
         </div>
 
@@ -262,25 +291,29 @@ export default function UsersTab({ formData, updateSection, isDark }) {
               </div>
               <div>
                 <h4 className="text-sm font-bold">
-                  Độ dài mật khẩu tối thiểu
+                  {isEn
+                    ? "Minimum Password Length"
+                    : "Độ dài mật khẩu tối thiểu"}
                 </h4>
                 <p
                   className={`text-xs mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
                 >
-                  Số lượng ký tự tối thiểu khi thành viên đăng ký mới hoặc thay
-                  đổi mật khẩu.
+                  {isEn
+                    ? "Minimum number of characters required when registering or changing a password."
+                    : "Số lượng ký tự tối thiểu khi thành viên đăng ký mới hoặc thay đổi mật khẩu."}
                 </p>
               </div>
             </div>
 
             <CustomSelect
-              options={MIN_PASSWORD_OPTIONS}
+              options={localizeOptions(MIN_PASSWORD_OPTIONS, isEn)}
               value={formData.users.minPasswordLength ?? 8}
               onChange={(val) =>
                 updateSection("users", "minPasswordLength", Number(val))
               }
               isDark={isDark}
               size="sm"
+              placeholder={isEn ? "Select..." : "Chọn..."}
               className="w-full sm:w-72 shrink-0"
             />
           </div>
@@ -293,13 +326,16 @@ export default function UsersTab({ formData, updateSection, isDark }) {
               </div>
               <div>
                 <h4 className="text-sm font-bold">
-                  Yêu cầu mật khẩu phức tạp
+                  {isEn
+                    ? "Require Strong Passwords"
+                    : "Yêu cầu mật khẩu phức tạp"}
                 </h4>
                 <p
                   className={`text-xs mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
                 >
-                  Bắt buộc mật khẩu phải chứa ít nhất một chữ in hoa hoặc một
-                  ký tự đặc biệt.
+                  {isEn
+                    ? "Require passwords to include at least one uppercase letter or special character."
+                    : "Bắt buộc mật khẩu phải chứa ít nhất một chữ in hoa hoặc một ký tự đặc biệt."}
                 </p>
               </div>
             </div>
@@ -341,25 +377,29 @@ export default function UsersTab({ formData, updateSection, isDark }) {
               </div>
               <div>
                 <h4 className="text-sm font-bold">
-                  Giới hạn số lần đăng nhập sai liên tiếp
+                  {isEn
+                    ? "Max Consecutive Failed Login Attempts"
+                    : "Giới hạn số lần đăng nhập sai liên tiếp"}
                 </h4>
                 <p
                   className={`text-xs mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
                 >
-                  Tạm thời khóa phiên đăng nhập sau nhiều lần nhập sai mật khẩu
-                  để ngăn chặn dò mật khẩu tự động.
+                  {isEn
+                    ? "Temporarily lock login attempts after repeated wrong passwords to block brute-force attacks."
+                    : "Tạm thời khóa phiên đăng nhập sau nhiều lần nhập sai mật khẩu để ngăn chặn dò mật khẩu tự động."}
                 </p>
               </div>
             </div>
 
             <CustomSelect
-              options={MAX_LOGIN_ATTEMPTS_OPTIONS}
+              options={localizeOptions(MAX_LOGIN_ATTEMPTS_OPTIONS, isEn)}
               value={formData.users.maxLoginAttempts ?? 5}
               onChange={(val) =>
                 updateSection("users", "maxLoginAttempts", Number(val))
               }
               isDark={isDark}
               size="sm"
+              placeholder={isEn ? "Select..." : "Chọn..."}
               className="w-full sm:w-72 shrink-0"
             />
           </div>
@@ -372,13 +412,16 @@ export default function UsersTab({ formData, updateSection, isDark }) {
               </div>
               <div>
                 <h4 className="text-sm font-bold">
-                  Cho phép đăng nhập nhanh qua tài khoản xã hội
+                  {isEn
+                    ? "Allow Quick Social Login"
+                    : "Cho phép đăng nhập nhanh qua tài khoản xã hội"}
                 </h4>
                 <p
                   className={`text-xs mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
                 >
-                  Hỗ trợ thành viên liên kết và đăng nhập nhanh bằng tài khoản
-                  Google hoặc GitHub.
+                  {isEn
+                    ? "Allow members to link and sign in quickly using Google or GitHub accounts."
+                    : "Hỗ trợ thành viên liên kết và đăng nhập nhanh bằng tài khoản Google hoặc GitHub."}
                 </p>
               </div>
             </div>
@@ -428,13 +471,18 @@ export default function UsersTab({ formData, updateSection, isDark }) {
           </div>
           <div>
             <h3 className="text-sm font-bold flex items-center gap-2">
-              <span>Quản lý danh sách thành viên & Phân quyền</span>
+              <span>
+                {isEn
+                  ? "Member Directory & Role Management"
+                  : "Quản lý danh sách thành viên & Phân quyền"}
+              </span>
             </h3>
             <p
               className={`text-xs mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
             >
-              Xem danh sách toàn bộ người dùng, thay đổi quyền hạn chi tiết hoặc
-              khóa/mở khóa tài khoản thành viên.
+              {isEn
+                ? "View all users, adjust detailed permissions, or lock/unlock member accounts."
+                : "Xem danh sách toàn bộ người dùng, thay đổi quyền hạn chi tiết hoặc khóa/mở khóa tài khoản thành viên."}
             </p>
           </div>
         </div>
@@ -443,7 +491,7 @@ export default function UsersTab({ formData, updateSection, isDark }) {
           to="/admin/users"
           className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition-all cursor-pointer shrink-0 shadow-sm active:scale-95"
         >
-          <span>Mở danh sách người dùng</span>
+          <span>{isEn ? "Open User List" : "Mở danh sách người dùng"}</span>
           <ExternalLink size={14} />
         </Link>
       </div>

@@ -1,11 +1,15 @@
 import { UserCheck } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useLanguage } from "../../../../hooks/useLanguage";
 
 export default function TopUsersTable({
   users = [],
   isDark = true,
   isLoading = false,
 }) {
+  const { language } = useLanguage();
+  const isEn = language === "en";
+
   return (
     <div
       className={`rounded-2xl border p-5 flex flex-col justify-between ${
@@ -16,14 +20,14 @@ export default function TopUsersTable({
         <div className="flex items-center gap-2">
           <UserCheck size={18} className="text-emerald-400" />
           <h3 className={`text-base font-bold font-heading ${isDark ? "text-white" : "text-slate-900"}`}>
-            Top người dùng tích cực
+            {isEn ? "Top Active Users" : "Top người dùng tích cực"}
           </h3>
         </div>
         <Link
           to="/admin/users"
           className="text-xs font-semibold text-cyan-400 hover:underline cursor-pointer"
         >
-          Xem tất cả
+          {isEn ? "View all" : "Xem tất cả"}
         </Link>
       </div>
 
@@ -34,7 +38,7 @@ export default function TopUsersTable({
           ))
         ) : !users.length ? (
           <div className="py-8 text-center text-xs text-slate-400">
-            Chưa có dữ liệu hoạt động của người dùng
+            {isEn ? "No user activity data yet" : "Chưa có dữ liệu hoạt động của người dùng"}
           </div>
         ) : (
           users.map((u, idx) => (
@@ -95,9 +99,9 @@ export default function TopUsersTable({
                       ? "bg-cyan-500/10 text-cyan-400 border-cyan-500/20"
                       : "bg-cyan-50 text-cyan-700 border-cyan-200"
                   }`}
-                  title="Lượt xem sinh vật"
+                  title={isEn ? "Species views" : "Lượt xem sinh vật"}
                 >
-                  {(u.viewCount || 0).toLocaleString("vi-VN")} views
+                  {(u.viewCount || 0).toLocaleString(isEn ? "en-US" : "vi-VN")} views
                 </span>
 
                 {u.commentCount > 0 && (
@@ -107,7 +111,7 @@ export default function TopUsersTable({
                         ? "bg-purple-500/10 text-purple-400 border-purple-500/20"
                         : "bg-purple-50 text-purple-700 border-purple-200"
                     }`}
-                    title="Số bình luận"
+                    title={isEn ? "Total comments" : "Số bình luận"}
                   >
                     {u.commentCount} cmt
                   </span>

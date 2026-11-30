@@ -1,5 +1,6 @@
 import { useEffect, lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { useLanguage } from "./hooks/useLanguage";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -64,37 +65,39 @@ function ScrollToTop() {
 }
 
 const ROUTE_TITLES = {
-  "/": "",
-  "/search": "Tra cứu sinh vật",
-  "/map": "Bản đồ Biển Đông",
-  "/ocean-depth": "Độ sâu đại dương",
-  "/knowledge-graph": "Đồ thị tri thức",
-  "/news": "Tin tức đại dương",
-  "/login": "Đăng nhập",
-  "/register": "Đăng ký",
-  "/forgot-password": "Quên mật khẩu",
-  "/reset-password": "Đặt lại mật khẩu",
-  "/profile": "Hồ sơ cá nhân",
-  "/admin/stats": "Thống kê hệ thống",
-  "/admin/species": "Quản lý sinh vật",
-  "/admin/groups": "Quản lý nhóm sinh vật",
-  "/admin/relationships": "Quan hệ sinh thái",
-  "/admin/locations": "Quản lý địa điểm",
-  "/admin/news": "Quản lý tin tức",
-  "/admin/users": "Quản lý người dùng",
-  "/admin/comments": "Quản lý bình luận",
-  "/admin/feedback": "Ý kiến đóng góp",
-  "/admin/settings": "Thiết lập hệ thống",
-  "/admin/profile": "Hồ sơ quản trị",
+  "/": { vi: "", en: "" },
+  "/search": { vi: "Tra cứu sinh vật", en: "Species Search" },
+  "/map": { vi: "Bản đồ Biển Đông", en: "East Sea Map" },
+  "/ocean-depth": { vi: "Độ sâu đại dương", en: "Ocean Depth" },
+  "/knowledge-graph": { vi: "Đồ thị tri thức", en: "Knowledge Graph" },
+  "/news": { vi: "Tin tức đại dương", en: "Ocean News" },
+  "/login": { vi: "Đăng nhập", en: "Log In" },
+  "/register": { vi: "Đăng ký", en: "Sign Up" },
+  "/forgot-password": { vi: "Quên mật khẩu", en: "Forgot Password" },
+  "/reset-password": { vi: "Đặt lại mật khẩu", en: "Reset Password" },
+  "/profile": { vi: "Hồ sơ cá nhân", en: "My Profile" },
+  "/admin/stats": { vi: "Thống kê hệ thống", en: "System Analytics" },
+  "/admin/species": { vi: "Quản lý sinh vật", en: "Species Management" },
+  "/admin/groups": { vi: "Quản lý nhóm sinh vật", en: "Species Groups" },
+  "/admin/relationships": { vi: "Quan hệ sinh thái", en: "Ecological Relationships" },
+  "/admin/locations": { vi: "Quản lý địa điểm", en: "Locations Management" },
+  "/admin/news": { vi: "Quản lý tin tức", en: "News Management" },
+  "/admin/users": { vi: "Quản lý người dùng", en: "Users Management" },
+  "/admin/comments": { vi: "Quản lý bình luận", en: "Comments Management" },
+  "/admin/feedback": { vi: "Ý kiến đóng góp", en: "User Feedback" },
+  "/admin/settings": { vi: "Thiết lập hệ thống", en: "System Settings" },
+  "/admin/profile": { vi: "Hồ sơ quản trị", en: "Admin Profile" },
 };
 
 // Đồng bộ tiêu đề tab trình duyệt theo tuyến đường và tên website thời gian thực
 function DocumentTitleManager() {
   const { pathname } = useLocation();
+  const { language } = useLanguage();
 
   useEffect(() => {
+    const isEn = language === "en";
     const updateTitle = () => {
-      let siteName = "Biển Đông";
+      let siteName = isEn ? "Pacific" : "Biển Đông";
       try {
         const saved = localStorage.getItem("pacific_system_settings");
         if (saved) {
@@ -109,9 +112,14 @@ function DocumentTitleManager() {
         return;
       }
 
-      const pageTitle =
-        ROUTE_TITLES[pathname] ||
-        (pathname.startsWith("/admin") ? "Quản trị hệ thống" : "");
+      const routeEntry = ROUTE_TITLES[pathname];
+      const pageTitle = routeEntry
+        ? (isEn ? routeEntry.en : routeEntry.vi)
+        : pathname.startsWith("/admin")
+        ? isEn
+          ? "Admin Console"
+          : "Quản trị hệ thống"
+        : "";
 
       if (pageTitle) {
         document.title = `${pageTitle} | ${siteName}`;
@@ -123,7 +131,7 @@ function DocumentTitleManager() {
     updateTitle();
     window.addEventListener("pacific_settings_update", updateTitle);
     return () => window.removeEventListener("pacific_settings_update", updateTitle);
-  }, [pathname]);
+  }, [pathname, language]);
 
   return null;
 }

@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { Search, Layers, X } from "lucide-react";
 import { useTheme } from "../../../hooks/useTheme";
+import { useLanguage } from "../../../hooks/useLanguage";
 
 // Chuẩn hóa nhãn văn bản
 const cleanLabel = (text) => {
@@ -18,6 +19,8 @@ export default function SpeciesFilterSidebar({
   setSelectedGroupId = () => {},
 }) {
   const { isDark } = useTheme();
+  const { language } = useLanguage();
+  const isEn = language === "en";
   const [groupSearch, setGroupSearch] = useState("");
 
   const filteredGroups = useMemo(() => {
@@ -46,7 +49,7 @@ export default function SpeciesFilterSidebar({
       >
         <div className="flex items-center justify-between">
           <h2 className={`text-xs font-bold ${isDark ? "text-slate-300" : "text-slate-600"}`}>
-            Tìm kiếm
+            {isEn ? "Search" : "Tìm kiếm"}
           </h2>
           {searchTerm && (
             <button
@@ -54,7 +57,7 @@ export default function SpeciesFilterSidebar({
               className="text-xs text-sky-400 hover:text-sky-300 hover:underline flex items-center gap-1 cursor-pointer transition-colors"
             >
               <X size={12} />
-              <span>Xóa</span>
+              <span>{isEn ? "Clear" : "Xóa"}</span>
             </button>
           )}
         </div>
@@ -65,7 +68,11 @@ export default function SpeciesFilterSidebar({
           />
           <input
             type="text"
-            placeholder="Theo mã, tên loài, tên khoa học..."
+            placeholder={
+              isEn
+                ? "By code, species or scientific name..."
+                : "Theo mã, tên loài, tên khoa học..."
+            }
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className={`w-full pl-9 pr-3 py-2 border rounded-xl text-sm focus:outline-none transition-all ${
@@ -89,7 +96,7 @@ export default function SpeciesFilterSidebar({
           <div className="flex items-center gap-1.5">
             <Layers size={14} className="text-sky-400" />
             <h2 className={`text-xs font-bold ${isDark ? "text-slate-300" : "text-slate-600"}`}>
-              Nhóm sinh vật
+              {isEn ? "Species Groups" : "Nhóm sinh vật"}
             </h2>
           </div>
           {selectedGroupId !== "all" && (
@@ -97,7 +104,7 @@ export default function SpeciesFilterSidebar({
               onClick={() => setSelectedGroupId("all")}
               className="text-xs text-sky-400 hover:text-sky-300 hover:underline flex items-center gap-1 cursor-pointer transition-colors"
             >
-              <span>Mặc định</span>
+              <span>{isEn ? "Default" : "Mặc định"}</span>
             </button>
           )}
         </div>
@@ -111,7 +118,7 @@ export default function SpeciesFilterSidebar({
             />
             <input
               type="text"
-              placeholder="Lọc nhóm..."
+              placeholder={isEn ? "Filter groups..." : "Lọc nhóm..."}
               value={groupSearch}
               onChange={(e) => setGroupSearch(e.target.value)}
               className={`w-full pl-8 pr-2.5 py-1.5 border rounded-xl text-xs focus:outline-none ${
@@ -139,7 +146,7 @@ export default function SpeciesFilterSidebar({
           >
             <div className="flex items-center gap-2 truncate">
               <span className="w-2 h-2 rounded-full bg-sky-400 shrink-0" />
-              <span className="truncate">Tất cả các nhóm</span>
+              <span className="truncate">{isEn ? "All groups" : "Tất cả các nhóm"}</span>
             </div>
             {totalAllCreatures > 0 && (
               <span
@@ -206,7 +213,9 @@ export default function SpeciesFilterSidebar({
           })}
 
           {filteredGroups.length === 0 && (
-            <p className="text-xs text-center py-2 opacity-50">Không có nhóm phù hợp</p>
+            <p className="text-xs text-center py-2 opacity-50">
+              {isEn ? "No matching groups" : "Không có nhóm phù hợp"}
+            </p>
           )}
         </div>
       </div>
@@ -221,29 +230,29 @@ export default function SpeciesFilterSidebar({
       >
         <div className="flex items-center justify-between">
           <h2 className={`text-xs font-bold ${isDark ? "text-slate-300" : "text-slate-600"}`}>
-            Tình trạng bảo tồn
+            {isEn ? "Conservation Status" : "Tình trạng bảo tồn"}
           </h2>
           {selectedConservation !== "all" && (
             <button
               onClick={() => setSelectedConservation("all")}
               className="text-xs text-sky-400 hover:text-sky-300 hover:underline flex items-center gap-1 cursor-pointer transition-colors"
             >
-              <span>Mặc định</span>
+              <span>{isEn ? "Default" : "Mặc định"}</span>
             </button>
           )}
         </div>
         <div className="space-y-1.5 text-sm">
           {[
-            { code: "all", label: "Tất cả", color: "bg-white/40" },
-            { code: "LC", label: "Ít lo ngại", color: "bg-emerald-400" },
-            { code: "NT", label: "Gần bị đe dọa", color: "bg-teal-400" },
-            { code: "VU", label: "Sắp nguy cấp", color: "bg-amber-400" },
-            { code: "EN", label: "Nguy cấp", color: "bg-orange-500" },
-            { code: "CR", label: "Cực kỳ nguy cấp", color: "bg-rose-500" },
-            { code: "EW", label: "Tuyệt chủng tự nhiên", color: "bg-purple-500" },
-            { code: "EX", label: "Tuyệt chủng", color: "bg-red-700" },
-            { code: "DD", label: "Thiếu dữ liệu", color: "bg-slate-400" },
-            { code: "NE", label: "Chưa đánh giá", color: "bg-gray-500" },
+            { code: "all", label: isEn ? "All" : "Tất cả", color: "bg-white/40" },
+            { code: "LC", label: isEn ? "Least Concern" : "Ít lo ngại", color: "bg-emerald-400" },
+            { code: "NT", label: isEn ? "Near Threatened" : "Gần bị đe dọa", color: "bg-teal-400" },
+            { code: "VU", label: isEn ? "Vulnerable" : "Sắp nguy cấp", color: "bg-amber-400" },
+            { code: "EN", label: isEn ? "Endangered" : "Nguy cấp", color: "bg-orange-500" },
+            { code: "CR", label: isEn ? "Critically Endangered" : "Cực kỳ nguy cấp", color: "bg-rose-500" },
+            { code: "EW", label: isEn ? "Extinct in the Wild" : "Tuyệt chủng tự nhiên", color: "bg-purple-500" },
+            { code: "EX", label: isEn ? "Extinct" : "Tuyệt chủng", color: "bg-red-700" },
+            { code: "DD", label: isEn ? "Data Deficient" : "Thiếu dữ liệu", color: "bg-slate-400" },
+            { code: "NE", label: isEn ? "Not Evaluated" : "Chưa đánh giá", color: "bg-gray-500" },
           ].map((item) => (
             <button
               key={item.code}

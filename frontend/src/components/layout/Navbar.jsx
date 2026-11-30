@@ -193,7 +193,7 @@ export default function Navbar() {
                 className="w-8 h-8 object-contain shrink-0"
               />
               <span className="font-heading text-lg sm:text-xl font-bold text-[#0f172a] tracking-tight truncate">
-                {systemSettings?.general?.websiteName || "Biển Đông"}
+                {systemSettings?.general?.websiteName || (language === "en" ? "East Sea" : "Biển Đông")}
               </span>
             </Link>
           </div>
@@ -324,7 +324,7 @@ export default function Navbar() {
                         className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#0284c7] hover:bg-sky-600/10 transition-colors cursor-pointer"
                       >
                         <Shield size={15} />
-                        <span>Quản trị hệ thống</span>
+                        <span>{language === "en" ? "Admin Console" : "Quản trị hệ thống"}</span>
                       </Link>
 
                       <button
@@ -333,10 +333,14 @@ export default function Navbar() {
                           setPreviewAsGuest(true);
                         }}
                         className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-amber-700 hover:bg-amber-500/10 transition-colors cursor-pointer"
-                        title="Tạm ẩn quyền admin để xem trang như một khách vãng lai thực thụ"
+                        title={
+                          language === "en"
+                            ? "Temporarily hide admin privileges to view the site as a regular guest"
+                            : "Tạm ẩn quyền admin để xem trang như một khách vãng lai thực thụ"
+                        }
                       >
                         <Eye size={15} />
-                        <span>Xem với tư cách Khách</span>
+                        <span>{language === "en" ? "View as Guest" : "Xem với tư cách Khách"}</span>
                       </button>
                     </>
                   )}
@@ -347,7 +351,7 @@ export default function Navbar() {
                     className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#334155] hover:text-[#0f172a] hover:bg-[#0f172a]/5 transition-colors cursor-pointer"
                   >
                     <User size={15} className="text-[#475569]" />
-                    <span>Hồ sơ của tôi</span>
+                    <span>{language === "en" ? "My Profile" : "Hồ sơ của tôi"}</span>
                   </Link>
 
                   <button
@@ -357,7 +361,7 @@ export default function Navbar() {
                     className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#334155] hover:text-[#0f172a] hover:bg-[#0f172a]/5 transition-colors cursor-pointer"
                   >
                     <HelpCircle size={15} className="text-[#475569]" />
-                    <span>Báo cáo sự cố</span>
+                    <span>{language === "en" ? "Report an Issue" : "Báo cáo sự cố"}</span>
                   </button>
 
                   <button
@@ -368,7 +372,7 @@ export default function Navbar() {
                     className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-rose-700 hover:bg-rose-500/10 transition-colors cursor-pointer mt-0.5"
                   >
                     <LogOut size={15} />
-                    <span>Đăng xuất</span>
+                    <span>{language === "en" ? "Log Out" : "Đăng xuất"}</span>
                   </button>
                 </div>
               )}
@@ -396,7 +400,15 @@ export default function Navbar() {
         <button
           type="button"
           onClick={() => setIsMobileOpen(!isMobileOpen)}
-          aria-label={isMobileOpen ? "Đóng menu điều hướng" : "Mở menu điều hướng"}
+          aria-label={
+            language === "en"
+              ? isMobileOpen
+                ? "Close navigation menu"
+                : "Open navigation menu"
+              : isMobileOpen
+              ? "Đóng menu điều hướng"
+              : "Mở menu điều hướng"
+          }
           aria-expanded={isMobileOpen}
           className="lg:hidden w-9 h-9 flex items-center justify-center rounded-lg liquid-glass-subtle text-[#0f172a] hover:bg-white/85 transition-colors cursor-pointer shrink-0"
         >
@@ -467,7 +479,7 @@ export default function Navbar() {
                     className="w-full py-2.5 rounded-xl text-sm font-medium bg-sky-600/12 border border-[#0284c7]/25 text-[#0284c7] hover:bg-sky-600/20 transition-colors text-center flex items-center justify-center gap-1.5"
                   >
                     <Shield size={15} />
-                    <span>Quản trị hệ thống</span>
+                    <span>{language === "en" ? "Admin Console" : "Quản trị hệ thống"}</span>
                   </Link>
                 )}
                 <div className="flex gap-2.5">
@@ -477,7 +489,7 @@ export default function Navbar() {
                     className="flex-1 py-2.5 rounded-xl text-sm font-medium border border-[#0f172a]/15 text-[#0f172a] hover:bg-[#0f172a]/5 transition-colors text-center flex items-center justify-center gap-1.5"
                   >
                     <User size={15} />
-                    <span>Hồ sơ cá nhân</span>
+                    <span>{language === "en" ? "Profile" : "Hồ sơ cá nhân"}</span>
                   </Link>
                   <button
                     onClick={() => {
@@ -487,7 +499,7 @@ export default function Navbar() {
                     className="flex-1 py-2.5 rounded-xl text-sm font-medium border border-rose-500/30 text-rose-700 hover:bg-rose-500/10 transition-colors text-center flex items-center justify-center gap-1.5"
                   >
                     <LogOut size={15} />
-                    <span>Đăng xuất</span>
+                    <span>{language === "en" ? "Log Out" : "Đăng xuất"}</span>
                   </button>
                 </div>
               </>
@@ -525,7 +537,7 @@ export default function Navbar() {
 
           return (
             <aside
-              aria-label="Chế độ xem trước của quản trị viên"
+              aria-label={language === "en" ? "Admin guest preview mode" : "Chế độ xem trước của quản trị viên"}
               className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 animate-in fade-in slide-in-from-bottom-4 duration-300 pointer-events-auto"
             >
               <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 px-4 py-2.5 rounded-2xl liquid-glass-strong border-amber-500/35 text-[#0f172a] text-xs">
@@ -533,10 +545,12 @@ export default function Navbar() {
                 <div className="text-left">
                   <div className="font-semibold text-amber-800 flex items-center gap-1.5">
                     <Eye size={13} />
-                    <span>Chế độ xem Khách</span>
+                    <span>{language === "en" ? "Guest Preview Mode" : "Chế độ xem Khách"}</span>
                   </div>
                   <p className="text-[11px] text-[#475569]">
-                    Đang ẩn quyền Admin để xem góc nhìn người dùng
+                    {language === "en"
+                      ? "Admin privileges hidden to preview the visitor view"
+                      : "Đang ẩn quyền Admin để xem góc nhìn người dùng"}
                   </p>
                 </div>
                 <div className="flex items-center gap-2 ml-2 pl-3 border-l border-[#0f172a]/10">
@@ -544,14 +558,14 @@ export default function Navbar() {
                     onClick={() => setPreviewAsGuest(false)}
                     className="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 font-medium border border-amber-500/30 cursor-pointer transition-colors whitespace-nowrap"
                   >
-                    Thoát chế độ khách
+                    {language === "en" ? "Exit Guest Mode" : "Thoát chế độ khách"}
                   </button>
                   <Link
                     to="/admin/species"
                     onClick={() => setPreviewAsGuest(false)}
                     className="px-3 py-1.5 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white font-medium transition-colors whitespace-nowrap"
                   >
-                    Vào Admin
+                    {language === "en" ? "Open Admin" : "Vào Admin"}
                   </Link>
                 </div>
               </div>

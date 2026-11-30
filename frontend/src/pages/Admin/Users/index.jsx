@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/set-state-in-effect, react-hooks/exhaustive-deps */
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import {
   Search,
   Users,
@@ -34,7 +34,9 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "../../../hooks/useTheme";
+import { useLanguage } from "../../../hooks/useLanguage";
 import { useToast } from "../../../hooks/useToast";
+import { localizeMessage } from "../../../utils/errorTranslator";
 import ToastContainer from "../../../hooks/ToastContainer";
 import { clearStoredAuth, getStoredUser } from "../../../utils/auth";
 import {
@@ -47,18 +49,18 @@ import {
 } from "../../../services/adminUserApi";
 
 // ── Helpers ──────────────────────────────────────────────
-const formatDate = (dateStr) => {
+const formatDate = (dateStr, isEn = false) => {
   if (!dateStr) return "—";
-  return new Date(dateStr).toLocaleDateString("vi-VN", {
+  return new Date(dateStr).toLocaleDateString(isEn ? "en-US" : "vi-VN", {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
   });
 };
 
-const formatDateTime = (dateStr) => {
-  if (!dateStr) return "Chưa đăng nhập";
-  return new Date(dateStr).toLocaleString("vi-VN", {
+const formatDateTime = (dateStr, isEn = false) => {
+  if (!dateStr) return isEn ? "Never logged in" : "Chưa đăng nhập";
+  return new Date(dateStr).toLocaleString(isEn ? "en-US" : "vi-VN", {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -74,20 +76,20 @@ const getMemberDays = (joinedDate) => {
 };
 
 // ── Status badge ─────────────────────────────────────────
-const StatusBadge = ({ status }) => {
+const StatusBadge = ({ status, isEn = false }) => {
   const map = {
     active: {
-      label: "Hoạt động",
+      label: isEn ? "Active" : "Hoạt động",
       color: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
       dot: "bg-emerald-400",
     },
     locked: {
-      label: "Đã khóa",
+      label: isEn ? "Locked" : "Đã khóa",
       color: "bg-rose-500/15 text-rose-400 border-rose-500/30",
       dot: "bg-rose-400",
     },
     pending: {
-      label: "Chờ duyệt",
+      label: isEn ? "Pending" : "Chờ duyệt",
       color: "bg-amber-500/15 text-amber-400 border-amber-500/30",
       dot: "bg-amber-400",
     },
@@ -111,55 +113,73 @@ const StatusBadge = ({ status }) => {
 const ROLE_CONFIG = {
   super_admin: {
     label: "Tổng quản trị",
+    labelEn: "Super Admin",
     shortLabel: "Super Admin",
+    shortLabelEn: "Super Admin",
     color: "bg-purple-500/15 text-purple-300 border-purple-500/30",
     icon: Crown,
     badgeColor: "text-purple-400",
     description: "Toàn quyền hệ thống & phân quyền",
+    descriptionEn: "Full system access & permissions",
   },
   admin: {
     label: "Quản trị viên",
+    labelEn: "Admin",
     shortLabel: "Admin",
+    shortLabelEn: "Admin",
     color: "bg-blue-500/15 text-blue-300 border-blue-500/30",
     icon: ShieldCheck,
     badgeColor: "text-blue-400",
     description: "Quản lý dữ liệu, kiểm duyệt & thống kê",
+    descriptionEn: "Manage data, moderation & analytics",
   },
   moderator: {
     label: "Biên tập viên",
+    labelEn: "Moderator",
     shortLabel: "Biên tập viên",
+    shortLabelEn: "Moderator",
     color: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
     icon: Compass,
     badgeColor: "text-emerald-400",
     description: "Biên tập sinh vật, kiểm duyệt bình luận",
+    descriptionEn: "Edit species data & moderate comments",
   },
   expert: {
     label: "Chuyên gia biển",
+    labelEn: "Marine Expert",
     shortLabel: "Chuyên gia",
+    shortLabelEn: "Expert",
     color: "bg-amber-500/15 text-amber-300 border-amber-500/30",
     icon: Sparkles,
     badgeColor: "text-amber-400",
     description: "Nhà nghiên cứu / đóng góp kiến thức uy tín",
+    descriptionEn: "Researcher / trusted knowledge contributor",
   },
   top_fan: {
     label: "Fan cứng đại dương",
+    labelEn: "Ocean Top Fan",
     shortLabel: "Fan cứng",
+    shortLabelEn: "Top Fan",
     color: "bg-rose-500/15 text-rose-300 border-rose-500/30",
     icon: Heart,
     badgeColor: "text-rose-400",
     description: "Thành viên tích cực & gắn bó lâu năm",
+    descriptionEn: "Active & dedicated long-term member",
   },
   user: {
     label: "Thành viên",
+    labelEn: "Member",
     shortLabel: "Thành viên",
+    shortLabelEn: "Member",
     color: "bg-sky-500/15 text-sky-300 border-sky-500/30",
     icon: Users,
     badgeColor: "text-sky-400",
     description: "Người dùng khám phá thông thường",
+    descriptionEn: "Standard explorer user",
   },
 };
 
-const RoleBadge = ({ role }) => {
+const RoleBadge = ({ role, isEn = false }) => {
   const config = ROLE_CONFIG[role] || ROLE_CONFIG.user;
   const Icon = config.icon;
   return (
@@ -167,7 +187,7 @@ const RoleBadge = ({ role }) => {
       className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${config.color}`}
     >
       <Icon size={11} className={config.badgeColor} />
-      <span>{config.shortLabel}</span>
+      <span>{isEn ? config.shortLabelEn : config.shortLabel}</span>
     </span>
   );
 };
@@ -225,6 +245,7 @@ const ConfirmDialog = ({
   confirmText,
   variant = "danger",
   isLoading,
+  isEn = false,
   onConfirm,
   onClose,
 }) => {
@@ -258,7 +279,7 @@ const ConfirmDialog = ({
             disabled={isLoading}
             className="px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold bg-white/5 hover:bg-white/10 text-white border border-white/10 transition-all cursor-pointer"
           >
-            Hủy
+            {isEn ? "Cancel" : "Hủy"}
           </button>
           <button
             type="button"
@@ -273,7 +294,7 @@ const ConfirmDialog = ({
             }`}
           >
             {isLoading && <RefreshCw size={13} className="animate-spin" />}
-            {confirmText || "Xác nhận"}
+            {confirmText || (isEn ? "Confirm" : "Xác nhận")}
           </button>
         </div>
       </div>
@@ -286,6 +307,7 @@ const ResetPasswordDialog = ({
   isOpen,
   user,
   isLoading,
+  isEn = false,
   onConfirm,
   onClose,
 }) => {
@@ -319,10 +341,12 @@ const ResetPasswordDialog = ({
           </div>
           <div className="min-w-0 flex-1">
             <h3 className="text-base font-bold text-white mb-1 font-heading">
-              Đặt lại mật khẩu
+              {isEn ? "Reset Password" : "Đặt lại mật khẩu"}
             </h3>
             <p className="text-xs text-slate-300">
-              Cấp lại mật khẩu mới cho tài khoản{" "}
+              {isEn
+                ? "Assign a new password for account "
+                : "Cấp lại mật khẩu mới cho tài khoản "}
               <strong className="text-cyan-400 font-mono">@{user?.username}</strong>
             </p>
           </div>
@@ -331,14 +355,14 @@ const ResetPasswordDialog = ({
         <div className="space-y-3 mb-5">
           <div className="flex items-center justify-between">
             <label className="text-xs font-semibold text-slate-300">
-              Mật khẩu mới
+              {isEn ? "New Password" : "Mật khẩu mới"}
             </label>
             <button
               type="button"
               onClick={handleGenerateRandom}
               className="text-[11px] text-cyan-400 hover:text-cyan-300 font-semibold cursor-pointer underline underline-offset-2"
             >
-              Tạo mật khẩu ngẫu nhiên
+              {isEn ? "Generate random password" : "Tạo mật khẩu ngẫu nhiên"}
             </button>
           </div>
 
@@ -348,11 +372,29 @@ const ResetPasswordDialog = ({
               value={newPwd}
               onChange={(e) => setNewPwd(e.target.value)}
               className="w-full bg-white/5 border border-white/15 rounded-2xl px-4 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-cyan-400/70 pr-10"
-              placeholder="Nhập mật khẩu mới..."
+              placeholder={isEn ? "Enter new password..." : "Nhập mật khẩu mới..."}
             />
             <button
               type="button"
               onClick={() => setShowPwd(!showPwd)}
+              title={
+                showPwd
+                  ? isEn
+                    ? "Hide password"
+                    : "Ẩn mật khẩu"
+                  : isEn
+                    ? "Show password"
+                    : "Hiện mật khẩu"
+              }
+              aria-label={
+                showPwd
+                  ? isEn
+                    ? "Hide password"
+                    : "Ẩn mật khẩu"
+                  : isEn
+                    ? "Show password"
+                    : "Hiện mật khẩu"
+              }
               className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
             >
               <Eye size={15} />
@@ -362,10 +404,24 @@ const ResetPasswordDialog = ({
           <div className="p-3 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 text-[11px] text-cyan-200/90 leading-relaxed space-y-1">
             <p className="font-semibold text-cyan-300 flex items-center gap-1">
               <ShieldCheck size={13} className="shrink-0" />
-              Cơ chế bảo mật mật khẩu:
+              {isEn ? "Password security mechanism:" : "Cơ chế bảo mật mật khẩu:"}
             </p>
             <p>
-              Mật khẩu sẽ được mã hóa an toàn bằng thuật toán <strong>bcrypt (salt 10)</strong> trên server trước khi lưu vào database. Người dùng có thể dùng mật khẩu này để đăng nhập ngay lập tức.
+              {isEn ? (
+                <>
+                  The password will be securely hashed using{" "}
+                  <strong>bcrypt (salt 10)</strong> on the server before saving
+                  to the database. The user can use this password to log in
+                  immediately.
+                </>
+              ) : (
+                <>
+                  Mật khẩu sẽ được mã hóa an toàn bằng thuật toán{" "}
+                  <strong>bcrypt (salt 10)</strong> trên server trước khi lưu vào
+                  database. Người dùng có thể dùng mật khẩu này để đăng nhập ngay
+                  lập tức.
+                </>
+              )}
             </p>
           </div>
         </div>
@@ -377,7 +433,7 @@ const ResetPasswordDialog = ({
             disabled={isLoading}
             className="px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold bg-white/5 hover:bg-white/10 text-white border border-white/10 cursor-pointer transition-all"
           >
-            Hủy
+            {isEn ? "Cancel" : "Hủy"}
           </button>
           <button
             type="button"
@@ -387,7 +443,7 @@ const ResetPasswordDialog = ({
           >
             {isLoading && <RefreshCw size={13} className="animate-spin" />}
             <KeyRound size={14} />
-            Đặt lại mật khẩu
+            {isEn ? "Reset Password" : "Đặt lại mật khẩu"}
           </button>
         </div>
       </div>
@@ -401,6 +457,7 @@ const RoleAssignmentDialog = ({
   user,
   currentAdmin,
   isLoading,
+  isEn = false,
   onConfirm,
   onClose,
 }) => {
@@ -430,8 +487,10 @@ const RoleAssignmentDialog = ({
       ? [
           {
             id: "super_admin",
-            label: "Tổng quản trị",
-            sub: "Super Admin - Toàn quyền quản trị & phân quyền",
+            label: isEn ? "Super Admin" : "Tổng quản trị",
+            sub: isEn
+              ? "Super Admin - Full administrative control & permissions"
+              : "Super Admin - Toàn quyền quản trị & phân quyền",
             icon: Crown,
             color: "text-purple-400 bg-purple-500/15 border-purple-500/30",
           },
@@ -441,8 +500,10 @@ const RoleAssignmentDialog = ({
       ? [
           {
             id: "admin",
-            label: "Quản trị viên",
-            sub: "Admin - Quản lý người dùng, sinh vật & thống kê",
+            label: isEn ? "Admin" : "Quản trị viên",
+            sub: isEn
+              ? "Admin - Manage users, species & analytics"
+              : "Admin - Quản lý người dùng, sinh vật & thống kê",
             icon: ShieldCheck,
             color: "text-blue-400 bg-blue-500/15 border-blue-500/30",
           },
@@ -450,29 +511,37 @@ const RoleAssignmentDialog = ({
       : []),
     {
       id: "moderator",
-      label: "Biên tập viên",
-      sub: "Moderator - Biên tập dữ liệu biển & kiểm duyệt bình luận",
+      label: isEn ? "Moderator" : "Biên tập viên",
+      sub: isEn
+        ? "Moderator - Edit marine data & moderate comments"
+        : "Moderator - Biên tập dữ liệu biển & kiểm duyệt bình luận",
       icon: Compass,
       color: "text-emerald-400 bg-emerald-500/15 border-emerald-500/30",
     },
     {
       id: "expert",
-      label: "Chuyên gia biển",
-      sub: "Expert - Nhà nghiên cứu & đóng góp kiến thức uy tín",
+      label: isEn ? "Marine Expert" : "Chuyên gia biển",
+      sub: isEn
+        ? "Expert - Researcher & trusted knowledge contributor"
+        : "Expert - Nhà nghiên cứu & đóng góp kiến thức uy tín",
       icon: Sparkles,
       color: "text-amber-400 bg-amber-500/15 border-amber-500/30",
     },
     {
       id: "top_fan",
-      label: "Fan cứng đại dương",
-      sub: "Top Fan - Thành viên nhiệt huyết, tích cực tương tác",
+      label: isEn ? "Ocean Top Fan" : "Fan cứng đại dương",
+      sub: isEn
+        ? "Top Fan - Enthusiastic, actively engaged member"
+        : "Top Fan - Thành viên nhiệt huyết, tích cực tương tác",
       icon: Heart,
       color: "text-rose-400 bg-rose-500/15 border-rose-500/30",
     },
     {
       id: "user",
-      label: "Thành viên khám phá",
-      sub: "Standard User - Người dùng khám phá thông thường",
+      label: isEn ? "Explorer Member" : "Thành viên khám phá",
+      sub: isEn
+        ? "Standard User - Regular explorer user"
+        : "Standard User - Người dùng khám phá thông thường",
       icon: Users,
       color: "text-sky-400 bg-sky-500/15 border-sky-500/30",
     },
@@ -488,10 +557,12 @@ const RoleAssignmentDialog = ({
           </div>
           <div className="min-w-0 flex-1">
             <h3 className="text-base font-bold text-white mb-0.5 font-heading">
-              Phân quyền & Vai trò
+              {isEn ? "Permissions & Roles" : "Phân quyền & Vai trò"}
             </h3>
             <p className="text-xs text-slate-300">
-              Cập nhật vai trò hệ thống cho tài khoản{" "}
+              {isEn
+                ? "Update system role for account "
+                : "Cập nhật vai trò hệ thống cho tài khoản "}
               <strong className="text-cyan-400 font-mono">
                 @{user?.username}
               </strong>
@@ -545,27 +616,52 @@ const RoleAssignmentDialog = ({
           <div className="mt-2 p-3 rounded-2xl bg-purple-500/10 border border-purple-500/20 space-y-1.5 shrink-0">
             <label className="text-xs font-semibold text-purple-200 flex items-center gap-1.5">
               <ShieldCheck size={13} className="text-purple-400" />
-              Mật khẩu xác nhận của bạn (Bảo mật bắt buộc):
+              {isEn
+                ? "Your confirmation password (Security required):"
+                : "Mật khẩu xác nhận của bạn (Bảo mật bắt buộc):"}
             </label>
             <div className="relative">
               <input
                 type={showPassword ? "text" : "password"}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Nhập mật khẩu tài khoản quản trị của bạn..."
+                placeholder={
+                  isEn
+                    ? "Enter your admin account password..."
+                    : "Nhập mật khẩu tài khoản quản trị của bạn..."
+                }
                 className="w-full bg-black/30 border border-white/15 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-purple-400/60 pr-9"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
+                title={
+                  showPassword
+                    ? isEn
+                      ? "Hide password"
+                      : "Ẩn mật khẩu"
+                    : isEn
+                      ? "Show password"
+                      : "Hiện mật khẩu"
+                }
+                aria-label={
+                  showPassword
+                    ? isEn
+                      ? "Hide password"
+                      : "Ẩn mật khẩu"
+                    : isEn
+                      ? "Show password"
+                      : "Hiện mật khẩu"
+                }
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
               >
                 <Eye size={13} />
               </button>
             </div>
             <p className="text-[10px] text-slate-400">
-              Chỉ Tổng quản trị (Super Admin) mới được phép thay đổi quyền hạn
-              Quản trị viên.
+              {isEn
+                ? "Only Super Admins are allowed to modify Administrator permissions."
+                : "Chỉ Tổng quản trị (Super Admin) mới được phép thay đổi quyền hạn Quản trị viên."}
             </p>
           </div>
         )}
@@ -578,7 +674,7 @@ const RoleAssignmentDialog = ({
             disabled={isLoading}
             className="px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold bg-white/5 hover:bg-white/10 text-white border border-white/10 cursor-pointer transition-all"
           >
-            Hủy
+            {isEn ? "Cancel" : "Hủy"}
           </button>
           <button
             type="button"
@@ -590,7 +686,7 @@ const RoleAssignmentDialog = ({
           >
             {isLoading && <RefreshCw size={13} className="animate-spin" />}
             <CheckCircle2 size={14} />
-            Lưu vai trò
+            {isEn ? "Save Role" : "Lưu vai trò"}
           </button>
         </div>
       </div>
@@ -603,6 +699,7 @@ const UserDetailModal = ({
   userId,
   user: initialUser,
   isDark,
+  isEn = false,
   onClose,
   onStatusAction,
   onRoleAction,
@@ -665,7 +762,7 @@ const UserDetailModal = ({
         if (!isMounted) return;
         console.warn("Lỗi tải chi tiết người dùng:", err);
         if (!detail && !initialUser) {
-          setLoadError("Không thể tải thông tin chi tiết người dùng.");
+          setLoadError(true);
         }
       })
       .finally(() => {
@@ -706,11 +803,26 @@ const UserDetailModal = ({
     const now = new Date();
     const date = new Date(dateStr);
     const diff = Math.floor((now - date) / 1000);
-    if (diff < 60) return "Vừa xong";
-    if (diff < 3600) return `${Math.floor(diff / 60)} phút trước`;
-    if (diff < 86400) return `${Math.floor(diff / 3600)} giờ trước`;
-    if (diff < 604800) return `${Math.floor(diff / 86400)} ngày trước`;
-    return date.toLocaleDateString("vi-VN");
+    if (diff < 60) return isEn ? "Just now" : "Vừa xong";
+    if (diff < 3600) {
+      const mins = Math.floor(diff / 60);
+      return isEn
+        ? `${mins} ${mins === 1 ? "minute" : "minutes"} ago`
+        : `${mins} phút trước`;
+    }
+    if (diff < 86400) {
+      const hrs = Math.floor(diff / 3600);
+      return isEn
+        ? `${hrs} ${hrs === 1 ? "hour" : "hours"} ago`
+        : `${hrs} giờ trước`;
+    }
+    if (diff < 604800) {
+      const days = Math.floor(diff / 86400);
+      return isEn
+        ? `${days} ${days === 1 ? "day" : "days"} ago`
+        : `${days} ngày trước`;
+    }
+    return date.toLocaleDateString(isEn ? "en-US" : "vi-VN");
   };
 
   const statusColor = (s) => {
@@ -753,7 +865,7 @@ const UserDetailModal = ({
             </div>
             <div>
               <h2 className="text-base font-bold font-heading">
-                Chi tiết người dùng
+                {isEn ? "User Details" : "Chi tiết người dùng"}
               </h2>
               <p className={`text-xs ${isDark ? "text-slate-400" : "text-slate-500"}`}>
                 {detail ? `@${detail.username} • ID: ${detail.id}` : `ID: ${userId}`}
@@ -763,6 +875,8 @@ const UserDetailModal = ({
           <button
             type="button"
             onClick={onClose}
+            title={isEn ? "Close" : "Đóng"}
+            aria-label={isEn ? "Close" : "Đóng"}
             className={`w-8 h-8 rounded-xl border flex items-center justify-center transition-all cursor-pointer active:scale-95 ${
               isDark
                 ? "bg-white/5 hover:bg-white/15 border-white/10 text-white/70 hover:text-white"
@@ -793,7 +907,7 @@ const UserDetailModal = ({
             }`}
           >
             <User size={14} />
-            <span>Thông tin cá nhân</span>
+            <span>{isEn ? "Personal Info" : "Thông tin cá nhân"}</span>
           </button>
           <button
             type="button"
@@ -809,7 +923,7 @@ const UserDetailModal = ({
             }`}
           >
             <Activity size={14} />
-            <span>Hoạt động gần đây</span>
+            <span>{isEn ? "Recent Activity" : "Hoạt động gần đây"}</span>
           </button>
         </div>
 
@@ -818,20 +932,28 @@ const UserDetailModal = ({
           {isLoading && !detail && (
             <div className="flex flex-col items-center justify-center py-16 gap-3">
               <RefreshCw size={24} className="animate-spin text-cyan-400" />
-              <p className="text-xs text-slate-400">Đang tải thông tin người dùng...</p>
+              <p className="text-xs text-slate-400">
+                {isEn
+                  ? "Loading user information..."
+                  : "Đang tải thông tin người dùng..."}
+              </p>
             </div>
           )}
 
           {loadError && !detail && (
             <div className="py-12 text-center space-y-3">
               <AlertTriangle size={32} className="mx-auto text-amber-400" />
-              <p className="text-sm text-slate-300">{loadError}</p>
+              <p className="text-sm text-slate-300">
+                {isEn
+                  ? "Unable to load user details."
+                  : "Không thể tải thông tin chi tiết người dùng."}
+              </p>
               <button
                 type="button"
                 onClick={onClose}
                 className="px-4 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 text-white"
               >
-                Đóng
+                {isEn ? "Close" : "Đóng"}
               </button>
             </div>
           )}
@@ -856,8 +978,8 @@ const UserDetailModal = ({
                     >
                       {detail.fullName || detail.username}
                     </h3>
-                    <RoleBadge role={detail.role} />
-                    <StatusBadge status={detail.status} />
+                    <RoleBadge role={detail.role} isEn={isEn} />
+                    <StatusBadge status={detail.status} isEn={isEn} />
                   </div>
                   <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs text-slate-400">
                     <span className="font-mono text-cyan-400/90 font-medium">@{detail.username}</span>
@@ -886,28 +1008,28 @@ const UserDetailModal = ({
                 {[
                   {
                     icon: Heart,
-                    label: "Yêu thích",
+                    label: isEn ? "Favorites" : "Yêu thích",
                     val: detail.stats?.totalFavorites ?? detail.totalFavorites ?? 0,
                     color: "text-rose-400",
                     bg: isDark ? "bg-rose-500/15" : "bg-rose-50",
                   },
                   {
                     icon: Eye,
-                    label: "Lượt xem",
+                    label: isEn ? "Views" : "Lượt xem",
                     val: detail.stats?.totalViews ?? detail.totalViews ?? 0,
                     color: "text-cyan-400",
                     bg: isDark ? "bg-cyan-500/15" : "bg-cyan-50",
                   },
                   {
                     icon: MapPin,
-                    label: "Địa điểm",
+                    label: isEn ? "Locations" : "Địa điểm",
                     val: detail.stats?.totalLocations ?? 0,
                     color: "text-emerald-400",
                     bg: isDark ? "bg-emerald-500/15" : "bg-emerald-50",
                   },
                   {
                     icon: MessageSquare,
-                    label: "Bình luận",
+                    label: isEn ? "Comments" : "Bình luận",
                     val: detail.stats?.totalComments ?? 0,
                     color: "text-amber-400",
                     bg: isDark ? "bg-amber-500/15" : "bg-amber-50",
@@ -932,7 +1054,7 @@ const UserDetailModal = ({
                         isDark ? "text-white" : "text-slate-900"
                       }`}
                     >
-                      {Number(val).toLocaleString()}
+                      {Number(val).toLocaleString(isEn ? "en-US" : "vi-VN")}
                     </p>
                   </div>
                 ))}
@@ -948,14 +1070,21 @@ const UserDetailModal = ({
               >
                 <div className="flex items-center justify-between pb-2.5 border-b border-white/10">
                   <span className="font-bold text-[11px] text-cyan-400">
-                    Thông tin tài khoản & Hoạt động
+                    {isEn
+                      ? "Account Info & Activity"
+                      : "Thông tin tài khoản & Hoạt động"}
                   </span>
                   <span
                     className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                       isDark ? "bg-cyan-500/20 text-cyan-300" : "bg-blue-50 text-blue-600"
                     }`}
                   >
-                    {getMemberDays(detail.joinedDate)} ngày tham gia
+                    {(() => {
+                      const days = getMemberDays(detail.joinedDate);
+                      return isEn
+                        ? `${days} ${days === 1 ? "day" : "days"} joined`
+                        : `${days} ngày tham gia`;
+                    })()}
                   </span>
                 </div>
 
@@ -963,40 +1092,40 @@ const UserDetailModal = ({
                   <div className="flex items-center justify-between p-2.5 rounded-xl bg-white/[0.02]">
                     <span className="text-slate-400 flex items-center gap-1.5">
                       <Phone size={13} />
-                      Số điện thoại
+                      {isEn ? "Phone Number" : "Số điện thoại"}
                     </span>
                     <span className={`font-medium ${isDark ? "text-white" : "text-slate-900"}`}>
-                      {detail.phoneNumber || "Chưa cập nhật"}
+                      {detail.phoneNumber || (isEn ? "Not updated" : "Chưa cập nhật")}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between p-2.5 rounded-xl bg-white/[0.02]">
                     <span className="text-slate-400 flex items-center gap-1.5">
                       <Calendar size={13} />
-                      Ngày sinh
+                      {isEn ? "Date of Birth" : "Ngày sinh"}
                     </span>
                     <span className={`font-medium ${isDark ? "text-white" : "text-slate-900"}`}>
-                      {formatDate(detail.dateOfBirth)}
+                      {formatDate(detail.dateOfBirth, isEn)}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between p-2.5 rounded-xl bg-white/[0.02]">
                     <span className="text-slate-400 flex items-center gap-1.5">
                       <Clock size={13} />
-                      Ngày tạo
+                      {isEn ? "Joined Date" : "Ngày tạo"}
                     </span>
                     <span className={`font-medium ${isDark ? "text-white" : "text-slate-900"}`}>
-                      {formatDate(detail.joinedDate)}
+                      {formatDate(detail.joinedDate, isEn)}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between p-2.5 rounded-xl bg-white/[0.02]">
                     <span className="text-slate-400 flex items-center gap-1.5">
                       <LogIn size={13} />
-                      Đăng nhập cuối
+                      {isEn ? "Last Login" : "Đăng nhập cuối"}
                     </span>
                     <span className={`font-medium ${isDark ? "text-white" : "text-slate-900"}`}>
-                      {formatDateTime(detail.lastLogin)}
+                      {formatDateTime(detail.lastLogin, isEn)}
                     </span>
                   </div>
                 </div>
@@ -1010,7 +1139,11 @@ const UserDetailModal = ({
               {isActivityLoading && !activity && (
                 <div className="flex flex-col items-center justify-center py-16 gap-3">
                   <RefreshCw size={24} className="animate-spin text-cyan-400" />
-                  <p className="text-xs text-slate-400">Đang tải lịch sử hoạt động...</p>
+                  <p className="text-xs text-slate-400">
+                    {isEn
+                      ? "Loading activity history..."
+                      : "Đang tải lịch sử hoạt động..."}
+                  </p>
                 </div>
               )}
 
@@ -1028,11 +1161,15 @@ const UserDetailModal = ({
                       }`}
                     >
                       <MessageSquare size={14} className="text-amber-400" />
-                      Bình luận gần đây ({activity.recentComments?.length || 0})
+                      {isEn
+                        ? `Recent Comments (${activity.recentComments?.length || 0})`
+                        : `Bình luận gần đây (${activity.recentComments?.length || 0})`}
                     </h3>
                     {(!activity.recentComments || activity.recentComments.length === 0) ? (
                       <p className="text-xs text-slate-500 py-3 text-center italic">
-                        Chưa có bình luận nào trên hệ thống.
+                        {isEn
+                          ? "No comments posted on the system yet."
+                          : "Chưa có bình luận nào trên hệ thống."}
                       </p>
                     ) : (
                       <div className="space-y-2">
@@ -1045,9 +1182,25 @@ const UserDetailModal = ({
                           >
                             <div className="flex items-start justify-between gap-2 mb-1.5">
                               <span className={`text-xs font-semibold ${statusColor(c.status)}`}>
-                                {c.status === "visible" ? "• Hiển thị" : c.status === "hidden" ? "• Ẩn" : `• ${c.status}`}
+                                {c.status === "visible"
+                                  ? isEn
+                                    ? "• Visible"
+                                    : "• Hiển thị"
+                                  : c.status === "hidden"
+                                    ? isEn
+                                      ? "• Hidden"
+                                      : "• Ẩn"
+                                    : `• ${c.status}`}
                                 {c.reportCount > 0 && (
-                                  <span className="ml-2 text-rose-400">({c.reportCount} báo cáo)</span>
+                                  <span className="ml-2 text-rose-400">
+                                    ({c.reportCount}{" "}
+                                    {isEn
+                                      ? c.reportCount === 1
+                                        ? "report"
+                                        : "reports"
+                                      : "báo cáo"}
+                                    )
+                                  </span>
                                 )}
                               </span>
                               <span className="text-[11px] text-slate-500 shrink-0">
@@ -1063,7 +1216,9 @@ const UserDetailModal = ({
                             </p>
                             {c.species && (
                               <p className="text-[11px] text-cyan-400 mt-1 font-medium">
-                                → Sinh vật: {c.species.name}
+                                {isEn
+                                  ? `→ Species: ${c.species.name}`
+                                  : `→ Sinh vật: ${c.species.name}`}
                               </p>
                             )}
                           </div>
@@ -1084,11 +1239,15 @@ const UserDetailModal = ({
                       }`}
                     >
                       <Heart size={14} className="text-rose-400" />
-                      Sinh vật yêu thích ({activity.recentFavorites?.length || 0})
+                      {isEn
+                        ? `Favorite Species (${activity.recentFavorites?.length || 0})`
+                        : `Sinh vật yêu thích (${activity.recentFavorites?.length || 0})`}
                     </h3>
                     {(!activity.recentFavorites || activity.recentFavorites.length === 0) ? (
                       <p className="text-xs text-slate-500 py-3 text-center italic">
-                        Chưa yêu thích loài sinh vật nào.
+                        {isEn
+                          ? "No favorite species yet."
+                          : "Chưa yêu thích loài sinh vật nào."}
                       </p>
                     ) : (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1141,7 +1300,9 @@ const UserDetailModal = ({
                         }`}
                       >
                         <MapPin size={14} className="text-emerald-400" />
-                        Địa điểm đã khám phá ({activity.recentLocations.length})
+                        {isEn
+                          ? `Explored Locations (${activity.recentLocations.length})`
+                          : `Địa điểm đã khám phá (${activity.recentLocations.length})`}
                       </h3>
                       <div className="space-y-2">
                         {activity.recentLocations.map((l, i) => (
@@ -1193,7 +1354,15 @@ const UserDetailModal = ({
                     }`}
                   >
                     {detail.status === "active" ? <Lock size={12} /> : <Unlock size={12} />}
-                    <span>{detail.status === "active" ? "Khóa tài khoản" : "Mở khóa"}</span>
+                    <span>
+                      {detail.status === "active"
+                        ? isEn
+                          ? "Lock Account"
+                          : "Khóa tài khoản"
+                        : isEn
+                          ? "Unlock"
+                          : "Mở khóa"}
+                    </span>
                   </button>
                 )}
                 {onRoleAction && (
@@ -1203,7 +1372,7 @@ const UserDetailModal = ({
                     className="px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer bg-purple-500/10 border-purple-500/30 text-purple-300 hover:bg-purple-500/20"
                   >
                     <Crown size={12} />
-                    <span>Phân quyền & Vai trò</span>
+                    <span>{isEn ? "Permissions & Roles" : "Phân quyền & Vai trò"}</span>
                   </button>
                 )}
                 {onResetPassword && (
@@ -1213,7 +1382,7 @@ const UserDetailModal = ({
                     className="px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer bg-amber-500/10 border-amber-500/30 text-amber-400 hover:bg-amber-500/20"
                   >
                     <KeyRound size={12} />
-                    <span>Đặt lại mật khẩu</span>
+                    <span>{isEn ? "Reset Password" : "Đặt lại mật khẩu"}</span>
                   </button>
                 )}
               </>
@@ -1229,7 +1398,7 @@ const UserDetailModal = ({
                 : "bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-700 hover:text-slate-900"
             }`}
           >
-            Đóng
+            {isEn ? "Close" : "Đóng"}
           </button>
         </div>
       </div>
@@ -1241,6 +1410,12 @@ const UserDetailModal = ({
 export default function UsersManagement() {
   const navigate = useNavigate();
   const { isDark } = useTheme();
+  const { language } = useLanguage();
+  const isEn = language === "en";
+  const isEnRef = useRef(isEn);
+  useEffect(() => {
+    isEnRef.current = isEn;
+  }, [isEn]);
   const { toasts, showToast, removeToast } = useToast();
   const currentAdmin = getStoredUser();
 
@@ -1333,7 +1508,9 @@ export default function UsersManagement() {
             setAuthError(true);
           } else {
             showToast(
-              "Không thể tải danh sách người dùng. Kiểm tra kết nối backend.",
+              isEnRef.current
+                ? "Unable to load users list. Check backend connection."
+                : "Không thể tải danh sách người dùng. Kiểm tra kết nối backend.",
               "error",
             );
           }
@@ -1378,21 +1555,42 @@ export default function UsersManagement() {
 
   // Status update
   const handleStatusAction = (user, newStatus) => {
-    const labelMap = {
-      active: "mở khóa",
-      locked: "khóa",
-      pending: "đặt thành chờ duyệt",
-    };
+    const labelMap = isEn
+      ? {
+          active: "unlock",
+          locked: "lock",
+          pending: "set to pending",
+        }
+      : {
+          active: "mở khóa",
+          locked: "khóa",
+          pending: "đặt thành chờ duyệt",
+        };
     setConfirmDialog({
       isOpen: true,
       title:
         newStatus === "locked"
-          ? "Xác nhận khóa tài khoản"
-          : "Xác nhận mở khóa tài khoản",
-      message: `Bạn có chắc chắn muốn ${labelMap[newStatus]} tài khoản "@${user.username}"?${
-        newStatus === "locked" ? " Người dùng sẽ không thể đăng nhập." : ""
-      }`,
-      confirmText: newStatus === "locked" ? "Khóa tài khoản" : "Mở khóa",
+          ? isEn
+            ? "Confirm Account Lock"
+            : "Xác nhận khóa tài khoản"
+          : isEn
+            ? "Confirm Account Unlock"
+            : "Xác nhận mở khóa tài khoản",
+      message: isEn
+        ? `Are you sure you want to ${labelMap[newStatus]} account "@${user.username}"?${
+            newStatus === "locked" ? " The user will not be able to log in." : ""
+          }`
+        : `Bạn có chắc chắn muốn ${labelMap[newStatus]} tài khoản "@${user.username}"?${
+            newStatus === "locked" ? " Người dùng sẽ không thể đăng nhập." : ""
+          }`,
+      confirmText:
+        newStatus === "locked"
+          ? isEn
+            ? "Lock Account"
+            : "Khóa tài khoản"
+          : isEn
+            ? "Unlock"
+            : "Mở khóa",
       variant: newStatus === "locked" ? "danger" : "success",
       isLoading: false,
       action: async () => {
@@ -1406,14 +1604,20 @@ export default function UsersManagement() {
           );
           showToast(
             newStatus === "locked"
-              ? `Đã khóa tài khoản "@${user.username}"`
-              : `Đã mở khóa tài khoản "@${user.username}"`,
+              ? isEn
+                ? `Account "@${user.username}" has been locked`
+                : `Đã khóa tài khoản "@${user.username}"`
+              : isEn
+                ? `Account "@${user.username}" has been unlocked`
+                : `Đã mở khóa tài khoản "@${user.username}"`,
             newStatus === "locked" ? "warning" : "success",
           );
           setConfirmDialog((p) => ({ ...p, isOpen: false, isLoading: false }));
         } catch (err) {
           showToast(
-            err?.response?.data?.error || "Không thể cập nhật trạng thái.",
+            isEn
+              ? localizeMessage(err, language, "Unable to update status.")
+              : err?.response?.data?.error || "Không thể cập nhật trạng thái.",
             "error",
           );
           setConfirmDialog((p) => ({ ...p, isLoading: false }));
@@ -1440,15 +1644,21 @@ export default function UsersManagement() {
       setUserList((prev) =>
         prev.map((u) => (u.id === targetUser.id ? { ...u, role: newRole } : u))
       );
-      const roleLabel = ROLE_CONFIG[newRole]?.label || newRole;
+      const roleLabel = isEn
+        ? ROLE_CONFIG[newRole]?.labelEn || newRole
+        : ROLE_CONFIG[newRole]?.label || newRole;
       showToast(
-        `Đã cập nhật vai trò của "@${targetUser.username}" thành "${roleLabel}"`,
+        isEn
+          ? `Updated role of "@${targetUser.username}" to "${roleLabel}"`
+          : `Đã cập nhật vai trò của "@${targetUser.username}" thành "${roleLabel}"`,
         "success"
       );
       setRoleDialog({ isOpen: false, user: null, isLoading: false });
     } catch (err) {
       showToast(
-        err?.response?.data?.error || "Không thể cập nhật vai trò.",
+        isEn
+          ? localizeMessage(err, language, "Unable to update role.")
+          : err?.response?.data?.error || "Không thể cập nhật vai trò.",
         "error"
       );
       setRoleDialog((p) => ({ ...p, isLoading: false }));
@@ -1462,13 +1672,17 @@ export default function UsersManagement() {
     try {
       const res = await resetAdminUserPassword(user.id, newPwd);
       showToast(
-        `Đã đặt lại mật khẩu cho "@${user.username}". Mật khẩu mới: ${res.temporaryPassword}`,
+        isEn
+          ? `Password reset for "@${user.username}". New password: ${res.temporaryPassword}`
+          : `Đã đặt lại mật khẩu cho "@${user.username}". Mật khẩu mới: ${res.temporaryPassword}`,
         "success",
       );
       setResetPwdDialog({ isOpen: false, user: null, isLoading: false });
     } catch (err) {
       showToast(
-        err?.response?.data?.error || "Không thể đặt lại mật khẩu.",
+        isEn
+          ? localizeMessage(err, language, "Unable to reset password.")
+          : err?.response?.data?.error || "Không thể đặt lại mật khẩu.",
         "error",
       );
       setResetPwdDialog((p) => ({ ...p, isLoading: false }));
@@ -1478,21 +1692,37 @@ export default function UsersManagement() {
   // Export CSV
   const handleExportCSV = () => {
     if (!userList.length) {
-      showToast("Không có dữ liệu để xuất", "warning");
+      showToast(
+        isEn ? "No data to export" : "Không có dữ liệu để xuất",
+        "warning",
+      );
       return;
     }
-    const headers = [
-      "ID",
-      "Username",
-      "Họ tên",
-      "Email",
-      "Vai trò",
-      "Trạng thái",
-      "Ngày tham gia",
-      "Đăng nhập cuối",
-      "Yêu thích",
-      "Lượt xem",
-    ];
+    const headers = isEn
+      ? [
+          "ID",
+          "Username",
+          "Full Name",
+          "Email",
+          "Role",
+          "Status",
+          "Joined Date",
+          "Last Login",
+          "Favorites",
+          "Views",
+        ]
+      : [
+          "ID",
+          "Username",
+          "Họ tên",
+          "Email",
+          "Vai trò",
+          "Trạng thái",
+          "Ngày tham gia",
+          "Đăng nhập cuối",
+          "Yêu thích",
+          "Lượt xem",
+        ];
     const rows = userList.map((u) => [
       `"${u.id}"`,
       `"${u.username}"`,
@@ -1500,8 +1730,8 @@ export default function UsersManagement() {
       `"${u.email}"`,
       `"${u.role}"`,
       `"${u.status}"`,
-      `"${formatDate(u.joinedDate)}"`,
-      `"${formatDateTime(u.lastLogin)}"`,
+      `"${formatDate(u.joinedDate, isEn)}"`,
+      `"${formatDateTime(u.lastLogin, isEn)}"`,
       u.totalFavorites || 0,
       u.totalViews || 0,
     ]);
@@ -1512,12 +1742,17 @@ export default function UsersManagement() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `danh_sach_nguoi_dung_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `${isEn ? "users_list" : "danh_sach_nguoi_dung"}_${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    showToast(`Đã xuất ${userList.length} người dùng ra CSV!`, "success");
+    showToast(
+      isEn
+        ? `Exported ${userList.length} ${userList.length === 1 ? "user" : "users"} to CSV!`
+        : `Đã xuất ${userList.length} người dùng ra CSV!`,
+      "success",
+    );
   };
 
   // Thống kê trang hiện tại
@@ -1529,11 +1764,11 @@ export default function UsersManagement() {
   }, [userList]);
 
   const cols = [
-    { key: "username", label: "Người dùng" },
-    { key: "role", label: "Vai trò" },
-    { key: "status", label: "Trạng thái" },
-    { key: "created_at", label: "Tham gia" },
-    { key: "last_login_at", label: "Đăng nhập cuối" },
+    { key: "username", label: isEn ? "User" : "Người dùng" },
+    { key: "role", label: isEn ? "Role" : "Vai trò" },
+    { key: "status", label: isEn ? "Status" : "Trạng thái" },
+    { key: "created_at", label: isEn ? "Joined" : "Tham gia" },
+    { key: "last_login_at", label: isEn ? "Last Login" : "Đăng nhập cuối" },
   ];
 
   return (
@@ -1544,7 +1779,7 @@ export default function UsersManagement() {
           <h1
             className={`text-2xl md:text-3xl font-bold font-heading tracking-tight ${isDark ? "text-white" : "text-slate-900"}`}
           >
-            Quản lý người dùng
+            {isEn ? "User Management" : "Quản lý người dùng"}
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
@@ -1557,7 +1792,7 @@ export default function UsersManagement() {
             }`}
           >
             <Download size={15} />
-            <span>Xuất CSV</span>
+            <span>{isEn ? "Export CSV" : "Xuất CSV"}</span>
           </button>
           <button
             onClick={() => setRefreshKey((k) => k + 1)}
@@ -1568,7 +1803,7 @@ export default function UsersManagement() {
             }`}
           >
             <RefreshCw size={15} className={isLoading ? "animate-spin" : ""} />
-            <span>Làm mới</span>
+            <span>{isEn ? "Refresh" : "Làm mới"}</span>
           </button>
         </div>
       </div>
@@ -1585,8 +1820,17 @@ export default function UsersManagement() {
           <div className="flex items-center gap-3 text-sm">
             <AlertTriangle className="text-amber-400 shrink-0" size={20} />
             <span>
-              <strong>Phiên đăng nhập đã hết hạn.</strong> Vui lòng đăng nhập
-              lại để quản lý người dùng.
+              {isEn ? (
+                <>
+                  <strong>Your session has expired.</strong> Please log in again
+                  to manage users.
+                </>
+              ) : (
+                <>
+                  <strong>Phiên đăng nhập đã hết hạn.</strong> Vui lòng đăng nhập
+                  lại để quản lý người dùng.
+                </>
+              )}
             </span>
           </div>
           <button
@@ -1597,7 +1841,7 @@ export default function UsersManagement() {
             className="flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold text-xs rounded-xl cursor-pointer"
           >
             <LogIn size={14} />
-            Đăng nhập lại
+            {isEn ? "Log In Again" : "Đăng nhập lại"}
           </button>
         </div>
       )}
@@ -1606,7 +1850,7 @@ export default function UsersManagement() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {[
           {
-            label: "Tổng người dùng",
+            label: isEn ? "Total Users" : "Tổng người dùng",
             value: pagination.total,
             icon: Users,
             color: "from-sky-500 to-blue-600",
@@ -1616,7 +1860,7 @@ export default function UsersManagement() {
             text: isDark ? "text-sky-300" : "text-sky-700",
           },
           {
-            label: "Đang hoạt động",
+            label: isEn ? "Active" : "Đang hoạt động",
             value: isLoading ? "—" : pageStats.active,
             icon: UserCheck,
             color: "from-emerald-500 to-teal-600",
@@ -1624,10 +1868,10 @@ export default function UsersManagement() {
               ? "bg-emerald-500/10 border-emerald-500/25"
               : "bg-emerald-50 border-emerald-200",
             text: isDark ? "text-emerald-300" : "text-emerald-700",
-            sub: "trên trang này",
+            sub: isEn ? "on this page" : "trên trang này",
           },
           {
-            label: "Đã khóa",
+            label: isEn ? "Locked" : "Đã khóa",
             value: isLoading ? "—" : pageStats.locked,
             icon: Lock,
             color: "from-rose-500 to-pink-600",
@@ -1635,10 +1879,10 @@ export default function UsersManagement() {
               ? "bg-rose-500/10 border-rose-500/25"
               : "bg-rose-50 border-rose-200",
             text: isDark ? "text-rose-300" : "text-rose-700",
-            sub: "trên trang này",
+            sub: isEn ? "on this page" : "trên trang này",
           },
           {
-            label: "Quản trị viên",
+            label: isEn ? "Administrators" : "Quản trị viên",
             value: isLoading ? "—" : pageStats.admins,
             icon: Crown,
             color: "from-violet-500 to-purple-600",
@@ -1646,7 +1890,7 @@ export default function UsersManagement() {
               ? "bg-violet-500/10 border-violet-500/25"
               : "bg-violet-50 border-violet-200",
             text: isDark ? "text-violet-300" : "text-violet-700",
-            sub: "trên trang này",
+            sub: isEn ? "on this page" : "trên trang này",
           },
         ].map(({ label, value, icon: Icon, bg, text, sub }) => (
           <div key={label} className={`rounded-2xl border p-4 ${bg}`}>
@@ -1675,7 +1919,11 @@ export default function UsersManagement() {
           <Search size={14} className="text-slate-400 shrink-0" />
           <input
             type="text"
-            placeholder="Tìm tên, email, username..."
+            placeholder={
+              isEn
+                ? "Search name, email, username..."
+                : "Tìm tên, email, username..."
+            }
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className={`flex-1 bg-transparent text-sm outline-none ${isDark ? "text-white placeholder:text-slate-500" : "text-slate-900 placeholder:text-slate-400"}`}
@@ -1683,6 +1931,8 @@ export default function UsersManagement() {
           {searchTerm && (
             <button
               onClick={() => setSearchTerm("")}
+              title={isEn ? "Clear search" : "Xóa tìm kiếm"}
+              aria-label={isEn ? "Clear search" : "Xóa tìm kiếm"}
               className="text-slate-400 hover:text-white cursor-pointer"
             >
               <X size={13} />
@@ -1700,13 +1950,27 @@ export default function UsersManagement() {
               : "bg-slate-50 border-slate-200 text-slate-700"
           }`}
         >
-          <option value="all" className={isDark ? "bg-[#0f172a] text-white" : ""}>Tất cả vai trò</option>
-          <option value="super_admin" className={isDark ? "bg-[#0f172a] text-white" : ""}>Tổng quản trị</option>
-          <option value="admin" className={isDark ? "bg-[#0f172a] text-white" : ""}>Quản trị viên</option>
-          <option value="moderator" className={isDark ? "bg-[#0f172a] text-white" : ""}>Biên tập viên</option>
-          <option value="expert" className={isDark ? "bg-[#0f172a] text-white" : ""}>Chuyên gia biển</option>
-          <option value="top_fan" className={isDark ? "bg-[#0f172a] text-white" : ""}>Fan cứng đại dương</option>
-          <option value="user" className={isDark ? "bg-[#0f172a] text-white" : ""}>Thành viên khám phá</option>
+          <option value="all" className={isDark ? "bg-[#0f172a] text-white" : ""}>
+            {isEn ? "All Roles" : "Tất cả vai trò"}
+          </option>
+          <option value="super_admin" className={isDark ? "bg-[#0f172a] text-white" : ""}>
+            {isEn ? "Super Admin" : "Tổng quản trị"}
+          </option>
+          <option value="admin" className={isDark ? "bg-[#0f172a] text-white" : ""}>
+            {isEn ? "Admin" : "Quản trị viên"}
+          </option>
+          <option value="moderator" className={isDark ? "bg-[#0f172a] text-white" : ""}>
+            {isEn ? "Moderator" : "Biên tập viên"}
+          </option>
+          <option value="expert" className={isDark ? "bg-[#0f172a] text-white" : ""}>
+            {isEn ? "Marine Expert" : "Chuyên gia biển"}
+          </option>
+          <option value="top_fan" className={isDark ? "bg-[#0f172a] text-white" : ""}>
+            {isEn ? "Ocean Top Fan" : "Fan cứng đại dương"}
+          </option>
+          <option value="user" className={isDark ? "bg-[#0f172a] text-white" : ""}>
+            {isEn ? "Explorer Member" : "Thành viên khám phá"}
+          </option>
         </select>
 
         {/* Status filter */}
@@ -1719,10 +1983,10 @@ export default function UsersManagement() {
               : "bg-slate-50 border-slate-200 text-slate-700"
           }`}
         >
-          <option value="all">Tất cả trạng thái</option>
-          <option value="active">Đang hoạt động</option>
-          <option value="locked">Đã khóa</option>
-          <option value="pending">Chờ duyệt</option>
+          <option value="all">{isEn ? "All Statuses" : "Tất cả trạng thái"}</option>
+          <option value="active">{isEn ? "Active" : "Đang hoạt động"}</option>
+          <option value="locked">{isEn ? "Locked" : "Đã khóa"}</option>
+          <option value="pending">{isEn ? "Pending" : "Chờ duyệt"}</option>
         </select>
 
         {/* Per page */}
@@ -1740,7 +2004,7 @@ export default function UsersManagement() {
         >
           {[10, 20, 50].map((n) => (
             <option key={n} value={n}>
-              {n} / trang
+              {n} / {isEn ? "page" : "trang"}
             </option>
           ))}
         </select>
@@ -1755,14 +2019,20 @@ export default function UsersManagement() {
             }}
             className="text-xs text-slate-400 hover:text-rose-400 flex items-center gap-1 cursor-pointer transition-colors"
           >
-            <X size={12} /> Xóa bộ lọc
+            <X size={12} /> {isEn ? "Clear filters" : "Xóa bộ lọc"}
           </button>
         )}
 
         <span
           className={`ml-auto text-xs font-medium ${isDark ? "text-slate-400" : "text-slate-500"}`}
         >
-          {isLoading ? "Đang tải..." : `${pagination.total} người dùng`}
+          {isLoading
+            ? isEn
+              ? "Loading..."
+              : "Đang tải..."
+            : isEn
+              ? `${pagination.total} ${pagination.total === 1 ? "user" : "users"}`
+              : `${pagination.total} người dùng`}
         </span>
       </div>
 
@@ -1798,7 +2068,7 @@ export default function UsersManagement() {
                     <th
                       className={`px-4 py-3 text-right font-bold text-xs ${isDark ? "text-slate-300" : "text-slate-600"}`}
                     >
-                      Thao tác
+                      {isEn ? "Actions" : "Thao tác"}
                     </th>
                   </tr>
                 </thead>
@@ -1830,10 +2100,12 @@ export default function UsersManagement() {
                         <p
                           className={`font-semibold ${isDark ? "text-slate-300" : "text-slate-600"}`}
                         >
-                          Không tìm thấy người dùng nào
+                          {isEn ? "No users found" : "Không tìm thấy người dùng nào"}
                         </p>
                         <p className="text-xs text-slate-400 mt-1">
-                          Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm
+                          {isEn
+                            ? "Try changing your filters or search keywords"
+                            : "Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm"}
                         </p>
                       </td>
                     </tr>
@@ -1878,7 +2150,7 @@ export default function UsersManagement() {
                                   {user.fullName || user.username}
                                   {isSelf && (
                                     <span className="ml-1.5 text-[10px] text-cyan-400 font-bold">
-                                      (Bạn)
+                                      {isEn ? "(You)" : "(Bạn)"}
                                     </span>
                                   )}
                                 </p>
@@ -1890,23 +2162,23 @@ export default function UsersManagement() {
                           </td>
                           {/* Role */}
                           <td className="px-4 py-3">
-                            <RoleBadge role={user.role} />
+                            <RoleBadge role={user.role} isEn={isEn} />
                           </td>
                           {/* Status */}
                           <td className="px-4 py-3">
-                            <StatusBadge status={user.status} />
+                            <StatusBadge status={user.status} isEn={isEn} />
                           </td>
                           {/* Joined */}
                           <td
                             className={`px-4 py-3 text-xs ${isDark ? "text-slate-300" : "text-slate-600"}`}
                           >
-                            {formatDate(user.joinedDate)}
+                            {formatDate(user.joinedDate, isEn)}
                           </td>
                           {/* Last login */}
                           <td
                             className={`px-4 py-3 text-xs ${isDark ? "text-slate-400" : "text-slate-500"}`}
                           >
-                            {user.lastLogin ? formatDate(user.lastLogin) : "—"}
+                            {user.lastLogin ? formatDate(user.lastLogin, isEn) : "—"}
                           </td>
                           {/* Actions */}
                           <td className="px-4 py-3">
@@ -1921,7 +2193,8 @@ export default function UsersManagement() {
                                     onClick={() =>
                                       handleStatusAction(user, "active")
                                     }
-                                    title="Mở khóa tài khoản"
+                                    title={isEn ? "Unlock account" : "Mở khóa tài khoản"}
+                                    aria-label={isEn ? "Unlock account" : "Mở khóa tài khoản"}
                                     className="p-1.5 rounded-lg text-emerald-400 hover:bg-emerald-500/15 transition-colors cursor-pointer"
                                   >
                                     <Unlock size={14} />
@@ -1931,7 +2204,8 @@ export default function UsersManagement() {
                                     onClick={() =>
                                       handleStatusAction(user, "locked")
                                     }
-                                    title="Khóa tài khoản"
+                                    title={isEn ? "Lock account" : "Khóa tài khoản"}
+                                    aria-label={isEn ? "Lock account" : "Khóa tài khoản"}
                                     className="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/15 transition-colors cursor-pointer"
                                   >
                                     <Lock size={14} />
@@ -1942,7 +2216,8 @@ export default function UsersManagement() {
                               {!isSelf && (
                                 <button
                                   onClick={() => handleOpenRoleDialog(user)}
-                                  title="Phân quyền & Vai trò"
+                                  title={isEn ? "Permissions & Roles" : "Phân quyền & Vai trò"}
+                                  aria-label={isEn ? "Permissions & Roles" : "Phân quyền & Vai trò"}
                                   className="p-1.5 rounded-lg text-purple-400 hover:bg-purple-500/15 transition-colors cursor-pointer"
                                 >
                                   <Crown size={14} />
@@ -1958,7 +2233,8 @@ export default function UsersManagement() {
                                     isLoading: false,
                                   })
                                 }
-                                title="Đặt lại mật khẩu"
+                                title={isEn ? "Reset password" : "Đặt lại mật khẩu"}
+                                aria-label={isEn ? "Reset password" : "Đặt lại mật khẩu"}
                                 className="p-1.5 rounded-lg text-slate-400 hover:bg-white/10 hover:text-amber-400 transition-colors cursor-pointer"
                               >
                                 <KeyRound size={14} />
@@ -1978,13 +2254,16 @@ export default function UsersManagement() {
                 className={`flex items-center justify-between px-4 py-3 border-t text-xs ${isDark ? "border-white/10 text-slate-400" : "border-slate-100 text-slate-500"}`}
               >
                 <span>
-                  Trang {page} / {pagination.totalPages} · {pagination.total}{" "}
-                  người dùng
+                  {isEn
+                    ? `Page ${page} / ${pagination.totalPages} · ${pagination.total} ${pagination.total === 1 ? "user" : "users"}`
+                    : `Trang ${page} / ${pagination.totalPages} · ${pagination.total} người dùng`}
                 </span>
                 <div className="flex gap-1">
                   <button
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                     disabled={page === 1}
+                    title={isEn ? "Previous page" : "Trang trước"}
+                    aria-label={isEn ? "Previous page" : "Trang trước"}
                     className={`p-1.5 rounded-lg transition-colors cursor-pointer disabled:opacity-30 ${isDark ? "hover:bg-white/10" : "hover:bg-slate-100"}`}
                   >
                     <ChevronLeft size={14} />
@@ -2019,6 +2298,8 @@ export default function UsersManagement() {
                       setPage((p) => Math.min(pagination.totalPages, p + 1))
                     }
                     disabled={page === pagination.totalPages}
+                    title={isEn ? "Next page" : "Trang kế tiếp"}
+                    aria-label={isEn ? "Next page" : "Trang kế tiếp"}
                     className={`p-1.5 rounded-lg transition-colors cursor-pointer disabled:opacity-30 ${isDark ? "hover:bg-white/10" : "hover:bg-slate-100"}`}
                   >
                     <ChevronRight size={14} />
@@ -2036,6 +2317,7 @@ export default function UsersManagement() {
           userId={selectedUserId}
           user={userList.find((u) => u.id === selectedUserId)}
           isDark={isDark}
+          isEn={isEn}
           onClose={() => setSelectedUserId(null)}
           onStatusAction={handleStatusAction}
           onRoleAction={handleOpenRoleDialog}
@@ -2058,6 +2340,7 @@ export default function UsersManagement() {
         confirmText={confirmDialog.confirmText}
         variant={confirmDialog.variant}
         isLoading={confirmDialog.isLoading}
+        isEn={isEn}
         onConfirm={confirmDialog.action}
         onClose={() => setConfirmDialog((p) => ({ ...p, isOpen: false }))}
       />
@@ -2066,6 +2349,7 @@ export default function UsersManagement() {
         isOpen={resetPwdDialog.isOpen}
         user={resetPwdDialog.user}
         isLoading={resetPwdDialog.isLoading}
+        isEn={isEn}
         onConfirm={handleResetPassword}
         onClose={() =>
           setResetPwdDialog({ isOpen: false, user: null, isLoading: false })
@@ -2077,6 +2361,7 @@ export default function UsersManagement() {
         user={roleDialog.user}
         currentAdmin={currentAdmin}
         isLoading={roleDialog.isLoading}
+        isEn={isEn}
         onConfirm={handleRoleSubmit}
         onClose={() =>
           setRoleDialog({ isOpen: false, user: null, isLoading: false })

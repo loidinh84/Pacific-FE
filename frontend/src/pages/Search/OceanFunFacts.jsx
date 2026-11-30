@@ -76,7 +76,7 @@ export function OceanFunFacts() {
           to="/news?category=fun-facts"
           className="inline-flex items-center gap-1.5 text-xs text-[#0284c7] hover:text-[#0369a1] font-medium transition-colors cursor-pointer"
         >
-          <span>Xem tất cả</span>
+          <span>{language === "en" ? "View all" : "Xem tất cả"}</span>
           <ArrowRight size={14} />
         </Link>
       </div>

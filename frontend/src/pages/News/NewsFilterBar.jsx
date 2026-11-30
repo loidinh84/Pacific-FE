@@ -12,7 +12,7 @@ export function NewsFilterBar({
   setSortBy,
   isLoading = false,
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [isSortOpen, setIsSortOpen] = useState(false);
   const sortDropdownRef = useRef(null);
 
@@ -93,7 +93,7 @@ export function NewsFilterBar({
             {isSortOpen && (
               <div className="absolute left-0 lg:left-auto lg:right-0 mt-2 w-48 liquid-glass-strong border border-[#0f172a]/10 rounded-2xl shadow-lg p-1.5 z-40 animate-in fade-in zoom-in-95 duration-150">
                 <div className="px-3 py-1.5 text-[10px] font-semibold text-[#475569] border-b border-[#0f172a]/10 mb-1">
-                  Sắp xếp bài viết
+                  {language === "en" ? "Sort articles" : "Sắp xếp bài viết"}
                 </div>
                 {sortOptions.map((opt) => {
                   const isSelected = sortBy === opt.value;

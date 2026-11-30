@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/set-state-in-effect */
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import {
   X,
   Search,
@@ -20,6 +20,7 @@ import {
   Layers,
 } from "lucide-react";
 import { useTheme } from "../../../hooks/useTheme";
+import { useLanguage } from "../../../hooks/useLanguage";
 import { useLockBodyScroll } from "../../../hooks/useLockBodyScroll";
 import { searchSpeciesTaxonomy, uploadMediaFile } from "../../../services/speciesApi";
 import { fetchAdminSpeciesGroups } from "../../../services/speciesGroupApi";
@@ -31,28 +32,28 @@ const cleanLabel = (text) => {
   return text.replace(/\s*\([^)]*\)/g, "").trim();
 };
 
-const OCEAN_ZONE_OPTIONS = [
-  { value: "Sunlight", label: "Tầng nắng" },
-  { value: "Twilight", label: "Tầng hoàng hôn" },
-  { value: "Midnight", label: "Tầng nửa đêm" },
-  { value: "Abyssal", label: "Tầng vực sâu" },
-  { value: "Hadal", label: "Tầng khe sâu" },
+const getOceanZoneOptions = (isEn) => [
+  { value: "Sunlight", label: isEn ? "Sunlight Zone" : "Tầng nắng" },
+  { value: "Twilight", label: isEn ? "Twilight Zone" : "Tầng hoàng hôn" },
+  { value: "Midnight", label: isEn ? "Midnight Zone" : "Tầng nửa đêm" },
+  { value: "Abyssal", label: isEn ? "Abyssal Zone" : "Tầng vực sâu" },
+  { value: "Hadal", label: isEn ? "Hadal Zone" : "Tầng khe sâu" },
 ];
 
-const CONSERVATION_STATUS_OPTIONS = [
-  { value: "LC", label: "Ít lo ngại" },
-  { value: "VU", label: "Sắp nguy cấp" },
-  { value: "EN", label: "Nguy cấp" },
-  { value: "CR", label: "Cực kỳ nguy cấp" },
-  { value: "DD", label: "Thiếu dữ liệu" },
-  { value: "NE", label: "Chưa đánh giá" },
+const getConservationStatusOptions = (isEn) => [
+  { value: "LC", label: isEn ? "Least Concern" : "Ít lo ngại" },
+  { value: "VU", label: isEn ? "Vulnerable" : "Sắp nguy cấp" },
+  { value: "EN", label: isEn ? "Endangered" : "Nguy cấp" },
+  { value: "CR", label: isEn ? "Critically Endangered" : "Cực kỳ nguy cấp" },
+  { value: "DD", label: isEn ? "Data Deficient" : "Thiếu dữ liệu" },
+  { value: "NE", label: isEn ? "Not Evaluated" : "Chưa đánh giá" },
 ];
 
-const GROUP_OPTIONS = [
-  { value: "1", label: "Cá mập & Kẻ săn mồi lớn" },
-  { value: "2", label: "Động vật có vú biển" },
-  { value: "3", label: "Động vật thân mềm" },
-  { value: "4", label: "Cá sặc sỡ rạn san hô" },
+const getFallbackGroupOptions = (isEn) => [
+  { value: "1", label: isEn ? "Sharks & Large Predators" : "Cá mập & Kẻ săn mồi lớn" },
+  { value: "2", label: isEn ? "Marine Mammals" : "Động vật có vú biển" },
+  { value: "3", label: isEn ? "Mollusks" : "Động vật thân mềm" },
+  { value: "4", label: isEn ? "Coral Reef Fish" : "Cá sặc sỡ rạn san hô" },
 ];
 
 const API_PROVIDER_OPTIONS = [
@@ -62,12 +63,12 @@ const API_PROVIDER_OPTIONS = [
   { value: "worms", label: "WoRMS API" },
 ];
 
-const DIET_OPTIONS = [
-  { value: "Kẻ săn mồi (Carnivore)", label: "Kẻ săn mồi" },
-  { value: "Ăn thực vật (Herbivore)", label: "Ăn thực vật" },
-  { value: "Ăn sinh vật phù du (Planktonivore)", label: "Ăn sinh vật phù du" },
-  { value: "Ăn tạp (Omnivore)", label: "Ăn tạp" },
-  { value: "Ăn xác thối (Scavenger)", label: "Ăn xác thối" },
+const getDietOptions = (isEn) => [
+  { value: "Kẻ săn mồi (Carnivore)", label: isEn ? "Carnivore" : "Kẻ săn mồi" },
+  { value: "Ăn thực vật (Herbivore)", label: isEn ? "Herbivore" : "Ăn thực vật" },
+  { value: "Ăn sinh vật phù du (Planktonivore)", label: isEn ? "Planktonivore" : "Ăn sinh vật phù du" },
+  { value: "Ăn tạp (Omnivore)", label: isEn ? "Omnivore" : "Ăn tạp" },
+  { value: "Ăn xác thối (Scavenger)", label: isEn ? "Scavenger" : "Ăn xác thối" },
 ];
 
 function CustomSelect({ options, value, onChange, isDark, direction = "down" }) {
@@ -273,16 +274,15 @@ const getInitialFormData = (editingSpecies) => {
 
 export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSpecies = null }) {
   const { isDark } = useTheme();
+  const { language } = useLanguage();
+  const isEn = language === "en";
   const fileInputRef = useRef(null);
   const model3DInputRef = useRef(null);
   const soundInputRef = useRef(null);
   const [isUploadingFile, setIsUploadingFile] = useState(false);
   const [activeTab, setActiveTab] = useState("basic"); // "basic" | "bio" | "media"
   const [formData, setFormData] = useState(() => getInitialFormData(editingSpecies));
-  const [groupOptions, setGroupOptions] = useState(() => [
-    { value: "", label: "Chưa phân nhóm" },
-    ...GROUP_OPTIONS,
-  ]);
+  const [loadedGroups, setLoadedGroups] = useState(null);
   const [isSearchingGbif, setIsSearchingGbif] = useState(false);
   const [selectedApiProvider, setSelectedApiProvider] = useState("auto"); // "auto" | "gbif" | "inaturalist" | "worms"
   const [gbifFound, setGbifFound] = useState(false);
@@ -291,6 +291,20 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
   const [inputMediaUrl, setInputMediaUrl] = useState("");
   const [inputMediaType, setInputMediaType] = useState("image");
   const [isSoundPickerOpen, setIsSoundPickerOpen] = useState(false);
+
+  const oceanZoneOptions = useMemo(() => getOceanZoneOptions(isEn), [isEn]);
+  const conservationStatusOptions = useMemo(() => getConservationStatusOptions(isEn), [isEn]);
+  const dietOptions = useMemo(() => getDietOptions(isEn), [isEn]);
+  const groupOptions = useMemo(() => {
+    const uncategorized = {
+      value: "",
+      label: isEn ? "Uncategorized" : "Chưa phân nhóm",
+    };
+    if (loadedGroups) {
+      return [uncategorized, ...loadedGroups];
+    }
+    return [uncategorized, ...getFallbackGroupOptions(isEn)];
+  }, [loadedGroups, isEn]);
 
   // Lock body scroll when modal is open
   useLockBodyScroll(isOpen);
@@ -312,14 +326,11 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
       try {
         const res = await fetchAdminSpeciesGroups();
         if (isMounted && res?.success && Array.isArray(res.groups)) {
-          const loaded = [
-            { value: "", label: "Chưa phân nhóm" },
-            ...res.groups.map((g) => ({
-              value: String(g.id),
-              label: cleanLabel(g.name),
-            })),
-          ];
-          setGroupOptions(loaded);
+          const loaded = res.groups.map((g) => ({
+            value: String(g.id),
+            label: cleanLabel(g.name),
+          }));
+          setLoadedGroups(loaded);
         }
       } catch (err) {
         console.warn("Lỗi khi tải danh sách nhóm cho modal:", err);
@@ -384,18 +395,31 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
             ? "Multi-Source Scientific Gateway"
             : selectedApiProvider.toUpperCase();
           const idTag = d.source_api_id ? ` [${d.source_api_id}]` : "";
-          setGbifMessage(`Tra cứu xác thực thành công từ [${providerLabel}]${idTag}`);
+          setGbifMessage(
+            isEn
+              ? `Verified lookup succeeded from [${providerLabel}]${idTag}`
+              : `Tra cứu xác thực thành công từ [${providerLabel}]${idTag}`,
+          );
         }
       } else {
         setGbifFound(true);
         setGbifStatusType("error");
-        setGbifMessage(res?.message || `Không tìm thấy sinh vật hợp lệ cho từ khóa "${rawQuery}".`);
+        setGbifMessage(
+          res?.message ||
+            (isEn
+              ? `No valid species found for "${rawQuery}".`
+              : `Không tìm thấy sinh vật hợp lệ cho từ khóa "${rawQuery}".`),
+        );
       }
     } catch (err) {
       console.warn("Lỗi tra cứu Taxonomy qua Backend Proxy:", err);
       setGbifFound(true);
       setGbifStatusType("error");
-      setGbifMessage("Không tìm thấy dữ liệu sinh học đại dương hợp lệ.");
+      setGbifMessage(
+        isEn
+          ? "No valid marine biology data found."
+          : "Không tìm thấy dữ liệu sinh học đại dương hợp lệ.",
+      );
     } finally {
       setIsSearchingGbif(false);
     }
@@ -539,11 +563,19 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
                 isDark ? "text-white" : "text-slate-900"
               }`}
             >
-              {editingSpecies ? "Chỉnh sửa sinh vật" : "Thêm sinh vật mới"}
+              {editingSpecies
+                ? isEn
+                  ? "Edit Species"
+                  : "Chỉnh sửa sinh vật"
+                : isEn
+                  ? "Add New Species"
+                  : "Thêm sinh vật mới"}
             </h2>
           </div>
           <button
             onClick={onClose}
+            title={isEn ? "Close" : "Đóng"}
+            aria-label={isEn ? "Close" : "Đóng"}
             className={`w-8 h-8 rounded-xl border flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-95 ${
               isDark
                 ? "bg-white/5 hover:bg-white/15 border-white/10 text-white/70 hover:text-white"
@@ -574,7 +606,7 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
             }`}
           >
             <Layers size={14} />
-            <span>Thông tin cơ bản</span>
+            <span>{isEn ? "Basic Info" : "Thông tin cơ bản"}</span>
           </button>
 
           <button
@@ -591,7 +623,7 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
             }`}
           >
             <Activity size={14} />
-            <span>Chỉ số sinh học</span>
+            <span>{isEn ? "Biological Metrics" : "Chỉ số sinh học"}</span>
           </button>
 
           <button
@@ -608,7 +640,7 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
             }`}
           >
             <Film size={14} />
-            <span>Ảnh, Video & 3D</span>
+            <span>{isEn ? "Images, Video & 3D" : "Ảnh, Video & 3D"}</span>
           </button>
         </div>
 
@@ -620,12 +652,17 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className={`block text-sm font-semibold mb-1.5 ${isDark ? "text-white/80" : "text-slate-700"}`}>
-                    Tên sinh vật <span className="text-rose-500">*</span>
+                    {isEn ? "Species Name" : "Tên sinh vật"}{" "}
+                    <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder="Nhập tên sinh vật (VD: Cá mập trắng)"
+                    placeholder={
+                      isEn
+                        ? "Enter species name (e.g., Great White Shark)"
+                        : "Nhập tên sinh vật (VD: Cá mập trắng)"
+                    }
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     className={`w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none transition-all ${
@@ -638,12 +675,17 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
 
                 <div>
                   <label className={`block text-sm font-semibold mb-1.5 ${isDark ? "text-white/80" : "text-slate-700"}`}>
-                    Tên khoa học <span className="text-rose-500">*</span>
+                    {isEn ? "Scientific Name" : "Tên khoa học"}{" "}
+                    <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder="VD: Carcharodon carcharias"
+                    placeholder={
+                      isEn
+                        ? "e.g., Carcharodon carcharias"
+                        : "VD: Carcharodon carcharias"
+                    }
                     value={formData.scientificName}
                     onChange={(e) =>
                       setFormData({ ...formData, scientificName: e.target.value })
@@ -660,10 +702,11 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className={`block text-sm font-semibold mb-1.5 ${isDark ? "text-white/80" : "text-slate-700"}`}>
-                    Tầng sống <span className="text-rose-500">*</span>
+                    {isEn ? "Ocean Zone" : "Tầng sống"}{" "}
+                    <span className="text-rose-500">*</span>
                   </label>
                   <CustomSelect
-                    options={OCEAN_ZONE_OPTIONS}
+                    options={oceanZoneOptions}
                     value={formData.oceanZone}
                     onChange={(val) => setFormData({ ...formData, oceanZone: val })}
                     isDark={isDark}
@@ -673,10 +716,11 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
 
                 <div>
                   <label className={`block text-sm font-semibold mb-1.5 ${isDark ? "text-white/80" : "text-slate-700"}`}>
-                    Bảo tồn <span className="text-rose-500">*</span>
+                    {isEn ? "Conservation" : "Bảo tồn"}{" "}
+                    <span className="text-rose-500">*</span>
                   </label>
                   <CustomSelect
-                    options={CONSERVATION_STATUS_OPTIONS}
+                    options={conservationStatusOptions}
                     value={formData.conservationStatus}
                     onChange={(val) => setFormData({ ...formData, conservationStatus: val })}
                     isDark={isDark}
@@ -688,7 +732,7 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className={`block text-sm font-semibold mb-1.5 ${isDark ? "text-white/80" : "text-slate-700"}`}>
-                    Độ sâu tối thiểu (m)
+                    {isEn ? "Min Depth (m)" : "Độ sâu tối thiểu (m)"}
                   </label>
                   <input
                     type="number"
@@ -704,7 +748,7 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
 
                 <div>
                   <label className={`block text-sm font-semibold mb-1.5 ${isDark ? "text-white/80" : "text-slate-700"}`}>
-                    Độ sâu tối đa (m)
+                    {isEn ? "Max Depth (m)" : "Độ sâu tối đa (m)"}
                   </label>
                   <input
                     type="number"
@@ -722,7 +766,7 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className={`block text-sm font-semibold mb-1.5 ${isDark ? "text-white/80" : "text-slate-700"}`}>
-                    Nhóm sinh vật
+                    {isEn ? "Species Group" : "Nhóm sinh vật"}
                   </label>
                   <CustomSelect
                     options={groupOptions}
@@ -736,16 +780,22 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label className={`text-sm font-semibold ${isDark ? "text-white/80" : "text-slate-700"}`}>
-                      Phân vùng phân bố
+                      {isEn ? "Distribution Zone" : "Phân vùng phân bố"}
                     </label>
                     <span className="text-[11px] text-slate-400 font-normal">
-                      Xác thực từ UNESCO OBIS & WoRMS
+                      {isEn
+                        ? "Verified by UNESCO OBIS & WoRMS"
+                        : "Xác thực từ UNESCO OBIS & WoRMS"}
                     </span>
                   </div>
                   <input
                     type="text"
                     list="east-sea-zones-datalist"
-                    placeholder="Tự động đồng bộ từ OBIS/WoRMS hoặc chọn phân vùng chuẩn..."
+                    placeholder={
+                      isEn
+                        ? "Auto-synced from OBIS/WoRMS or choose a standard zone..."
+                        : "Tự động đồng bộ từ OBIS/WoRMS hoặc chọn phân vùng chuẩn..."
+                    }
                     value={formData.geoZone}
                     onChange={(e) => setFormData({ ...formData, geoZone: e.target.value })}
                     className={`w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none transition-all ${
@@ -777,11 +827,11 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className={`block text-sm font-semibold mb-1.5 ${isDark ? "text-white/80" : "text-slate-700"}`}>
-                    Kích thước min (cm)
+                    {isEn ? "Min Size (cm)" : "Kích thước min (cm)"}
                   </label>
                   <input
                     type="number"
-                    placeholder="VD: 300"
+                    placeholder={isEn ? "e.g., 300" : "VD: 300"}
                     value={formData.sizeMinCm}
                     onChange={(e) => setFormData({ ...formData, sizeMinCm: e.target.value })}
                     className={`w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none transition-all ${
@@ -794,11 +844,11 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
 
                 <div>
                   <label className={`block text-sm font-semibold mb-1.5 ${isDark ? "text-white/80" : "text-slate-700"}`}>
-                    Kích thước max (cm)
+                    {isEn ? "Max Size (cm)" : "Kích thước max (cm)"}
                   </label>
                   <input
                     type="number"
-                    placeholder="VD: 600"
+                    placeholder={isEn ? "e.g., 600" : "VD: 600"}
                     value={formData.sizeMaxCm}
                     onChange={(e) => setFormData({ ...formData, sizeMaxCm: e.target.value })}
                     className={`w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none transition-all ${
@@ -813,11 +863,11 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className={`block text-sm font-semibold mb-1.5 ${isDark ? "text-white/80" : "text-slate-700"}`}>
-                    Trọng lượng min (kg)
+                    {isEn ? "Min Weight (kg)" : "Trọng lượng min (kg)"}
                   </label>
                   <input
                     type="number"
-                    placeholder="VD: 600"
+                    placeholder={isEn ? "e.g., 600" : "VD: 600"}
                     value={formData.weightMinKg}
                     onChange={(e) => setFormData({ ...formData, weightMinKg: e.target.value })}
                     className={`w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none transition-all ${
@@ -830,11 +880,11 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
 
                 <div>
                   <label className={`block text-sm font-semibold mb-1.5 ${isDark ? "text-white/80" : "text-slate-700"}`}>
-                    Trọng lượng max (kg)
+                    {isEn ? "Max Weight (kg)" : "Trọng lượng max (kg)"}
                   </label>
                   <input
                     type="number"
-                    placeholder="VD: 2200"
+                    placeholder={isEn ? "e.g., 2200" : "VD: 2200"}
                     value={formData.weightMaxKg}
                     onChange={(e) => setFormData({ ...formData, weightMaxKg: e.target.value })}
                     className={`w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none transition-all ${
@@ -849,11 +899,11 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className={`block text-sm font-semibold mb-1.5 ${isDark ? "text-white/80" : "text-slate-700"}`}>
-                    Tuổi thọ trung bình (Năm)
+                    {isEn ? "Average Lifespan (Years)" : "Tuổi thọ trung bình (Năm)"}
                   </label>
                   <input
                     type="number"
-                    placeholder="VD: 70"
+                    placeholder={isEn ? "e.g., 70" : "VD: 70"}
                     value={formData.lifespanYears}
                     onChange={(e) => setFormData({ ...formData, lifespanYears: e.target.value })}
                     className={`w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none transition-all ${
@@ -866,10 +916,10 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
 
                 <div>
                   <label className={`block text-sm font-semibold mb-1.5 ${isDark ? "text-white/80" : "text-slate-700"}`}>
-                    Chế độ ăn (Diet)
+                    {isEn ? "Diet" : "Chế độ ăn (Diet)"}
                   </label>
                   <CustomSelect
-                    options={DIET_OPTIONS}
+                    options={dietOptions}
                     value={formData.diet}
                     onChange={(val) => setFormData({ ...formData, diet: val })}
                     isDark={isDark}
@@ -881,11 +931,11 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className={`block text-sm font-semibold mb-1.5 ${isDark ? "text-white/80" : "text-slate-700"}`}>
-                    Nhiệt độ tối thiểu (°C)
+                    {isEn ? "Min Temperature (°C)" : "Nhiệt độ tối thiểu (°C)"}
                   </label>
                   <input
                     type="number"
-                    placeholder="VD: 10"
+                    placeholder={isEn ? "e.g., 10" : "VD: 10"}
                     value={formData.tempMinC}
                     onChange={(e) => setFormData({ ...formData, tempMinC: e.target.value })}
                     className={`w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none transition-all ${
@@ -898,11 +948,11 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
 
                 <div>
                   <label className={`block text-sm font-semibold mb-1.5 ${isDark ? "text-white/80" : "text-slate-700"}`}>
-                    Nhiệt độ tối đa (°C)
+                    {isEn ? "Max Temperature (°C)" : "Nhiệt độ tối đa (°C)"}
                   </label>
                   <input
                     type="number"
-                    placeholder="VD: 24"
+                    placeholder={isEn ? "e.g., 24" : "VD: 24"}
                     value={formData.tempMaxC}
                     onChange={(e) => setFormData({ ...formData, tempMaxC: e.target.value })}
                     className={`w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none transition-all ${
@@ -927,10 +977,12 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <label className={`block text-xs sm:text-sm font-bold ${isDark ? "text-cyan-300" : "text-cyan-700"}`}>
-                    Tra cứu & Tự động điền dữ liệu
+                    {isEn ? "Lookup & Auto-fill Data" : "Tra cứu & Tự động điền dữ liệu"}
                   </label>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className={`text-xs font-semibold ${isDark ? "text-white/60" : "text-slate-500"}`}>Nguồn API:</span>
+                    <span className={`text-xs font-semibold ${isDark ? "text-white/60" : "text-slate-500"}`}>
+                      {isEn ? "API Source:" : "Nguồn API:"}
+                    </span>
                     <div className="w-60 sm:w-64">
                       <CustomSelect
                         options={API_PROVIDER_OPTIONS}
@@ -948,12 +1000,20 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
                     type="text"
                     placeholder={
                       selectedApiProvider === "auto"
-                        ? "Nhập từ khóa tiếng Việt hoặc Tên khoa học (VD: Cá lồng đèn, Cá mập trắng...)"
+                        ? isEn
+                          ? "Enter common or scientific name (e.g., Anglerfish, Great White Shark...)"
+                          : "Nhập từ khóa tiếng Việt hoặc Tên khoa học (VD: Cá lồng đèn, Cá mập trắng...)"
                         : selectedApiProvider === "gbif"
-                        ? "Nhập tên loài tra cứu trên GBIF Registry..."
+                        ? isEn
+                          ? "Enter species name to search on GBIF Registry..."
+                          : "Nhập tên loài tra cứu trên GBIF Registry..."
                         : selectedApiProvider === "inaturalist"
-                        ? "Nhập tên loài tra cứu trên iNaturalist..."
-                        : "Nhập tên loài tra cứu trên WoRMS Marine Registry..."
+                        ? isEn
+                          ? "Enter species name to search on iNaturalist..."
+                          : "Nhập tên loài tra cứu trên iNaturalist..."
+                        : isEn
+                          ? "Enter species name to search on WoRMS Marine Registry..."
+                          : "Nhập tên loài tra cứu trên WoRMS Marine Registry..."
                     }
                     value={formData.gbifQuery}
                     onChange={(e) => setFormData({ ...formData, gbifQuery: e.target.value })}
@@ -976,12 +1036,20 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
                     )}
                     <span>
                       {selectedApiProvider === "auto"
-                        ? "Tra cứu AI Auto"
+                        ? isEn
+                          ? "AI Auto Lookup"
+                          : "Tra cứu AI Auto"
                         : selectedApiProvider === "gbif"
-                        ? "Tìm trên GBIF"
+                        ? isEn
+                          ? "Search GBIF"
+                          : "Tìm trên GBIF"
                         : selectedApiProvider === "inaturalist"
-                        ? "Tìm trên iNaturalist"
-                        : "Tìm trên WoRMS"}
+                        ? isEn
+                          ? "Search iNaturalist"
+                          : "Tìm trên iNaturalist"
+                        : isEn
+                          ? "Search WoRMS"
+                          : "Tìm trên WoRMS"}
                     </span>
                   </button>
                 </div>
@@ -1023,7 +1091,7 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
               >
                 <div className="flex items-center justify-between">
                   <label className={`block text-xs sm:text-sm font-bold ${isDark ? "text-cyan-300" : "text-cyan-700"}`}>
-                    Thêm Phương tiện
+                    {isEn ? "Add Media" : "Thêm Phương tiện"}
                   </label>
                 </div>
 
@@ -1049,7 +1117,7 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
                       }`}
                     >
                       <ImageIcon size={12} />
-                      <span>Ảnh</span>
+                      <span>{isEn ? "Image" : "Ảnh"}</span>
                     </button>
                     <button
                       type="button"
@@ -1069,8 +1137,12 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
                     type="text"
                     placeholder={
                       inputMediaType === "image"
-                        ? "Dán URL hình ảnh (https://...)"
-                        : "Dán URL Video MP4/Youtube (https://...)"
+                        ? isEn
+                          ? "Paste image URL (https://...)"
+                          : "Dán URL hình ảnh (https://...)"
+                        : isEn
+                          ? "Paste MP4/YouTube video URL (https://...)"
+                          : "Dán URL Video MP4/Youtube (https://...)"
                     }
                     value={inputMediaUrl}
                     onChange={(e) => setInputMediaUrl(e.target.value)}
@@ -1089,7 +1161,7 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
                       className="px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-400/30 text-xs font-bold transition-all cursor-pointer flex items-center gap-1 shadow-sm active:scale-95"
                     >
                       <Upload size={13} />
-                      <span>Tải tệp</span>
+                      <span>{isEn ? "Upload file" : "Tải tệp"}</span>
                     </button>
 
                     <button
@@ -1098,7 +1170,7 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
                       className="px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-white text-xs font-bold transition-all cursor-pointer flex items-center gap-1 shadow-md active:scale-95"
                     >
                       <Plus size={13} />
-                      <span>Thêm URL</span>
+                      <span>{isEn ? "Add URL" : "Thêm URL"}</span>
                     </button>
                   </div>
                 </div>
@@ -1107,7 +1179,9 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
               {/* Image & Video Dropzone & Preview Gallery */}
               <div>
                 <label className={`block text-sm font-semibold mb-2 ${isDark ? "text-white/80" : "text-slate-700"}`}>
-                  Danh sách phương tiện ({(formData.mediaItems || []).length} tập tin)
+                  {isEn
+                    ? `Media list (${(formData.mediaItems || []).length} files)`
+                    : `Danh sách phương tiện (${(formData.mediaItems || []).length} tập tin)`}
                 </label>
 
                 <div
@@ -1148,7 +1222,9 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
                             />
                             <div className="img-error-fallback hidden w-full h-full flex-col items-center justify-center text-center p-2 bg-slate-900/90 text-rose-400">
                               <ImageIcon size={22} className="mb-1 opacity-80" />
-                              <span className="text-[10px] font-semibold leading-tight text-white/70">Không tải được ảnh</span>
+                              <span className="text-[10px] font-semibold leading-tight text-white/70">
+                                {isEn ? "Failed to load image" : "Không tải được ảnh"}
+                              </span>
                             </div>
                           </div>
                         )}
@@ -1158,6 +1234,8 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
                             type="button"
                             onClick={() => handleMediaMove(idx, -1)}
                             disabled={idx === 0}
+                            title={isEn ? "Move left" : "Di chuyển trái"}
+                            aria-label={isEn ? "Move left" : "Di chuyển trái"}
                             className="p-1.5 rounded-lg bg-white/20 hover:bg-white/40 text-white disabled:opacity-30 cursor-pointer"
                           >
                             <ArrowLeft size={12} />
@@ -1165,6 +1243,8 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
                           <button
                             type="button"
                             onClick={() => handleMediaRemove(idx)}
+                            title={isEn ? "Remove" : "Xóa"}
+                            aria-label={isEn ? "Remove" : "Xóa"}
                             className="p-1.5 rounded-lg bg-rose-500/80 hover:bg-rose-600 text-white cursor-pointer"
                           >
                             <Trash2 size={12} />
@@ -1173,6 +1253,8 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
                             type="button"
                             onClick={() => handleMediaMove(idx, 1)}
                             disabled={idx === (formData.mediaItems || []).length - 1}
+                            title={isEn ? "Move right" : "Di chuyển phải"}
+                            aria-label={isEn ? "Move right" : "Di chuyển phải"}
                             className="p-1.5 rounded-lg bg-white/20 hover:bg-white/40 text-white disabled:opacity-30 cursor-pointer"
                           >
                             <ArrowRight size={12} />
@@ -1211,7 +1293,9 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
                       isDark ? "text-white/90" : "text-slate-800"
                     }`}>
                       <Box size={15} className="text-cyan-400 shrink-0" />
-                      <span>Mô hình 3D (.glb / .gltf)</span>
+                      <span>
+                        {isEn ? "3D Model (.glb / .gltf)" : "Mô hình 3D (.glb / .gltf)"}
+                      </span>
                     </label>
                     <button
                       type="button"
@@ -1220,12 +1304,16 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
                       className="px-2.5 py-1 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-400/30 text-xs font-bold transition-all cursor-pointer flex items-center gap-1 shrink-0 active:scale-95 shadow-sm"
                     >
                       <Upload size={13} />
-                      <span>Tải từ máy</span>
+                      <span>{isEn ? "Upload" : "Tải từ máy"}</span>
                     </button>
                   </div>
                   <input
                     type="text"
-                    placeholder="URL file mô hình 3D (https://...)"
+                    placeholder={
+                      isEn
+                        ? "3D model file URL (https://...)"
+                        : "URL file mô hình 3D (https://...)"
+                    }
                     value={formData.model3dUrl}
                     onChange={(e) => setFormData({ ...formData, model3dUrl: e.target.value })}
                     className={`w-full px-3.5 py-2 rounded-xl text-xs sm:text-sm focus:outline-none transition-all ${
@@ -1245,7 +1333,11 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
                       isDark ? "text-white/90" : "text-slate-800"
                     }`}>
                       <Music size={15} className="text-cyan-400 shrink-0" />
-                      <span>Âm thanh sinh vật (.mp3 / .wav)</span>
+                      <span>
+                        {isEn
+                          ? "Species Audio (.mp3 / .wav)"
+                          : "Âm thanh sinh vật (.mp3 / .wav)"}
+                      </span>
                     </label>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button
@@ -1255,7 +1347,7 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
                         className="px-2.5 py-1 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-400/30 text-xs font-bold transition-all cursor-pointer flex items-center gap-1 active:scale-95 shadow-sm"
                       >
                         <Upload size={13} />
-                        <span>Tải từ máy</span>
+                        <span>{isEn ? "Upload" : "Tải từ máy"}</span>
                       </button>
                       <button
                         type="button"
@@ -1263,13 +1355,17 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
                         className="px-2.5 py-1 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-300 border border-indigo-400/40 text-xs font-bold transition-all cursor-pointer flex items-center gap-1 active:scale-95 shadow-sm"
                       >
                         <Search size={13} />
-                        <span>Kho âm thanh</span>
+                        <span>{isEn ? "Sound Library" : "Kho âm thanh"}</span>
                       </button>
                     </div>
                   </div>
                   <input
                     type="text"
-                    placeholder="URL âm thanh sinh vật (https://...)"
+                    placeholder={
+                      isEn
+                        ? "Species audio URL (https://...)"
+                        : "URL âm thanh sinh vật (https://...)"
+                    }
                     value={formData.soundUrl}
                     onChange={(e) => setFormData({ ...formData, soundUrl: e.target.value })}
                     className={`w-full px-3.5 py-2 rounded-xl text-xs sm:text-sm focus:outline-none transition-all ${
@@ -1284,11 +1380,15 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
               {/* Description Textarea */}
               <div>
                 <label className={`block text-sm font-semibold mb-1.5 ${isDark ? "text-white/80" : "text-slate-700"}`}>
-                  Mô tả chi tiết
+                  {isEn ? "Detailed Description" : "Mô tả chi tiết"}
                 </label>
                 <textarea
                   rows={4}
-                  placeholder="Nhập mô tả về tập tính, môi trường sống và đặc điểm nhận dạng..."
+                  placeholder={
+                    isEn
+                      ? "Enter description of behavior, habitat, and identifying features..."
+                      : "Nhập mô tả về tập tính, môi trường sống và đặc điểm nhận dạng..."
+                  }
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   className={`w-full p-3.5 rounded-2xl text-sm focus:outline-none transition-all resize-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${
@@ -1317,14 +1417,14 @@ export default function AddEditSpeciesModal({ isOpen, onClose, onSave, editingSp
                 : "bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-700 hover:text-slate-900"
             }`}
           >
-            Hủy
+            {isEn ? "Cancel" : "Hủy"}
           </button>
           <button
             type="submit"
             onClick={handleSubmit}
             className="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-sm font-bold transition-all cursor-pointer shadow-md active:scale-95"
           >
-            Lưu sinh vật
+            {isEn ? "Save Species" : "Lưu sinh vật"}
           </button>
         </div>
       </div>

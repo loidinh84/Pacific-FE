@@ -25,8 +25,10 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "../../../hooks/useTheme";
+import { useLanguage } from "../../../hooks/useLanguage";
 import { useToast } from "../../../hooks/useToast";
 import { useLockBodyScroll } from "../../../hooks/useLockBodyScroll";
+import { localizeMessage } from "../../../utils/errorTranslator";
 import ToastContainer from "../../../hooks/ToastContainer";
 import { clearStoredAuth } from "../../../utils/auth";
 import {
@@ -39,9 +41,9 @@ import {
 } from "../../../services/adminLocationsApi";
 
 // ── Helpers ──────────────────────────────────────────────
-const formatDate = (d) => {
+const formatDate = (d, isEn = false) => {
   if (!d) return "—";
-  return new Date(d).toLocaleDateString("vi-VN", {
+  return new Date(d).toLocaleDateString(isEn ? "en-US" : "vi-VN", {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -72,13 +74,15 @@ function CustomSelect({
   value,
   onChange,
   isDark,
+  isEn = false,
   direction = "down",
   align = "left",
   className = "",
   buttonClassName = "",
   size = "md",
-  placeholder = "Chọn...",
+  placeholder,
 }) {
+  const resolvedPlaceholder = placeholder ?? (isEn ? "Select..." : "Chọn...");
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -117,7 +121,7 @@ function CustomSelect({
             : ""
         } ${buttonClassName}`}
       >
-        <span className="truncate">{selectedOption?.label || placeholder}</span>
+        <span className="truncate">{selectedOption?.label || resolvedPlaceholder}</span>
         <ChevronDown
           size={size === "sm" ? 14 : 16}
           className={`shrink-0 transition-transform duration-200 ${
@@ -175,15 +179,15 @@ function CustomSelect({
 }
 
 // ── Featured badge ───────────────────────────────────────
-const FeaturedBadge = ({ isFeatured }) =>
+const FeaturedBadge = ({ isFeatured, isEn = false }) =>
   isFeatured ? (
     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
       <Star size={10} fill="currentColor" />
-      Nổi bật
+      {isEn ? "Featured" : "Nổi bật"}
     </span>
   ) : (
     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-slate-500/10 text-slate-400 border border-slate-500/20">
-      Thường
+      {isEn ? "Standard" : "Thường"}
     </span>
   );
 
@@ -191,6 +195,7 @@ const FeaturedBadge = ({ isFeatured }) =>
 const LocationCard = ({
   loc,
   isDark,
+  isEn = false,
   onEdit,
   onDelete,
   onToggleFeatured,
@@ -239,7 +244,15 @@ const LocationCard = ({
             ? "bg-amber-500/30 text-amber-300 hover:bg-amber-500/50"
             : "bg-black/40 text-white/60 hover:text-amber-300 hover:bg-amber-500/20"
         }`}
-        title={loc.isFeatured ? "Bỏ nổi bật" : "Đánh dấu nổi bật"}
+        title={
+          loc.isFeatured
+            ? isEn
+              ? "Remove from featured"
+              : "Bỏ nổi bật"
+            : isEn
+              ? "Mark as featured"
+              : "Đánh dấu nổi bật"
+        }
       >
         <Star size={13} fill={loc.isFeatured ? "currentColor" : "none"} />
       </button>
@@ -265,15 +278,15 @@ const LocationCard = ({
           className={`flex items-center gap-1 ${isDark ? "text-slate-400" : "text-slate-500"}`}
         >
           <Fish size={11} />
-          {loc.speciesCount} loài
+          {loc.speciesCount} {isEn ? "species" : "loài"}
         </span>
         <span
           className={`flex items-center gap-1 ${isDark ? "text-slate-400" : "text-slate-500"}`}
         >
           <Users size={11} />
-          {loc.exploredCount} khám phá
+          {loc.exploredCount} {isEn ? "explored" : "khám phá"}
         </span>
-        <FeaturedBadge isFeatured={loc.isFeatured} />
+        <FeaturedBadge isFeatured={loc.isFeatured} isEn={isEn} />
       </div>
 
       {/* Coordinates */}
@@ -298,10 +311,12 @@ const LocationCard = ({
           }`}
         >
           <Pencil size={11} />
-          Sửa
+          {isEn ? "Edit" : "Sửa"}
         </button>
         <button
           onClick={() => onDelete(loc)}
+          title={isEn ? "Delete location" : "Xóa địa điểm"}
+          aria-label={isEn ? "Delete location" : "Xóa địa điểm"}
           className="flex items-center justify-center px-2.5 py-1.5 rounded-lg text-xs text-rose-400 hover:bg-rose-500/15 transition-colors cursor-pointer"
         >
           <Trash2 size={11} />
@@ -312,7 +327,14 @@ const LocationCard = ({
 );
 
 // ── Add/Edit Modal ────────────────────────────────────────
-const AddEditModal = ({ isOpen, editingLocation, onClose, onSave, isDark }) => {
+const AddEditModal = ({
+  isOpen,
+  editingLocation,
+  onClose,
+  onSave,
+  isDark,
+  isEn = false,
+}) => {
   const [form, setForm] = useState({
     name: "",
     latitude: "",
@@ -362,11 +384,11 @@ const AddEditModal = ({ isOpen, editingLocation, onClose, onSave, isDark }) => {
 
   const validate = () => {
     const errs = {};
-    if (!form.name.trim()) errs.name = "Tên địa điểm không được để trống";
+    if (!form.name.trim()) errs.name = "required";
     if (form.latitude && isNaN(parseFloat(form.latitude)))
-      errs.latitude = "Vĩ độ không hợp lệ";
+      errs.latitude = "invalid";
     if (form.longitude && isNaN(parseFloat(form.longitude)))
-      errs.longitude = "Kinh độ không hợp lệ";
+      errs.longitude = "invalid";
     return errs;
   };
 
@@ -418,11 +440,19 @@ const AddEditModal = ({ isOpen, editingLocation, onClose, onSave, isDark }) => {
           <div className="flex items-center gap-2">
             <MapPin size={16} className="text-cyan-400" />
             <h2 className="font-bold text-sm">
-              {editingLocation ? "Chỉnh sửa địa điểm" : "Thêm địa điểm mới"}
+              {editingLocation
+                ? isEn
+                  ? "Edit Location"
+                  : "Chỉnh sửa địa điểm"
+                : isEn
+                  ? "Add New Location"
+                  : "Thêm địa điểm mới"}
             </h2>
           </div>
           <button
             onClick={onClose}
+            title={isEn ? "Close" : "Đóng"}
+            aria-label={isEn ? "Close" : "Đóng"}
             className="p-1.5 rounded-lg hover:bg-white/10 cursor-pointer"
           >
             <X size={15} className="text-slate-400" />
@@ -436,17 +466,24 @@ const AddEditModal = ({ isOpen, editingLocation, onClose, onSave, isDark }) => {
             <label
               className={`block text-xs font-semibold mb-1.5 ${isDark ? "text-slate-300" : "text-slate-600"}`}
             >
-              Tên địa điểm <span className="text-rose-400">*</span>
+              {isEn ? "Location Name" : "Tên địa điểm"}{" "}
+              <span className="text-rose-400">*</span>
             </label>
             <input
               type="text"
               value={form.name}
               onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-              placeholder="Vd: Rạn san hô Great Barrier"
+              placeholder={
+                isEn ? "e.g. Great Barrier Reef" : "Vd: Rạn san hô Great Barrier"
+              }
               className={inputCls("name")}
             />
             {errors.name && (
-              <p className="text-xs text-rose-400 mt-1">{errors.name}</p>
+              <p className="text-xs text-rose-400 mt-1">
+                {isEn
+                  ? "Location name is required"
+                  : "Tên địa điểm không được để trống"}
+              </p>
             )}
           </div>
 
@@ -455,11 +492,14 @@ const AddEditModal = ({ isOpen, editingLocation, onClose, onSave, isDark }) => {
             <label
               className={`block text-xs font-semibold mb-1.5 ${isDark ? "text-slate-300" : "text-slate-600"}`}
             >
-              Tầng đại dương
+              {isEn ? "Ocean Zone" : "Tầng đại dương"}
             </label>
             <CustomSelect
               options={[
-                { value: "", label: "— Chưa phân loại —" },
+                {
+                  value: "",
+                  label: isEn ? "— Uncategorized —" : "— Chưa phân loại —",
+                },
                 ...OCEAN_ZONES.map((z) => ({
                   value: String(z.id),
                   label: cleanZoneName(z.name),
@@ -468,6 +508,7 @@ const AddEditModal = ({ isOpen, editingLocation, onClose, onSave, isDark }) => {
               value={form.oceanZoneId}
               onChange={(val) => setForm((p) => ({ ...p, oceanZoneId: val }))}
               isDark={isDark}
+              isEn={isEn}
               direction="down"
               className="w-full"
             />
@@ -479,7 +520,7 @@ const AddEditModal = ({ isOpen, editingLocation, onClose, onSave, isDark }) => {
               <label
                 className={`block text-xs font-semibold mb-1.5 ${isDark ? "text-slate-300" : "text-slate-600"}`}
               >
-                Vĩ độ (Latitude)
+                {isEn ? "Latitude" : "Vĩ độ (Latitude)"}
               </label>
               <input
                 type="number"
@@ -490,18 +531,20 @@ const AddEditModal = ({ isOpen, editingLocation, onClose, onSave, isDark }) => {
                 onChange={(e) =>
                   setForm((p) => ({ ...p, latitude: e.target.value }))
                 }
-                placeholder="-90 đến 90"
+                placeholder={isEn ? "-90 to 90" : "-90 đến 90"}
                 className={inputCls("latitude")}
               />
               {errors.latitude && (
-                <p className="text-xs text-rose-400 mt-1">{errors.latitude}</p>
+                <p className="text-xs text-rose-400 mt-1">
+                  {isEn ? "Invalid latitude" : "Vĩ độ không hợp lệ"}
+                </p>
               )}
             </div>
             <div>
               <label
                 className={`block text-xs font-semibold mb-1.5 ${isDark ? "text-slate-300" : "text-slate-600"}`}
               >
-                Kinh độ (Longitude)
+                {isEn ? "Longitude" : "Kinh độ (Longitude)"}
               </label>
               <input
                 type="number"
@@ -512,11 +555,13 @@ const AddEditModal = ({ isOpen, editingLocation, onClose, onSave, isDark }) => {
                 onChange={(e) =>
                   setForm((p) => ({ ...p, longitude: e.target.value }))
                 }
-                placeholder="-180 đến 180"
+                placeholder={isEn ? "-180 to 180" : "-180 đến 180"}
                 className={inputCls("longitude")}
               />
               {errors.longitude && (
-                <p className="text-xs text-rose-400 mt-1">{errors.longitude}</p>
+                <p className="text-xs text-rose-400 mt-1">
+                  {isEn ? "Invalid longitude" : "Kinh độ không hợp lệ"}
+                </p>
               )}
             </div>
           </div>
@@ -526,7 +571,7 @@ const AddEditModal = ({ isOpen, editingLocation, onClose, onSave, isDark }) => {
             <label
               className={`block text-xs font-semibold mb-1.5 ${isDark ? "text-slate-300" : "text-slate-600"}`}
             >
-              URL ảnh đại diện
+              {isEn ? "Thumbnail Image URL" : "URL ảnh đại diện"}
             </label>
             <div className="flex gap-2">
               <input
@@ -556,14 +601,18 @@ const AddEditModal = ({ isOpen, editingLocation, onClose, onSave, isDark }) => {
             <label
               className={`block text-xs font-semibold mb-1.5 ${isDark ? "text-slate-300" : "text-slate-600"}`}
             >
-              Mô tả
+              {isEn ? "Description" : "Mô tả"}
             </label>
             <textarea
               value={form.description}
               onChange={(e) =>
                 setForm((p) => ({ ...p, description: e.target.value }))
               }
-              placeholder="Mô tả ngắn về địa điểm..."
+              placeholder={
+                isEn
+                  ? "Short description of the location..."
+                  : "Mô tả ngắn về địa điểm..."
+              }
               rows={3}
               className={`${inputCls("description")} resize-none`}
             />
@@ -577,16 +626,19 @@ const AddEditModal = ({ isOpen, editingLocation, onClose, onSave, isDark }) => {
               <p
                 className={`text-sm font-semibold ${isDark ? "text-white" : "text-slate-900"}`}
               >
-                Địa điểm nổi bật
+                {isEn ? "Featured Location" : "Địa điểm nổi bật"}
               </p>
               <p className="text-xs text-slate-400">
-                Hiển thị nổi bật trên trang khám phá
+                {isEn
+                  ? "Highlight this location on the Explore page"
+                  : "Hiển thị nổi bật trên trang khám phá"}
               </p>
             </div>
             <button
               onClick={() =>
                 setForm((p) => ({ ...p, isFeatured: !p.isFeatured }))
               }
+              aria-label={isEn ? "Toggle featured location" : "Bật/tắt địa điểm nổi bật"}
               className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer ${form.isFeatured ? "bg-amber-500" : isDark ? "bg-white/20" : "bg-slate-300"}`}
             >
               <span
@@ -605,7 +657,7 @@ const AddEditModal = ({ isOpen, editingLocation, onClose, onSave, isDark }) => {
             onClick={onClose}
             className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${isDark ? "bg-white/5 hover:bg-white/10 text-white border border-white/10" : "bg-slate-100 hover:bg-slate-200 text-slate-700"}`}
           >
-            Hủy
+            {isEn ? "Cancel" : "Hủy"}
           </button>
           <button
             onClick={handleSave}
@@ -617,7 +669,13 @@ const AddEditModal = ({ isOpen, editingLocation, onClose, onSave, isDark }) => {
             ) : (
               <Check size={13} />
             )}
-            {editingLocation ? "Lưu thay đổi" : "Tạo địa điểm"}
+            {editingLocation
+              ? isEn
+                ? "Save Changes"
+                : "Lưu thay đổi"
+              : isEn
+                ? "Create Location"
+                : "Tạo địa điểm"}
           </button>
         </div>
       </div>
@@ -633,6 +691,7 @@ const ConfirmDelete = ({
   onConfirm,
   onClose,
   isDark,
+  isEn = false,
 }) => {
   if (!isOpen) return null;
   return (
@@ -647,25 +706,35 @@ const ConfirmDelete = ({
           <h3
             className={`font-bold text-base ${isDark ? "text-white" : "text-slate-900"}`}
           >
-            Xác nhận xóa địa điểm
+            {isEn ? "Confirm Delete Location" : "Xác nhận xóa địa điểm"}
           </h3>
         </div>
         <p
           className={`text-sm mb-1 ${isDark ? "text-slate-300" : "text-slate-600"}`}
         >
-          Bạn có chắc chắn muốn xóa địa điểm{" "}
-          <strong className="text-rose-400">"{location?.name}"</strong>?
+          {isEn ? (
+            <>
+              Are you sure you want to delete the location{" "}
+              <strong className="text-rose-400">"{location?.name}"</strong>?
+            </>
+          ) : (
+            <>
+              Bạn có chắc chắn muốn xóa địa điểm{" "}
+              <strong className="text-rose-400">"{location?.name}"</strong>?
+            </>
+          )}
         </p>
         <p className="text-xs text-slate-400 mb-6">
-          Hành động này sẽ xóa vĩnh viễn và không thể hoàn tác. Tất cả liên kết
-          sinh vật và lịch sử khám phá sẽ bị xóa.
+          {isEn
+            ? "This action will permanently delete the location and cannot be undone. All linked species and exploration history will be removed."
+            : "Hành động này sẽ xóa vĩnh viễn và không thể hoàn tác. Tất cả liên kết sinh vật và lịch sử khám phá sẽ bị xóa."}
         </p>
         <div className="flex gap-3 justify-end">
           <button
             onClick={onClose}
             className={`px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer ${isDark ? "bg-white/5 hover:bg-white/10 text-white border border-white/10" : "bg-slate-100 hover:bg-slate-200 text-slate-700"}`}
           >
-            Hủy
+            {isEn ? "Cancel" : "Hủy"}
           </button>
           <button
             onClick={onConfirm}
@@ -673,7 +742,7 @@ const ConfirmDelete = ({
             className="px-4 py-2 rounded-xl text-sm font-bold bg-rose-500 hover:bg-rose-600 text-white cursor-pointer flex items-center gap-2 disabled:opacity-60"
           >
             {isLoading && <RefreshCw size={13} className="animate-spin" />}
-            Xóa vĩnh viễn
+            {isEn ? "Delete Permanently" : "Xóa vĩnh viễn"}
           </button>
         </div>
       </div>
@@ -685,6 +754,7 @@ const ConfirmDelete = ({
 const LocationDetailDrawer = ({
   locationId,
   isDark,
+  isEn = false,
   onClose,
   onEdit,
   onDelete,
@@ -746,12 +816,14 @@ const LocationDetailDrawer = ({
               </div>
               <div>
                 <h3 className="text-sm font-bold leading-tight">
-                  Chi tiết địa điểm
+                  {isEn ? "Location Details" : "Chi tiết địa điểm"}
                 </h3>
                 <p
                   className={`text-[11px] ${isDark ? "text-slate-400" : "text-slate-500"}`}
                 >
-                  Thông tin tọa độ và sinh thái
+                  {isEn
+                    ? "Coordinates and ecological information"
+                    : "Thông tin tọa độ và sinh thái"}
                 </p>
               </div>
             </div>
@@ -769,7 +841,13 @@ const LocationDetailDrawer = ({
                           : "bg-slate-50 border-slate-200 text-slate-500 hover:text-amber-500 hover:bg-slate-100"
                     }`}
                     title={
-                      detail.isFeatured ? "Bỏ nổi bật" : "Đánh dấu nổi bật"
+                      detail.isFeatured
+                        ? isEn
+                          ? "Remove from featured"
+                          : "Bỏ nổi bật"
+                        : isEn
+                          ? "Mark as featured"
+                          : "Đánh dấu nổi bật"
                     }
                   >
                     <Star
@@ -785,7 +863,7 @@ const LocationDetailDrawer = ({
                         ? "bg-white/5 border-white/10 text-cyan-400 hover:bg-cyan-500/15 hover:border-cyan-500/30"
                         : "bg-slate-50 border-slate-200 text-cyan-600 hover:bg-cyan-50 hover:border-cyan-200"
                     }`}
-                    title="Chỉnh sửa thông tin"
+                    title={isEn ? "Edit information" : "Chỉnh sửa thông tin"}
                   >
                     <Pencil size={14} />
                   </button>
@@ -797,7 +875,7 @@ const LocationDetailDrawer = ({
                         ? "bg-white/5 border-white/10 text-rose-400 hover:bg-rose-500/15 hover:border-rose-500/30"
                         : "bg-slate-50 border-slate-200 text-rose-500 hover:bg-rose-50 hover:border-rose-200"
                     }`}
-                    title="Xóa địa điểm"
+                    title={isEn ? "Delete location" : "Xóa địa điểm"}
                   >
                     <Trash2 size={14} />
                   </button>
@@ -811,7 +889,7 @@ const LocationDetailDrawer = ({
                     ? "hover:bg-white/10 text-slate-400 hover:text-white"
                     : "hover:bg-slate-100 text-slate-500 hover:text-slate-800"
                 }`}
-                title="Đóng (Esc)"
+                title={isEn ? "Close (Esc)" : "Đóng (Esc)"}
               >
                 <X size={16} />
               </button>
@@ -825,7 +903,7 @@ const LocationDetailDrawer = ({
               <p
                 className={`text-xs font-medium ${isDark ? "text-slate-400" : "text-slate-500"}`}
               >
-                Đang tải dữ liệu địa điểm...
+                {isEn ? "Loading location data..." : "Đang tải dữ liệu địa điểm..."}
               </p>
             </div>
           )}
@@ -847,7 +925,9 @@ const LocationDetailDrawer = ({
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center text-slate-500 gap-2">
                     <Globe size={40} className="opacity-50" />
-                    <span className="text-xs">Chưa có ảnh đại diện</span>
+                    <span className="text-xs">
+                      {isEn ? "No thumbnail image yet" : "Chưa có ảnh đại diện"}
+                    </span>
                   </div>
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
@@ -861,7 +941,7 @@ const LocationDetailDrawer = ({
                   ) : (
                     <span />
                   )}
-                  <FeaturedBadge isFeatured={detail.isFeatured} />
+                  <FeaturedBadge isFeatured={detail.isFeatured} isEn={isEn} />
                 </div>
 
                 {/* Name & Coordinates on bottom */}
@@ -891,7 +971,7 @@ const LocationDetailDrawer = ({
                   <div className="flex items-center gap-1.5 mb-1.5">
                     <Fish size={14} className="text-cyan-400" />
                     <span className="text-xs text-slate-400 font-medium">
-                      Sinh vật liên kết
+                      {isEn ? "Linked Species" : "Sinh vật liên kết"}
                     </span>
                   </div>
                   <p
@@ -899,7 +979,7 @@ const LocationDetailDrawer = ({
                   >
                     {detail.speciesCount}
                     <span className="text-xs font-normal text-slate-400 ml-1">
-                      loài
+                      {isEn ? "species" : "loài"}
                     </span>
                   </p>
                 </div>
@@ -914,7 +994,7 @@ const LocationDetailDrawer = ({
                   <div className="flex items-center gap-1.5 mb-1.5">
                     <Users size={14} className="text-emerald-400" />
                     <span className="text-xs text-slate-400 font-medium">
-                      Lượt khám phá
+                      {isEn ? "Explorations" : "Lượt khám phá"}
                     </span>
                   </div>
                   <p
@@ -922,7 +1002,11 @@ const LocationDetailDrawer = ({
                   >
                     {detail.exploredCount}
                     <span className="text-xs font-normal text-slate-400 ml-1">
-                      lượt
+                      {isEn
+                        ? detail.exploredCount === 1
+                          ? "visit"
+                          : "visits"
+                        : "lượt"}
                     </span>
                   </p>
                 </div>
@@ -940,7 +1024,7 @@ const LocationDetailDrawer = ({
                   <span
                     className={`text-xs font-semibold ${isDark ? "text-slate-300" : "text-slate-700"}`}
                   >
-                    Tọa độ địa lý
+                    {isEn ? "Geographic Coordinates" : "Tọa độ địa lý"}
                   </span>
                   {detail.latitude != null && detail.longitude != null && (
                     <a
@@ -949,7 +1033,7 @@ const LocationDetailDrawer = ({
                       rel="noopener noreferrer"
                       className="text-xs font-bold text-cyan-400 hover:text-cyan-300 flex items-center gap-1 transition-colors"
                     >
-                      <span>Mở Google Maps</span>
+                      <span>{isEn ? "Open Google Maps" : "Mở Google Maps"}</span>
                       <ExternalLink size={12} />
                     </a>
                   )}
@@ -960,7 +1044,7 @@ const LocationDetailDrawer = ({
                     className={`p-2.5 rounded-xl ${isDark ? "bg-black/30" : "bg-white border border-slate-200"}`}
                   >
                     <span className="text-slate-400 block mb-0.5">
-                      Vĩ độ (Latitude)
+                      {isEn ? "Latitude" : "Vĩ độ (Latitude)"}
                     </span>
                     <span
                       className={`font-mono font-bold ${isDark ? "text-white" : "text-slate-900"}`}
@@ -972,7 +1056,7 @@ const LocationDetailDrawer = ({
                     className={`p-2.5 rounded-xl ${isDark ? "bg-black/30" : "bg-white border border-slate-200"}`}
                   >
                     <span className="text-slate-400 block mb-0.5">
-                      Kinh độ (Longitude)
+                      {isEn ? "Longitude" : "Kinh độ (Longitude)"}
                     </span>
                     <span
                       className={`font-mono font-bold ${isDark ? "text-white" : "text-slate-900"}`}
@@ -994,13 +1078,15 @@ const LocationDetailDrawer = ({
                 <span
                   className={`text-xs font-semibold ${isDark ? "text-slate-300" : "text-slate-700"}`}
                 >
-                  Mô tả địa điểm
+                  {isEn ? "Location Description" : "Mô tả địa điểm"}
                 </span>
                 <p
                   className={`text-xs leading-relaxed ${isDark ? "text-slate-300" : "text-slate-600"}`}
                 >
                   {detail.description ||
-                    "Chưa có mô tả chi tiết cho địa điểm này."}
+                    (isEn
+                      ? "No detailed description for this location yet."
+                      : "Chưa có mô tả chi tiết cho địa điểm này.")}
                 </p>
               </div>
 
@@ -1010,7 +1096,9 @@ const LocationDetailDrawer = ({
                   <span
                     className={`text-xs font-semibold ${isDark ? "text-slate-300" : "text-slate-700"}`}
                   >
-                    Sinh vật sinh sống ({detail.recentSpecies?.length || 0})
+                    {isEn
+                      ? `Inhabiting Species (${detail.recentSpecies?.length || 0})`
+                      : `Sinh vật sinh sống (${detail.recentSpecies?.length || 0})`}
                   </span>
                 </div>
 
@@ -1066,7 +1154,9 @@ const LocationDetailDrawer = ({
                   >
                     <Fish size={24} className="mx-auto mb-1.5 opacity-40" />
                     <p className="text-xs font-medium">
-                      Chưa có loài sinh vật nào liên kết với địa điểm này
+                      {isEn
+                        ? "No species linked to this location yet"
+                        : "Chưa có loài sinh vật nào liên kết với địa điểm này"}
                     </p>
                   </div>
                 )}
@@ -1081,7 +1171,7 @@ const LocationDetailDrawer = ({
                 }`}
               >
                 <div className="flex justify-between">
-                  <span>Slug đường dẫn:</span>
+                  <span>{isEn ? "URL Slug:" : "Slug đường dẫn:"}</span>
                   <span
                     className={`font-mono ${isDark ? "text-slate-300" : "text-slate-700"}`}
                   >
@@ -1089,11 +1179,11 @@ const LocationDetailDrawer = ({
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Ngày khởi tạo:</span>
+                  <span>{isEn ? "Created Date:" : "Ngày khởi tạo:"}</span>
                   <span
                     className={isDark ? "text-slate-300" : "text-slate-700"}
                   >
-                    {formatDate(detail.createdAt)}
+                    {formatDate(detail.createdAt, isEn)}
                   </span>
                 </div>
               </div>
@@ -1114,7 +1204,7 @@ const LocationDetailDrawer = ({
                 className="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold bg-blue-500 hover:bg-blue-600 text-white transition-all cursor-pointer active:scale-95"
               >
                 <Pencil size={13} />
-                <span>Chỉnh sửa địa điểm</span>
+                <span>{isEn ? "Edit Location" : "Chỉnh sửa địa điểm"}</span>
               </button>
               <button
                 onClick={onClose}
@@ -1124,7 +1214,7 @@ const LocationDetailDrawer = ({
                     : "bg-white border-slate-200 text-slate-700 hover:bg-slate-100"
                 }`}
               >
-                Đóng
+                {isEn ? "Close" : "Đóng"}
               </button>
             </div>
           )}
@@ -1138,6 +1228,12 @@ const LocationDetailDrawer = ({
 export default function LocationsManagement() {
   const navigate = useNavigate();
   const { isDark } = useTheme();
+  const { language } = useLanguage();
+  const isEn = language === "en";
+  const isEnRef = useRef(isEn);
+  useEffect(() => {
+    isEnRef.current = isEn;
+  }, [isEn]);
   const { toasts, showToast, removeToast } = useToast();
 
   // Data
@@ -1201,7 +1297,13 @@ export default function LocationsManagement() {
         if (!ignore) {
           if (err.response?.status === 401 || err.response?.status === 403)
             setAuthError(true);
-          else showToast("Không thể tải danh sách địa điểm.", "error");
+          else
+            showToast(
+              isEnRef.current
+                ? "Unable to load locations list."
+                : "Không thể tải danh sách địa điểm.",
+              "error",
+            );
         }
       } finally {
         if (!ignore) setIsLoading(false);
@@ -1256,7 +1358,9 @@ export default function LocationsManagement() {
             prev.map((l) => (l.id === editingLocation.id ? res.location : l)),
           );
           showToast(
-            `Đã cập nhật "${res.location.name}" thành công!`,
+            isEn
+              ? `Updated "${res.location.name}" successfully!`
+              : `Đã cập nhật "${res.location.name}" thành công!`,
             "success",
           );
         }
@@ -1265,7 +1369,9 @@ export default function LocationsManagement() {
         if (res?.success) {
           setLocationList((prev) => [res.location, ...prev]);
           showToast(
-            `Đã tạo địa điểm "${res.location.name}" thành công!`,
+            isEn
+              ? `Created location "${res.location.name}" successfully!`
+              : `Đã tạo địa điểm "${res.location.name}" thành công!`,
             "success",
           );
         }
@@ -1273,7 +1379,9 @@ export default function LocationsManagement() {
       setIsAddEditOpen(false);
     } catch (err) {
       showToast(
-        err?.response?.data?.error || "Có lỗi xảy ra. Vui lòng thử lại.",
+        isEn
+          ? localizeMessage(err, language, "An error occurred. Please try again.")
+          : err?.response?.data?.error || "Có lỗi xảy ra. Vui lòng thử lại.",
         "error",
       );
     }
@@ -1290,11 +1398,18 @@ export default function LocationsManagement() {
       await deleteAdminLocation(loc.id);
       setLocationList((prev) => prev.filter((l) => l.id !== loc.id));
       if (selectedId === loc.id) setSelectedId(null);
-      showToast(`Đã xóa địa điểm "${loc.name}" thành công!`, "success");
+      showToast(
+        isEn
+          ? `Deleted location "${loc.name}" successfully!`
+          : `Đã xóa địa điểm "${loc.name}" thành công!`,
+        "success",
+      );
       setDeleteModal({ isOpen: false, location: null, isLoading: false });
     } catch (err) {
       showToast(
-        err?.response?.data?.error || "Không thể xóa địa điểm.",
+        isEn
+          ? localizeMessage(err, language, "Unable to delete location.")
+          : err?.response?.data?.error || "Không thể xóa địa điểm.",
         "error",
       );
       setDeleteModal((p) => ({ ...p, isLoading: false }));
@@ -1310,30 +1425,58 @@ export default function LocationsManagement() {
             l.id === loc.id ? { ...l, isFeatured: res.isFeatured } : l,
           ),
         );
-        showToast(res.message, "success");
+        showToast(
+          isEn
+            ? res.isFeatured
+              ? `Marked "${loc.name}" as featured`
+              : `Removed "${loc.name}" from featured`
+            : res.message,
+          "success",
+        );
       }
     } catch {
-      showToast("Không thể cập nhật trạng thái nổi bật.", "error");
+      showToast(
+        isEn
+          ? "Unable to update featured status."
+          : "Không thể cập nhật trạng thái nổi bật.",
+        "error",
+      );
     }
   };
 
   const handleExportCSV = () => {
     if (!locationList.length) {
-      showToast("Không có dữ liệu để xuất", "warning");
+      showToast(
+        isEn ? "No data to export" : "Không có dữ liệu để xuất",
+        "warning",
+      );
       return;
     }
-    const headers = [
-      "ID",
-      "Tên địa điểm",
-      "Slug",
-      "Vĩ độ",
-      "Kinh độ",
-      "Tầng đại dương",
-      "Nổi bật",
-      "Số loài",
-      "Đã khám phá",
-      "Ngày tạo",
-    ];
+    const headers = isEn
+      ? [
+          "ID",
+          "Location Name",
+          "Slug",
+          "Latitude",
+          "Longitude",
+          "Ocean Zone",
+          "Featured",
+          "Species Count",
+          "Explorations",
+          "Created Date",
+        ]
+      : [
+          "ID",
+          "Tên địa điểm",
+          "Slug",
+          "Vĩ độ",
+          "Kinh độ",
+          "Tầng đại dương",
+          "Nổi bật",
+          "Số loài",
+          "Đã khám phá",
+          "Ngày tạo",
+        ];
     const rows = locationList.map((l) => [
       `"${l.id}"`,
       `"${l.name}"`,
@@ -1341,10 +1484,10 @@ export default function LocationsManagement() {
       l.latitude ?? "",
       l.longitude ?? "",
       `"${l.oceanZoneName || ""}"`,
-      l.isFeatured ? "Có" : "Không",
+      l.isFeatured ? (isEn ? "Yes" : "Có") : isEn ? "No" : "Không",
       l.speciesCount,
       l.exploredCount,
-      `"${formatDate(l.createdAt)}"`,
+      `"${formatDate(l.createdAt, isEn)}"`,
     ]);
     const csv =
       "\uFEFF" +
@@ -1353,12 +1496,17 @@ export default function LocationsManagement() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `danh_sach_dia_diem_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `${isEn ? "locations_list" : "danh_sach_dia_diem"}_${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    showToast(`Đã xuất ${locationList.length} địa điểm ra CSV!`, "success");
+    showToast(
+      isEn
+        ? `Exported ${locationList.length} ${locationList.length === 1 ? "location" : "locations"} to CSV!`
+        : `Đã xuất ${locationList.length} địa điểm ra CSV!`,
+      "success",
+    );
   };
 
   return (
@@ -1369,7 +1517,7 @@ export default function LocationsManagement() {
           <h1
             className={`text-2xl md:text-3xl font-bold font-heading tracking-tight ${isDark ? "text-white" : "text-slate-900"}`}
           >
-            Quản lý địa điểm
+            {isEn ? "Location Management" : "Quản lý địa điểm"}
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
@@ -1378,21 +1526,21 @@ export default function LocationsManagement() {
             className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer active:scale-95 ${isDark ? "bg-white/10 hover:bg-white/15 border-white/20 text-white" : "bg-white hover:bg-slate-50 border-slate-200 text-slate-700"}`}
           >
             <Download size={14} />
-            Xuất CSV
+            {isEn ? "Export CSV" : "Xuất CSV"}
           </button>
           <button
             onClick={() => setRefreshKey((k) => k + 1)}
             className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer active:scale-95 ${isDark ? "bg-white/10 hover:bg-white/15 border-white/20 text-white" : "bg-white hover:bg-slate-50 border-slate-200 text-slate-700"}`}
           >
             <RefreshCw size={14} className={isLoading ? "animate-spin" : ""} />
-            Làm mới
+            {isEn ? "Refresh" : "Làm mới"}
           </button>
           <button
             onClick={handleOpenAdd}
             className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-500 hover:bg-blue-600 text-white text-xs font-bold transition-all cursor-pointer active:scale-95"
           >
             <Plus size={15} />
-            Thêm địa điểm
+            {isEn ? "Add Location" : "Thêm địa điểm"}
           </button>
         </div>
       </div>
@@ -1405,8 +1553,16 @@ export default function LocationsManagement() {
           <div className="flex items-center gap-3 text-sm">
             <AlertTriangle size={20} className="text-amber-400 shrink-0" />
             <span>
-              <strong>Phiên đăng nhập đã hết hạn.</strong> Vui lòng đăng nhập
-              lại.
+              {isEn ? (
+                <>
+                  <strong>Your session has expired.</strong> Please log in again.
+                </>
+              ) : (
+                <>
+                  <strong>Phiên đăng nhập đã hết hạn.</strong> Vui lòng đăng nhập
+                  lại.
+                </>
+              )}
             </span>
           </div>
           <button
@@ -1416,7 +1572,7 @@ export default function LocationsManagement() {
             }}
             className="flex items-center gap-2 px-4 py-2 bg-amber-500 text-slate-900 font-bold text-xs rounded-xl cursor-pointer"
           >
-            <LogIn size={14} /> Đăng nhập lại
+            <LogIn size={14} /> {isEn ? "Log In Again" : "Đăng nhập lại"}
           </button>
         </div>
       )}
@@ -1425,7 +1581,7 @@ export default function LocationsManagement() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {[
           {
-            label: "Tổng địa điểm",
+            label: isEn ? "Total Locations" : "Tổng địa điểm",
             value: pagination.total,
             icon: MapPin,
             bg: isDark
@@ -1434,7 +1590,7 @@ export default function LocationsManagement() {
             text: isDark ? "text-sky-300" : "text-sky-700",
           },
           {
-            label: "Nổi bật (trang này)",
+            label: isEn ? "Featured (this page)" : "Nổi bật (trang này)",
             value: isLoading ? "—" : stats.featured,
             icon: Star,
             bg: isDark
@@ -1443,7 +1599,7 @@ export default function LocationsManagement() {
             text: isDark ? "text-amber-300" : "text-amber-700",
           },
           {
-            label: "Tổng loài liên kết",
+            label: isEn ? "Total Linked Species" : "Tổng loài liên kết",
             value: isLoading ? "—" : stats.totalSpecies,
             icon: Fish,
             bg: isDark
@@ -1452,7 +1608,7 @@ export default function LocationsManagement() {
             text: isDark ? "text-emerald-300" : "text-emerald-700",
           },
           {
-            label: "Lượt khám phá",
+            label: isEn ? "Explorations" : "Lượt khám phá",
             value: isLoading ? "—" : stats.totalExplored,
             icon: Globe,
             bg: isDark
@@ -1485,7 +1641,7 @@ export default function LocationsManagement() {
           <Search size={14} className="text-slate-400 shrink-0" />
           <input
             type="text"
-            placeholder="Tìm tên, mô tả..."
+            placeholder={isEn ? "Search name, description..." : "Tìm tên, mô tả..."}
             value={searchTerm}
             onChange={(e) => {
               setSearchTerm(e.target.value);
@@ -1499,6 +1655,8 @@ export default function LocationsManagement() {
                 setSearchTerm("");
                 setPage(1);
               }}
+              title={isEn ? "Clear search" : "Xóa tìm kiếm"}
+              aria-label={isEn ? "Clear search" : "Xóa tìm kiếm"}
               className="text-slate-400 hover:text-white cursor-pointer"
             >
               <X size={13} />
@@ -1509,9 +1667,9 @@ export default function LocationsManagement() {
         {/* Filter: Nổi bật */}
         <CustomSelect
           options={[
-            { value: "all", label: "Tất cả" },
-            { value: "true", label: "Nổi bật" },
-            { value: "false", label: "Thường" },
+            { value: "all", label: isEn ? "All" : "Tất cả" },
+            { value: "true", label: isEn ? "Featured" : "Nổi bật" },
+            { value: "false", label: isEn ? "Standard" : "Thường" },
           ]}
           value={filterFeatured}
           onChange={(val) => {
@@ -1519,6 +1677,7 @@ export default function LocationsManagement() {
             setPage(1);
           }}
           isDark={isDark}
+          isEn={isEn}
           size="sm"
           className="min-w-[105px]"
         />
@@ -1526,7 +1685,7 @@ export default function LocationsManagement() {
         {/* Filter: Tầng đại dương */}
         <CustomSelect
           options={[
-            { value: "all", label: "Tất cả tầng" },
+            { value: "all", label: isEn ? "All Zones" : "Tất cả tầng" },
             ...OCEAN_ZONES.map((z) => ({
               value: String(z.id),
               label: cleanZoneName(z.name),
@@ -1538,6 +1697,7 @@ export default function LocationsManagement() {
             setPage(1);
           }}
           isDark={isDark}
+          isEn={isEn}
           size="sm"
           className="min-w-[125px]"
         />
@@ -1545,11 +1705,11 @@ export default function LocationsManagement() {
         {/* Filter: Sắp xếp */}
         <CustomSelect
           options={[
-            { value: "id_asc", label: "Thứ tự tạo ↑" },
-            { value: "id_desc", label: "Thứ tự tạo ↓" },
-            { value: "name_asc", label: "Tên A→Z" },
-            { value: "name_desc", label: "Tên Z→A" },
-            { value: "is_featured_desc", label: "Nổi bật trước" },
+            { value: "id_asc", label: isEn ? "Created Order ↑" : "Thứ tự tạo ↑" },
+            { value: "id_desc", label: isEn ? "Created Order ↓" : "Thứ tự tạo ↓" },
+            { value: "name_asc", label: isEn ? "Name A→Z" : "Tên A→Z" },
+            { value: "name_desc", label: isEn ? "Name Z→A" : "Tên Z→A" },
+            { value: "is_featured_desc", label: isEn ? "Featured First" : "Nổi bật trước" },
           ]}
           value={`${sortBy}_${sortOrder}`}
           onChange={(val) => {
@@ -1560,6 +1720,7 @@ export default function LocationsManagement() {
             setSortOrder(o);
           }}
           isDark={isDark}
+          isEn={isEn}
           size="sm"
           className="min-w-[135px]"
         />
@@ -1567,9 +1728,9 @@ export default function LocationsManagement() {
         {/* Filter: Số mục trên trang */}
         <CustomSelect
           options={[
-            { value: "12", label: "12 / trang" },
-            { value: "24", label: "24 / trang" },
-            { value: "48", label: "48 / trang" },
+            { value: "12", label: isEn ? "12 / page" : "12 / trang" },
+            { value: "24", label: isEn ? "24 / page" : "24 / trang" },
+            { value: "48", label: isEn ? "48 / page" : "48 / trang" },
           ]}
           value={String(perPage)}
           onChange={(val) => {
@@ -1577,6 +1738,7 @@ export default function LocationsManagement() {
             setPage(1);
           }}
           isDark={isDark}
+          isEn={isEn}
           size="sm"
           align="right"
           className="min-w-[110px]"
@@ -1585,7 +1747,13 @@ export default function LocationsManagement() {
         <span
           className={`ml-auto text-xs font-medium ${isDark ? "text-slate-400" : "text-slate-500"}`}
         >
-          {isLoading ? "Đang tải..." : `${pagination.total} địa điểm`}
+          {isLoading
+            ? isEn
+              ? "Loading..."
+              : "Đang tải..."
+            : isEn
+              ? `${pagination.total} ${pagination.total === 1 ? "location" : "locations"}`
+              : `${pagination.total} địa điểm`}
         </span>
       </div>
 
@@ -1620,16 +1788,18 @@ export default function LocationsManagement() {
             <p
               className={`font-semibold ${isDark ? "text-slate-300" : "text-slate-600"}`}
             >
-              Không tìm thấy địa điểm nào
+              {isEn ? "No locations found" : "Không tìm thấy địa điểm nào"}
             </p>
             <p className="text-xs text-slate-400 mt-1 mb-4">
-              Thử thay đổi bộ lọc hoặc thêm địa điểm mới
+              {isEn
+                ? "Try changing the filter or adding a new location"
+                : "Thử thay đổi bộ lọc hoặc thêm địa điểm mới"}
             </p>
             <button
               onClick={handleOpenAdd}
               className="px-4 py-2 rounded-xl bg-blue-500 text-white text-xs font-bold cursor-pointer"
             >
-              + Thêm địa điểm đầu tiên
+              {isEn ? "+ Add First Location" : "+ Thêm địa điểm đầu tiên"}
             </button>
           </div>
         ) : (
@@ -1640,6 +1810,7 @@ export default function LocationsManagement() {
                   key={loc.id}
                   loc={loc}
                   isDark={isDark}
+                  isEn={isEn}
                   onEdit={handleOpenEdit}
                   onDelete={handleDeleteRequest}
                   onToggleFeatured={handleToggleFeatured}
@@ -1657,13 +1828,16 @@ export default function LocationsManagement() {
                 className={`flex items-center justify-between mt-4 px-1 text-xs ${isDark ? "text-slate-400" : "text-slate-500"}`}
               >
                 <span>
-                  Trang {page} / {pagination.totalPages} · {pagination.total}{" "}
-                  địa điểm
+                  {isEn
+                    ? `Page ${page} / ${pagination.totalPages} · ${pagination.total} ${pagination.total === 1 ? "location" : "locations"}`
+                    : `Trang ${page} / ${pagination.totalPages} · ${pagination.total} địa điểm`}
                 </span>
                 <div className="flex gap-1">
                   <button
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                     disabled={page === 1}
+                    title={isEn ? "Previous page" : "Trang trước"}
+                    aria-label={isEn ? "Previous page" : "Trang trước"}
                     className={`p-1.5 rounded-lg disabled:opacity-30 cursor-pointer ${isDark ? "hover:bg-white/10" : "hover:bg-slate-100"}`}
                   >
                     <ChevronLeft size={14} />
@@ -1692,6 +1866,8 @@ export default function LocationsManagement() {
                       setPage((p) => Math.min(pagination.totalPages, p + 1))
                     }
                     disabled={page === pagination.totalPages}
+                    title={isEn ? "Next page" : "Trang kế tiếp"}
+                    aria-label={isEn ? "Next page" : "Trang kế tiếp"}
                     className={`p-1.5 rounded-lg disabled:opacity-30 cursor-pointer ${isDark ? "hover:bg-white/10" : "hover:bg-slate-100"}`}
                   >
                     <ChevronRight size={14} />
@@ -1707,6 +1883,7 @@ export default function LocationsManagement() {
       <LocationDetailDrawer
         locationId={selectedId}
         isDark={isDark}
+        isEn={isEn}
         onClose={() => setSelectedId(null)}
         onEdit={(loc) => {
           setSelectedId(null);
@@ -1723,6 +1900,7 @@ export default function LocationsManagement() {
         isOpen={isAddEditOpen}
         editingLocation={editingLocation}
         isDark={isDark}
+        isEn={isEn}
         onClose={() => setIsAddEditOpen(false)}
         onSave={handleSave}
       />
@@ -1732,6 +1910,7 @@ export default function LocationsManagement() {
         location={deleteModal.location}
         isLoading={deleteModal.isLoading}
         isDark={isDark}
+        isEn={isEn}
         onConfirm={handleDeleteConfirm}
         onClose={() =>
           setDeleteModal({ isOpen: false, location: null, isLoading: false })

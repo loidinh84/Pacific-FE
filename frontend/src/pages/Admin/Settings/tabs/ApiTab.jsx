@@ -11,11 +11,14 @@ import {
   Wifi,
   WifiOff,
 } from "lucide-react";
+import { useLanguage } from "../../../../hooks/useLanguage";
 import CustomSelect from "../../Dashboard/components/CustomSelect";
 import {
   SYNC_FREQUENCY_OPTIONS,
   CACHE_TTL_OPTIONS,
   TIMEOUT_OPTIONS,
+  API_PROVIDER_DESC_EN,
+  localizeOptions,
 } from "../settingsConstants";
 
 export default function ApiTab({
@@ -33,18 +36,22 @@ export default function ApiTab({
   handleTestAllProviders,
   handleTriggerManualSync,
 }) {
+  const { language } = useLanguage();
+  const isEn = language === "en";
+
   return (
     <div className="space-y-7 animate-in fade-in duration-200">
       {/* Header Tab */}
       <div className="border-b pb-4 border-white/10">
         <h1 className="text-xl md:text-2xl font-bold font-heading flex items-center gap-2">
-          <span>API & Dữ liệu</span>
+          <span>{isEn ? "API & Data" : "API & Dữ liệu"}</span>
         </h1>
         <p
           className={`text-xs mt-1 ${isDark ? "text-slate-400" : "text-slate-500"}`}
         >
-          Quản lý kết nối các cổng dữ liệu sinh học đại dương quốc tế, chu kỳ
-          đồng bộ và bộ nhớ đệm
+          {isEn
+            ? "Manage international marine biology data gateways, sync schedules, and caching"
+            : "Quản lý kết nối các cổng dữ liệu sinh học đại dương quốc tế, chu kỳ đồng bộ và bộ nhớ đệm"}
         </p>
       </div>
 
@@ -59,13 +66,18 @@ export default function ApiTab({
         <div>
           <h3 className="text-xs font-bold text-cyan-400 flex items-center gap-1.5">
             <Layers size={14} />
-            <span>Cấu hình đồng bộ & Bộ nhớ đệm dữ liệu</span>
+            <span>
+              {isEn
+                ? "Sync Configuration & Data Cache"
+                : "Cấu hình đồng bộ & Bộ nhớ đệm dữ liệu"}
+            </span>
           </h3>
           <p
             className={`text-[11px] mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
           >
-            Điều khiển chu kỳ cập nhật tự động và tối ưu tốc độ tra cứu danh mục
-            sinh vật biển
+            {isEn
+              ? "Control automatic update intervals and optimize marine species catalog lookup speed"
+              : "Điều khiển chu kỳ cập nhật tự động và tối ưu tốc độ tra cứu danh mục sinh vật biển"}
           </p>
         </div>
 
@@ -78,23 +90,27 @@ export default function ApiTab({
               </div>
               <div>
                 <h4 className="text-sm font-bold">
-                  Tần suất đồng bộ dữ liệu tự động
+                  {isEn
+                    ? "Automatic Data Sync Frequency"
+                    : "Tần suất đồng bộ dữ liệu tự động"}
                 </h4>
                 <p
                   className={`text-xs mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
                 >
-                  Chu kỳ hệ thống tự động kiểm tra và làm mới dữ liệu sinh vật từ
-                  các nguồn quốc tế.
+                  {isEn
+                    ? "Interval at which the system automatically checks and refreshes species data from international sources."
+                    : "Chu kỳ hệ thống tự động kiểm tra và làm mới dữ liệu sinh vật từ các nguồn quốc tế."}
                 </p>
               </div>
             </div>
 
             <CustomSelect
-              options={SYNC_FREQUENCY_OPTIONS}
+              options={localizeOptions(SYNC_FREQUENCY_OPTIONS, isEn)}
               value={formData.api.syncFrequency || "daily"}
               onChange={(val) => updateSection("api", "syncFrequency", val)}
               isDark={isDark}
               size="sm"
+              placeholder={isEn ? "Select..." : "Chọn..."}
               className="w-full sm:w-80 shrink-0"
             />
           </div>
@@ -107,13 +123,16 @@ export default function ApiTab({
               </div>
               <div>
                 <h4 className="text-sm font-bold">
-                  Tự động bổ sung thông tin khi tạo loài mới
+                  {isEn
+                    ? "Auto-Enrich New Species"
+                    : "Tự động bổ sung thông tin khi tạo loài mới"}
                 </h4>
                 <p
                   className={`text-xs mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
                 >
-                  Khi nhập tên khoa học, hệ thống tự động tra cứu họ, bộ, mô tả
-                  và kích thước từ các nguồn dữ liệu mở.
+                  {isEn
+                    ? "When entering a scientific name, automatically fetch family, order, description, and size from open databases."
+                    : "Khi nhập tên khoa học, hệ thống tự động tra cứu họ, bộ, mô tả và kích thước từ các nguồn dữ liệu mở."}
                 </p>
               </div>
             </div>
@@ -154,24 +173,30 @@ export default function ApiTab({
                 <Database size={16} />
               </div>
               <div>
-                <h4 className="text-sm font-bold">Thời gian lưu bộ nhớ đệm</h4>
+                <h4 className="text-sm font-bold">
+                  {isEn
+                    ? "Cache Retention Duration (TTL)"
+                    : "Thời gian lưu bộ nhớ đệm"}
+                </h4>
                 <p
                   className={`text-xs mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
                 >
-                  Lưu tạm kết quả tra cứu ngoài máy chủ để tăng tốc độ tải trang
-                  và tiết kiệm băng thông.
+                  {isEn
+                    ? "Temporarily cache external lookup results on the server to speed up page loads and save bandwidth."
+                    : "Lưu tạm kết quả tra cứu ngoài máy chủ để tăng tốc độ tải trang và tiết kiệm băng thông."}
                 </p>
               </div>
             </div>
 
             <CustomSelect
-              options={CACHE_TTL_OPTIONS}
+              options={localizeOptions(CACHE_TTL_OPTIONS, isEn)}
               value={formData.api.cacheTtlHours ?? 24}
               onChange={(val) =>
                 updateSection("api", "cacheTtlHours", Number(val))
               }
               isDark={isDark}
               size="sm"
+              placeholder={isEn ? "Select..." : "Chọn..."}
               className="w-full sm:w-80 shrink-0"
             />
           </div>
@@ -184,13 +209,16 @@ export default function ApiTab({
               </div>
               <div>
                 <h4 className="text-sm font-bold">
-                  Tự động chuyển cổng dữ liệu dự phòng
+                  {isEn
+                    ? "Automatic Fallback Data Gateway"
+                    : "Tự động chuyển cổng dữ liệu dự phòng"}
                 </h4>
                 <p
                   className={`text-xs mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
                 >
-                  Khi một cổng dữ liệu bị nghẽn mạng hoặc gián đoạn, tự động
-                  chuyển sang nguồn kế tiếp.
+                  {isEn
+                    ? "Automatically switch to the next available source if a data gateway is throttled or unavailable."
+                    : "Khi một cổng dữ liệu bị nghẽn mạng hoặc gián đoạn, tự động chuyển sang nguồn kế tiếp."}
                 </p>
               </div>
             </div>
@@ -232,25 +260,29 @@ export default function ApiTab({
               </div>
               <div>
                 <h4 className="text-sm font-bold">
-                  Thời gian chờ tối đa cho mỗi yêu cầu
+                  {isEn
+                    ? "Maximum Request Timeout"
+                    : "Thời gian chờ tối đa cho mỗi yêu cầu"}
                 </h4>
                 <p
                   className={`text-xs mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
                 >
-                  Hủy yêu cầu và trả về dữ liệu nội bộ nếu nguồn dữ liệu ngoài
-                  phản hồi quá thời gian quy định.
+                  {isEn
+                    ? "Abort the request and fall back to local data if an external provider exceeds this timeout."
+                    : "Hủy yêu cầu và trả về dữ liệu nội bộ nếu nguồn dữ liệu ngoài phản hồi quá thời gian quy định."}
                 </p>
               </div>
             </div>
 
             <CustomSelect
-              options={TIMEOUT_OPTIONS}
+              options={localizeOptions(TIMEOUT_OPTIONS, isEn)}
               value={formData.api.timeoutSeconds ?? 5}
               onChange={(val) =>
                 updateSection("api", "timeoutSeconds", Number(val))
               }
               isDark={isDark}
               size="sm"
+              placeholder={isEn ? "Select..." : "Chọn..."}
               className="w-full sm:w-80 shrink-0"
             />
           </div>
@@ -269,13 +301,18 @@ export default function ApiTab({
           <div>
             <h3 className="text-xs font-bold text-cyan-400 flex items-center gap-1.5">
               <Server size={14} />
-              <span>Các cổng kết nối dữ liệu sinh vật biển quốc tế</span>
+              <span>
+                {isEn
+                  ? "International Marine Species Data Gateways"
+                  : "Các cổng kết nối dữ liệu sinh vật biển quốc tế"}
+              </span>
             </h3>
             <p
               className={`text-[11px] mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
             >
-              Các nguồn dữ liệu mở phục vụ tra cứu danh pháp, phân loại học và
-              hình ảnh sinh học
+              {isEn
+                ? "Open data providers for nomenclature, taxonomy, and biological imagery lookups"
+                : "Các nguồn dữ liệu mở phục vụ tra cứu danh pháp, phân loại học và hình ảnh sinh học"}
             </p>
           </div>
 
@@ -288,12 +325,18 @@ export default function ApiTab({
             {isTestingAll ? (
               <>
                 <RefreshCw size={13} className="animate-spin text-cyan-400" />
-                <span>Đang kiểm tra kết nối...</span>
+                <span>
+                  {isEn
+                    ? "Testing connections..."
+                    : "Đang kiểm tra kết nối..."}
+                </span>
               </>
             ) : (
               <>
                 <Activity size={13} className="text-cyan-400" />
-                <span>Kiểm tra tất cả nguồn</span>
+                <span>
+                  {isEn ? "Test All Sources" : "Kiểm tra tất cả nguồn"}
+                </span>
               </>
             )}
           </button>
@@ -303,7 +346,9 @@ export default function ApiTab({
           <div className="py-12 flex flex-col items-center justify-center gap-2 text-slate-400">
             <RefreshCw size={20} className="animate-spin text-cyan-400" />
             <span className="text-xs">
-              Đang tải danh sách cổng dữ liệu...
+              {isEn
+                ? "Loading data gateways..."
+                : "Đang tải danh sách cổng dữ liệu..."}
             </span>
           </div>
         ) : (
@@ -332,14 +377,20 @@ export default function ApiTab({
                             <span>{provider.name}</span>
                             {provider.isBuiltIn && (
                               <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-white/10 text-slate-300 font-normal">
-                                Tích hợp
+                                {isEn ? "Built-in" : "Tích hợp"}
                               </span>
                             )}
                           </h4>
                           <p
                             className={`text-[11px] line-clamp-1 ${isDark ? "text-slate-400" : "text-slate-500"}`}
                           >
-                            {provider.desc || "Cổng dữ liệu sinh học đại dương"}
+                            {isEn
+                              ? provider.descEn ||
+                                API_PROVIDER_DESC_EN[provider.id] ||
+                                provider.desc ||
+                                "Marine biology data gateway"
+                              : provider.desc ||
+                                "Cổng dữ liệu sinh học đại dương"}
                           </p>
                         </div>
                       </div>
@@ -376,22 +427,28 @@ export default function ApiTab({
                         {isTestingThis ? (
                           <span className="flex items-center gap-1 text-cyan-400">
                             <RefreshCw size={11} className="animate-spin" />
-                            <span>Đang kiểm tra...</span>
+                            <span>
+                              {isEn ? "Testing..." : "Đang kiểm tra..."}
+                            </span>
                           </span>
                         ) : ping ? (
                           ping.status === "online" ? (
                             <span className="flex items-center gap-1.5 text-emerald-400 font-semibold">
                               <Wifi size={12} />
-                              <span>Trực tuyến ({ping.latency}ms)</span>
+                              <span>
+                                {isEn
+                                  ? `Online (${ping.latency}ms)`
+                                  : `Trực tuyến (${ping.latency}ms)`}
+                              </span>
                             </span>
                           ) : ping.status === "disabled" ? (
                             <span className="text-slate-500 flex items-center gap-1">
-                              <span>Đã tạm dừng</span>
+                              <span>{isEn ? "Paused" : "Đã tạm dừng"}</span>
                             </span>
                           ) : (
                             <span className="flex items-center gap-1 text-rose-400 font-semibold">
                               <WifiOff size={12} />
-                              <span>Ngoại tuyến</span>
+                              <span>{isEn ? "Offline" : "Ngoại tuyến"}</span>
                             </span>
                           )
                         ) : (
@@ -399,8 +456,12 @@ export default function ApiTab({
                             className={`text-[11px] ${isDark ? "text-slate-400" : "text-slate-500"}`}
                           >
                             {provider.isEnabled
-                              ? "Sẵn sàng kết nối"
-                              : "Đã tạm dừng"}
+                              ? isEn
+                                ? "Ready to connect"
+                                : "Sẵn sàng kết nối"
+                              : isEn
+                                ? "Paused"
+                                : "Đã tạm dừng"}
                           </span>
                         )}
                       </div>
@@ -415,7 +476,7 @@ export default function ApiTab({
                             : "bg-slate-100 border-slate-200 hover:bg-slate-200 text-slate-700"
                         }`}
                       >
-                        Kiểm tra
+                        {isEn ? "Test" : "Kiểm tra"}
                       </button>
                     </div>
                   </div>
@@ -440,14 +501,18 @@ export default function ApiTab({
           </div>
           <div>
             <h3 className="text-sm font-bold flex items-center gap-2">
-              <span>Đồng bộ danh mục ngay bây giờ</span>
+              <span>
+                {isEn
+                  ? "Sync Catalog Now"
+                  : "Đồng bộ danh mục ngay bây giờ"}
+              </span>
             </h3>
             <p
               className={`text-xs mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
             >
-              Kích hoạt quét và chuẩn hóa toàn bộ dữ liệu phân loại học của các
-              loài sinh vật biển hiện có ngay lúc này mà không cần chờ chu kỳ tự
-              động.
+              {isEn
+                ? "Trigger an immediate scan and taxonomy normalization of all existing marine species without waiting for the scheduled sync."
+                : "Kích hoạt quét và chuẩn hóa toàn bộ dữ liệu phân loại học của các loài sinh vật biển hiện có ngay lúc này mà không cần chờ chu kỳ tự động."}
             </p>
           </div>
         </div>
@@ -461,12 +526,12 @@ export default function ApiTab({
           {isManualSyncing ? (
             <>
               <RefreshCw size={14} className="animate-spin" />
-              <span>Đang đồng bộ...</span>
+              <span>{isEn ? "Syncing..." : "Đang đồng bộ..."}</span>
             </>
           ) : (
             <>
               <RefreshCw size={14} />
-              <span>Đồng bộ ngay bây giờ</span>
+              <span>{isEn ? "Sync Now" : "Đồng bộ ngay bây giờ"}</span>
             </>
           )}
         </button>

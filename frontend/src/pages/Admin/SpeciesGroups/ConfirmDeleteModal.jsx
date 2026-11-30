@@ -1,5 +1,6 @@
 import { AlertTriangle, Loader2 } from "lucide-react";
 import { useTheme } from "../../../hooks/useTheme";
+import { useLanguage } from "../../../hooks/useLanguage";
 
 export default function ConfirmDeleteModal({
   isOpen,
@@ -9,6 +10,8 @@ export default function ConfirmDeleteModal({
   isLoading = false,
 }) {
   const { isDark } = useTheme();
+  const { language } = useLanguage();
+  const isEn = language === "en";
 
   if (!isOpen || !group) return null;
 
@@ -31,17 +34,34 @@ export default function ConfirmDeleteModal({
           </div>
 
           <h3 className="text-base font-bold font-heading mb-1.5">
-            Xác nhận xóa nhóm
+            {isEn ? "Confirm Delete Group" : "Xác nhận xóa nhóm"}
           </h3>
 
           <p className="text-xs text-slate-300 mb-2 leading-relaxed">
-            Bạn có chắc chắn muốn xóa nhóm sinh vật{" "}
-            <strong className="text-rose-300">"{group.name}"</strong>?
+            {isEn ? (
+              <>
+                Are you sure you want to delete the species group{" "}
+                <strong className="text-rose-300">"{group.name}"</strong>?
+              </>
+            ) : (
+              <>
+                Bạn có chắc chắn muốn xóa nhóm sinh vật{" "}
+                <strong className="text-rose-300">"{group.name}"</strong>?
+              </>
+            )}
           </p>
 
           {group.creatureCount > 0 && (
             <p className="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2 mb-4 leading-normal">
-              Nhóm này đang có <strong>{group.creatureCount}</strong> sinh vật. Sau khi xóa, các sinh vật này sẽ được chuyển về trạng thái chưa phân nhóm (không bị xóa khỏi hệ thống).
+              {isEn ? (
+                <>
+                  This group currently has <strong>{group.creatureCount}</strong> species. After deletion, these species will be moved to ungrouped status (they will not be deleted from the system).
+                </>
+              ) : (
+                <>
+                  Nhóm này đang có <strong>{group.creatureCount}</strong> sinh vật. Sau khi xóa, các sinh vật này sẽ được chuyển về trạng thái chưa phân nhóm (không bị xóa khỏi hệ thống).
+                </>
+              )}
             </p>
           )}
 
@@ -52,7 +72,7 @@ export default function ConfirmDeleteModal({
               disabled={isLoading}
               className="flex-1 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white transition-all cursor-pointer"
             >
-              Hủy
+              {isEn ? "Cancel" : "Hủy"}
             </button>
             <button
               type="button"
@@ -61,7 +81,7 @@ export default function ConfirmDeleteModal({
               className="flex-1 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition-all shadow-md active:scale-95 cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5"
             >
               {isLoading && <Loader2 size={13} className="animate-spin" />}
-              <span>Xóa nhóm</span>
+              <span>{isEn ? "Delete Group" : "Xóa nhóm"}</span>
             </button>
           </div>
         </div>

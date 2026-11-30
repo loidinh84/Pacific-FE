@@ -15,6 +15,7 @@ import { Interactive3DAnatomyViewer } from "../../components/species/Interactive
 
 // Hồ sơ sinh lý học & cấu trúc giải phẫu học thuật tự nhiên, tinh gọn, không lạm dụng chữ hoa và từ trong ngoặc
 function getSpeciesAnatomyProfile(species, isEn = false) {
+  const L = (vi, en) => (isEn ? en : vi);
   const displayName = isEn
     ? species?.nameEn || species?.commonName || "Marine Creature"
     : species?.nameVi || species?.commonName || "Sinh vật biển";
@@ -39,12 +40,12 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
     cat.includes("phát quang")
   ) {
     return {
-      groupLabel: "Sinh vật đơn bào & Đáy thẳm",
+      groupLabel: L("Sinh vật đơn bào & Đáy thẳm", "Unicellular & Abyssal Fauna"),
       metrics: [
-        { label: "Cấu trúc vỏ", value: "Xi măng sinh học", sub: "Kết dính trầm tích đáy thẳm", color: "text-amber-400" },
-        { label: "Kích thước tế bào", value: "Lên tới 20cm", sub: "Tế bào đơn khổng lồ đa nhân", color: "text-cyan-400" },
-        { label: "Áp suất chịu đựng", value: "Hơn 600 atm", sub: "Thích nghi đáy biển 3000-6000m", color: "text-emerald-400" },
-        { label: "Phương thức ăn", value: "Lọc tuyết biển", sub: "Hấp thụ cặn hữu cơ chìm lắng", color: "text-indigo-400" },
+        { label: L("Cấu trúc vỏ", "Test Structure"), value: L("Xi măng sinh học", "Biogenic Cement"), sub: L("Kết dính trầm tích đáy thẳm", "Agglutinated abyssal sediments"), color: "text-amber-400" },
+        { label: L("Kích thước tế bào", "Cell Size"), value: L("Lên tới 20cm", "Up to 20 cm"), sub: L("Tế bào đơn khổng lồ đa nhân", "Giant multinucleate single cell"), color: "text-cyan-400" },
+        { label: L("Áp suất chịu đựng", "Pressure Tolerance"), value: L("Hơn 600 atm", "Over 600 atm"), sub: L("Thích nghi đáy biển 3000-6000m", "Adapted to 3,000–6,000m depths"), color: "text-emerald-400" },
+        { label: L("Phương thức ăn", "Feeding Mode"), value: L("Lọc tuyết biển", "Marine Snow Filter"), sub: L("Hấp thụ cặn hữu cơ chìm lắng", "Absorbs sinking organic detritus"), color: "text-indigo-400" },
       ],
       systems: [
         {
@@ -53,15 +54,24 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
           nameEn: "Syncytial Giant Single Cell",
           icon: Activity,
           color: "cyan",
-          headline: `${displayName} sở hữu mạng lưới tế bào chất phân nhánh và phát quang/chống áp suất đặc thù tầng sâu`,
+          headline: L(
+            `${displayName} sở hữu mạng lưới tế bào chất phân nhánh và phát quang/chống áp suất đặc thù tầng sâu`,
+            `${displayName} features a branching cytoplasmic network specialized for deep-sea pressure resistance and bioluminescence`
+          ),
           details: [
             {
-              title: "Thích nghi áp suất thủy tĩnh",
-              desc: "Màng tế bào chứa tỷ lệ axit béo không bão hòa cao giúp giữ độ linh động của lớp kép lipid dưới áp suất hàng trăm atmosphere.",
+              title: L("Thích nghi áp suất thủy tĩnh", "Hydrostatic Pressure Adaptation"),
+              desc: L(
+                "Màng tế bào chứa tỷ lệ axit béo không bão hòa cao giúp giữ độ linh động của lớp kép lipid dưới áp suất hàng trăm atmosphere.",
+                "Cell membranes contain high levels of unsaturated fatty acids to keep lipid bilayers fluid under hundreds of atmospheres of pressure."
+              ),
             },
             {
-              title: "Cấu trúc vỏ & mô nâng đỡ",
-              desc: "Tiết hợp chất hữu cơ kết dính khoáng vật đáy biển hoặc phát triển mô gelatin trong suốt để cân bằng lực ép từ cột nước sâu.",
+              title: L("Cấu trúc vỏ & mô nâng đỡ", "Test & Support Matrix"),
+              desc: L(
+                "Tiết hợp chất hữu cơ kết dính khoáng vật đáy biển hoặc phát triển mô gelatin trong suốt để cân bằng lực ép từ cột nước sâu.",
+                "Secretes organic cement binding seafloor minerals or forms translucent gelatinous tissues that equalize deep-water hydrostatic force."
+              ),
             },
           ],
         },
@@ -71,15 +81,24 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
           nameEn: "Abyssal Feeding Strategy",
           icon: Brain,
           color: "indigo",
-          headline: "Tối ưu hóa tiêu hao năng lượng để săn mồi và lọc tuyết biển trong bóng tối vĩnh cửu",
+          headline: L(
+            "Tối ưu hóa tiêu hao năng lượng để săn mồi và lọc tuyết biển trong bóng tối vĩnh cửu",
+            "Optimizes metabolic energy to ambush prey and capture marine snow in perpetual darkness"
+          ),
           details: [
             {
-              title: "Lọc vụn hữu cơ hoặc bẫy phát quang",
-              desc: "Tận dụng hạt cặn hữu cơ rơi từ tầng mặt (marine snow) hoặc ánh sáng sinh học luciferin để thu hút con mồi ít ỏi dưới đáy thẳm.",
+              title: L("Lọc vụn hữu cơ hoặc bẫy phát quang", "Detritus Filtration & Bioluminescent Lures"),
+              desc: L(
+                "Tận dụng hạt cặn hữu cơ rơi từ tầng mặt (marine snow) hoặc ánh sáng sinh học luciferin để thu hút con mồi ít ỏi dưới đáy thẳm.",
+                "Captures organic particles drifting from sunlit waters (marine snow) or uses luciferin bioluminescence to attract scarce deep-sea prey."
+              ),
             },
             {
-              title: "Trao đổi chất chậm tiết kiệm năng lượng",
-              desc: "Nhịp tim và tốc độ tiêu hóa duy trì ở mức cực thấp nhằm kéo dài thời gian tồn tại giữa những lần tìm thấy nguồn thức ăn.",
+              title: L("Trao đổi chất chậm tiết kiệm năng lượng", "Ultra-Low Metabolic Rate"),
+              desc: L(
+                "Nhịp tim và tốc độ tiêu hóa duy trì ở mức cực thấp nhằm kéo dài thời gian tồn tại giữa những lần tìm thấy nguồn thức ăn.",
+                "Maintains an extremely slow metabolic and digestive rate to survive long intervals between scarce feeding events."
+              ),
             },
           ],
         },
@@ -98,12 +117,12 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
     cat.includes("halophila")
   ) {
     return {
-      groupLabel: "Sinh vật phù du & Thực vật biển",
+      groupLabel: L("Sinh vật phù du & Thực vật biển", "Plankton & Marine Flora"),
       metrics: [
-        { label: "Tầng hoạt động", value: species?.depth || "0 - 100m", sub: "Vùng ngập nắng giàu ánh sáng", color: "text-cyan-400" },
-        { label: "Giọt dầu nổi", value: "Lipid sinh học", sub: "Giữ cơ thể lơ lửng theo hải lưu", color: "text-amber-400" },
-        { label: "Vai trò oxy", value: "Quang hợp & Sơ cấp", sub: "Nền tảng lưới thức ăn đại dương", color: "text-emerald-400" },
-        { label: "Chu kỳ sinh học", value: "Di cư ngày - đêm", sub: "Trồi lên mặt nước vào ban đêm", color: "text-indigo-400" },
+        { label: L("Tầng hoạt động", "Active Zone"), value: species?.depth || "0 - 100m", sub: L("Vùng ngập nắng giàu ánh sáng", "Sunlit photic layer"), color: "text-cyan-400" },
+        { label: L("Giọt dầu nổi", "Buoyancy Lipids"), value: L("Lipid sinh học", "Biogenic Lipids"), sub: L("Giữ cơ thể lơ lửng theo hải lưu", "Maintains suspension in currents"), color: "text-amber-400" },
+        { label: L("Vai trò oxy", "Primary Role"), value: L("Quang hợp & Sơ cấp", "Photosynthetic Base"), sub: L("Nền tảng lưới thức ăn đại dương", "Foundation of marine food webs"), color: "text-emerald-400" },
+        { label: L("Chu kỳ sinh học", "Diel Cycle"), value: L("Di cư ngày - đêm", "Diel Vertical Migration"), sub: L("Trồi lên mặt nước vào ban đêm", "Ascends toward surface at night"), color: "text-indigo-400" },
       ],
       systems: [
         {
@@ -112,15 +131,24 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
           nameEn: "Planktonic Buoyancy & Drifting",
           icon: Waves,
           color: "cyan",
-          headline: `${displayName} tích trữ giọt lipid và tăng diện tích tiếp xúc vi mô để hạn chế chìm xuống đáy biển`,
+          headline: L(
+            `${displayName} tích trữ giọt lipid và tăng diện tích tiếp xúc vi mô để hạn chế chìm xuống đáy biển`,
+            `${displayName} stores lipid droplets and maximizes microscopic surface area to resist sinking`
+          ),
           details: [
             {
-              title: "Gai phụ & bề mặt giảm tốc chìm",
-              desc: "Các nhánh râu hoặc gai vỏ vi mô tạo lực cản nhớt trong nước biển, giữ cơ thể lơ lửng ổn định ở tầng mặt giàu ánh sáng.",
+              title: L("Gai phụ & bề mặt giảm tốc chìm", "Drag-Increasing Spines & Appendages"),
+              desc: L(
+                "Các nhánh râu hoặc gai vỏ vi mô tạo lực cản nhớt trong nước biển, giữ cơ thể lơ lửng ổn định ở tầng mặt giàu ánh sáng.",
+                "Microscopic spines and antennae increase viscous drag in seawater, keeping organisms suspended within sunlit surface layers."
+              ),
             },
             {
-              title: "Tích trữ giọt dầu năng lượng",
-              desc: "Giọt lipid nhẹ hơn nước vừa giúp điều chỉnh độ nổi vừa đóng vai trò nguồn dự trữ dinh dưỡng cho mắt xích cá nhỏ phía trên.",
+              title: L("Tích trữ giọt dầu năng lượng", "Energy-Rich Lipid Droplets"),
+              desc: L(
+                "Giọt lipid nhẹ hơn nước vừa giúp điều chỉnh độ nổi vừa đóng vai trò nguồn dự trữ dinh dưỡng cho mắt xích cá nhỏ phía trên.",
+                "Low-density lipid droplets both regulate buoyancy and serve as high-energy nutrition for small planktivorous fish."
+              ),
             },
           ],
         },
@@ -130,15 +158,24 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
           nameEn: "Primary Production & Trophic Transfer",
           icon: Sparkles,
           color: "emerald",
-          headline: "Hấp thụ trực tiếp khoáng chất và truyền năng lượng mặt trời vào toàn bộ hệ sinh thái biển",
+          headline: L(
+            "Hấp thụ trực tiếp khoáng chất và truyền năng lượng mặt trời vào toàn bộ hệ sinh thái biển",
+            "Directly absorbs dissolved nutrients and channels solar energy into the entire marine ecosystem"
+          ),
           details: [
             {
-              title: "Trao đổi chất qua bề mặt cơ thể",
-              desc: "Kích thước siêu nhỏ cho phép oxy và chất dinh dưỡng khuếch tán trực tiếp qua thành tế bào/vỏ mỏng mà không cần hệ hô hấp phức tạp.",
+              title: L("Trao đổi chất qua bề mặt cơ thể", "Direct Surface Diffusion"),
+              desc: L(
+                "Kích thước siêu nhỏ cho phép oxy và chất dinh dưỡng khuếch tán trực tiếp qua thành tế bào/vỏ mỏng mà không cần hệ hô hấp phức tạp.",
+                "Microscopic scale allows oxygen and dissolved nutrients to diffuse directly across thin walls without specialized lungs or gills."
+              ),
             },
             {
-              title: "Bơm sinh học carbon (Biological Pump)",
-              desc: "Chuyển hóa CO2 hòa tan thành sinh khối hữu cơ và lắng đọng carbon xuống tầng đáy khi hoàn tất vòng đời ngắn ngủi.",
+              title: L("Bơm sinh học carbon (Biological Pump)", "Ocean Biological Carbon Pump"),
+              desc: L(
+                "Chuyển hóa CO2 hòa tan thành sinh khối hữu cơ và lắng đọng carbon xuống tầng đáy khi hoàn tất vòng đời ngắn ngủi.",
+                "Converts dissolved CO2 into organic biomass and sequesters carbon toward the seafloor at the end of its rapid life cycle."
+              ),
             },
           ],
         },
@@ -160,12 +197,12 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
     sciName.includes("acanthaster")
   ) {
     return {
-      groupLabel: "Động vật Da gai",
+      groupLabel: L("Động vật Da gai", "Echinoderms"),
       metrics: [
-        { label: "Hệ vận động", value: "Ống nước thủy lực", sub: "Hàng trăm chân ống co giãn nhịp nhàng", color: "text-cyan-400" },
-        { label: "Đối xứng cơ thể", value: "Ngũ tia (5+ cánh)", sub: "Cấu trúc tỏa tròn thích nghi đáy biển", color: "text-indigo-400" },
-        { label: "Tái sinh mô", value: "Phục hồi hoàn chỉnh", sub: "Tái tạo cánh tay bị tổn thương", color: "text-emerald-400" },
-        { label: "Tự vệ hóa học", value: "Gai canxi & Saponin", sub: "Xua đuổi kẻ săn mồi trên rạn đá", color: "text-rose-400" },
+        { label: L("Hệ vận động", "Locomotion"), value: L("Ống nước thủy lực", "Hydraulic Tube Feet"), sub: L("Hàng trăm chân ống co giãn nhịp nhàng", "Hundreds of synchronized hydraulic podia"), color: "text-cyan-400" },
+        { label: L("Đối xứng cơ thể", "Body Symmetry"), value: L("Ngũ tia (5+ cánh)", "Pentaradial (5+ arms)"), sub: L("Cấu trúc tỏa tròn thích nghi đáy biển", "Radial architecture adapted to reefs"), color: "text-indigo-400" },
+        { label: L("Tái sinh mô", "Regeneration"), value: L("Phục hồi hoàn chỉnh", "Full Limb Recovery"), sub: L("Tái tạo cánh tay bị tổn thương", "Regenerates damaged arms and tissues"), color: "text-emerald-400" },
+        { label: L("Tự vệ hóa học", "Chemical Defense"), value: L("Gai canxi & Saponin", "Spines & Saponins"), sub: L("Xua đuổi kẻ săn mồi trên rạn đá", "Deters reef predators effectively"), color: "text-rose-400" },
       ],
       systems: [
         {
@@ -174,15 +211,24 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
           nameEn: "Water Vascular System & Tube Feet",
           icon: Waves,
           color: "cyan",
-          headline: `${displayName} không dùng máu mà bơm nước biển qua hệ thống ống dẫn thủy lực để di chuyển và bám chặt vào đá ngầm`,
+          headline: L(
+            `${displayName} không dùng máu mà bơm nước biển qua hệ thống ống dẫn thủy lực để di chuyển và bám chặt vào đá ngầm`,
+            `${displayName} pumps seawater through a hydraulic canal network to crawl and anchor firmly onto rocky reefs`
+          ),
           details: [
             {
-              title: "Tấm sàng hút nước (Madreporite)",
-              desc: "Nước biển được lọc qua tấm sàng đá vôi trên mặt lưng, đi vào vòng ống trung tâm và phân nhánh ra từng cánh tay.",
+              title: L("Tấm sàng hút nước (Madreporite)", "Sieve Plate (Madreporite)"),
+              desc: L(
+                "Nước biển được lọc qua tấm sàng đá vôi trên mặt lưng, đi vào vòng ống trung tâm và phân nhánh ra từng cánh tay.",
+                "Seawater enters through a porous calcareous dorsal plate, flowing into the ring canal and branching radial canals in each arm."
+              ),
             },
             {
-              title: "Hàng trăm chân ống giác bám",
-              desc: "Mỗi chân ống hoạt động nhờ thay đổi áp suất nước trong bầu cơ, vừa giúp bám chắc trước sóng mạnh vừa mở vỏ con mồi.",
+              title: L("Hàng trăm chân ống giác bám", "Hydraulic Tube Feet"),
+              desc: L(
+                "Mỗi chân ống hoạt động nhờ thay đổi áp suất nước trong bầu cơ, vừa giúp bám chắc trước sóng mạnh vừa mở vỏ con mồi.",
+                "Each tube foot extends and grips via muscular ampulla water pressure, resisting wave surge and prying open shelled prey."
+              ),
             },
           ],
         },
@@ -192,15 +238,24 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
           nameEn: "External Digestion & Tissue Regeneration",
           icon: Activity,
           color: "emerald",
-          headline: "Khả năng lộn dạ dày tiêu hóa ngoài cơ thể và tự tái tạo các phần chi bị mất",
+          headline: L(
+            "Khả năng lộn dạ dày tiêu hóa ngoài cơ thể và tự tái tạo các phần chi bị mất",
+            "Capable of everting its stomach for external digestion and fully regenerating lost limbs"
+          ),
           details: [
             {
-              title: "Tiêu hóa ngoài trực tiếp",
-              desc: "Một số loài da gai có thể lộn túi dạ dày mỏng ra ngoài miệng, tiết enzyme phân hủy mô mềm của san hô hoặc thân mềm rồi mới hấp thụ.",
+              title: L("Tiêu hóa ngoài trực tiếp", "Eversible Stomach Digestion"),
+              desc: L(
+                "Một số loài da gai có thể lộn túi dạ dày mỏng ra ngoài miệng, tiết enzyme phân hủy mô mềm của san hô hoặc thân mềm rồi mới hấp thụ.",
+                "Many echinoderms evert a thin cardiac stomach to secrete digestive enzymes directly onto coral polyps or bivalve tissues before absorption."
+              ),
             },
             {
-              title: "Tái sinh tế bào gốc mạnh mẽ",
-              desc: "Nếu mất một cánh tay khi tự vệ, vòng thần kinh trung tâm kích hoạt phân chia tế bào để mọc lại hoàn chỉnh phần cơ thể đã mất.",
+              title: L("Tái sinh tế bào gốc mạnh mẽ", "Stem-Cell Tissue Regeneration"),
+              desc: L(
+                "Nếu mất một cánh tay khi tự vệ, vòng thần kinh trung tâm kích hoạt phân chia tế bào để mọc lại hoàn chỉnh phần cơ thể đã mất.",
+                "When an arm is severed in defense, the central nerve ring triggers rapid cellular proliferation to regrow the complete limb."
+              ),
             },
           ],
         },
@@ -210,15 +265,24 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
           nameEn: "Calcareous Ossicles & Saponin Defense",
           icon: Shield,
           color: "rose",
-          headline: "Các mảnh xương canxi dưới lớp biểu bì kết hợp hợp chất saponin chống kẻ săn mồi",
+          headline: L(
+            "Các mảnh xương canxi dưới lớp biểu bì kết hợp hợp chất saponin chống kẻ săn mồi",
+            "Subdermal calcium carbonate ossicles paired with toxic saponins deter marine predators"
+          ),
           details: [
             {
-              title: "Khung mảnh đá vôi linh hoạt",
-              desc: "Bên dưới lớp da là hàng ngàn mảnh CaCO3 đan xen bằng sợi collagen đặc biệt có thể chuyển từ mềm dẻo sang cứng cáp tức thì.",
+              title: L("Khung mảnh đá vôi linh hoạt", "Mutable Calcareous Endoskeleton"),
+              desc: L(
+                "Bên dưới lớp da là hàng ngàn mảnh CaCO3 đan xen bằng sợi collagen đặc biệt có thể chuyển từ mềm dẻo sang cứng cáp tức thì.",
+                "Beneath the dermis lie thousands of CaCO3 ossicles linked by catch-collagen fibers that switch rapidly from flexible to rigid."
+              ),
             },
             {
-              title: "Gai sắc và hợp chất saponin",
-              desc: "Ở các loài như sao biển gai hay cầu gai, gai canxi phủ chất nhầy chứa saponin gây sưng đau và răn đe cá săn mồi rạn san hô.",
+              title: L("Gai sắc và hợp chất saponin", "Venomous Spines & Saponins"),
+              desc: L(
+                "Ở các loài như sao biển gai hay cầu gai, gai canxi phủ chất nhầy chứa saponin gây sưng đau và răn đe cá săn mồi rạn san hô.",
+                "In species like crown-of-thorns starfish and urchins, calcareous spines carry saponin-rich mucus that painfully deters reef predators."
+              ),
             },
           ],
         },
@@ -244,12 +308,12 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
     sciName.includes("charybdis")
   ) {
     return {
-      groupLabel: "Giáp xác & Chân khớp biển",
+      groupLabel: L("Giáp xác & Chân khớp biển", "Crustaceans & Marine Arthropods"),
       metrics: [
-        { label: "Bộ xương ngoài", value: "Chitin khoáng hóa", sub: "Giáp canxi cứng bảo vệ nội quan", color: "text-amber-400" },
-        { label: "Tăng trưởng", value: "Lột xác định kỳ", sub: "Thay lớp vỏ cũ để lớn lên theo chu kỳ", color: "text-cyan-400" },
-        { label: "Hô hấp dưới nước", value: "Mang lá trong khoang", sub: "Luân chuyển dòng nước giàu oxy", color: "text-emerald-400" },
-        { label: "Thị giác & râu", value: "Mắt kép & Thụ thể mùi", sub: "Nhận diện hóa chất và chuyển động 360°", color: "text-indigo-400" },
+        { label: L("Bộ xương ngoài", "Exoskeleton"), value: L("Chitin khoáng hóa", "Calcified Chitin"), sub: L("Giáp canxi cứng bảo vệ nội quan", "Rigid mineralized armor shielding organs"), color: "text-amber-400" },
+        { label: L("Tăng trưởng", "Growth Cycle"), value: L("Lột xác định kỳ", "Periodic Molting"), sub: L("Thay lớp vỏ cũ để lớn lên theo chu kỳ", "Sheds rigid shell to expand body size"), color: "text-cyan-400" },
+        { label: L("Hô hấp dưới nước", "Respiration"), value: L("Mang lá trong khoang", "Branchial Chamber Gills"), sub: L("Luân chuyển dòng nước giàu oxy", "Pumps oxygenated seawater across gills"), color: "text-emerald-400" },
+        { label: L("Thị giác & râu", "Vision & Antennae"), value: L("Mắt kép & Thụ thể mùi", "Compound Eyes & Feelers"), sub: L("Nhận diện hóa chất và chuyển động 360°", "Detects chemical cues and 360° motion"), color: "text-indigo-400" },
       ],
       systems: [
         {
@@ -258,15 +322,24 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
           nameEn: "Calcified Chitin Exoskeleton & Molting",
           icon: Shield,
           color: "amber",
-          headline: `${displayName} được bao bọc bởi bộ giáp kitin tẩm muối canxi vừa chống áp lực vừa bảo vệ trước kẻ săn mồi`,
+          headline: L(
+            `${displayName} được bao bọc bởi bộ giáp kitin tẩm muối canxi vừa chống áp lực vừa bảo vệ trước kẻ săn mồi`,
+            `${displayName} is armored in calcified chitin that resists hydrostatic pressure and shields against predators`
+          ),
           details: [
             {
-              title: "Lột xác để tăng kích thước",
-              desc: "Do lớp giáp ngoài không tự giãn nở, cá thể tiết hormone ecdysteroid tách bỏ vỏ cũ, hút nước làm phồng mô mềm rồi kết cứng vỏ mới trong vài ngày.",
+              title: L("Lột xác để tăng kích thước", "Hormonal Ecdysis (Molting)"),
+              desc: L(
+                "Do lớp giáp ngoài không tự giãn nở, cá thể tiết hormone ecdysteroid tách bỏ vỏ cũ, hút nước làm phồng mô mềm rồi kết cứng vỏ mới trong vài ngày.",
+                "Because the rigid cuticle cannot expand, ecdysteroid hormones trigger shedding of the old shell before absorbing water and hardening a larger carapace."
+              ),
             },
             {
-              title: "Khớp chi & càng chuyên hóa",
-              desc: "Các đốt chân có khớp bản lề cơ học tối ưu lực kẹp của đôi càng, giúp nghiền vỏ hai mảnh vỏ hoặc đào hang trú ẩn.",
+              title: L("Khớp chi & càng chuyên hóa", "Articulated Limbs & Chelipeds"),
+              desc: L(
+                "Các đốt chân có khớp bản lề cơ học tối ưu lực kẹp của đôi càng, giúp nghiền vỏ hai mảnh vỏ hoặc đào hang trú ẩn.",
+                "Hinged appendage joints maximize claw leverage for crushing bivalve shells, foraging, or excavating seabed burrows."
+              ),
             },
           ],
         },
@@ -276,15 +349,24 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
           nameEn: "Branchial Gills & Chemosensory Antennae",
           icon: Activity,
           color: "cyan",
-          headline: "Hệ mang ẩn dưới mai ngực kết hợp râu dài dò tín hiệu hóa học trong bùn cát",
+          headline: L(
+            "Hệ mang ẩn dưới mai ngực kết hợp râu dài dò tín hiệu hóa học trong bùn cát",
+            "Protected branchial gills paired with long chemosensory antennae scan seabed sediments"
+          ),
           details: [
             {
-              title: "Tuần hoàn hở với hemocyanin",
-              desc: "Tim nằm ở mặt lưng đẩy huyết tương chứa đồng đi qua khoang mang dưới giáp ngực để trao đổi oxy liên tục.",
+              title: L("Tuần hoàn hở với hemocyanin", "Open Hemocyanin Circulation"),
+              desc: L(
+                "Tim nằm ở mặt lưng đẩy huyết tương chứa đồng đi qua khoang mang dưới giáp ngực để trao đổi oxy liên tục.",
+                "A dorsal heart circulates copper-based hemocyanin hemolymph through gill chambers tucked safely beneath the carapace."
+              ),
             },
             {
-              title: "Mắt kép trên cuống di động",
-              desc: "Hàng trăm ống kính nhỏ (ommatidia) gắn trên cuống xoay giúp phát hiện chuyển động của con mồi hoặc kẻ thù ở nhiều góc khuất.",
+              title: L("Mắt kép trên cuống di động", "Stalked Compound Eyes"),
+              desc: L(
+                "Hàng trăm ống kính nhỏ (ommatidia) gắn trên cuống xoay giúp phát hiện chuyển động của con mồi hoặc kẻ thù ở nhiều góc khuất.",
+                "Hundreds of ommatidia mounted on mobile eyestalks provide wide-angle motion detection across reef crevices."
+              ),
             },
           ],
         },
@@ -320,12 +402,12 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
 
     if (isShelled) {
       return {
-        groupLabel: "Thân mềm có vỏ (Ốc & Hai mảnh vỏ)",
+        groupLabel: L("Thân mềm có vỏ (Ốc & Hai mảnh vỏ)", "Shelled Mollusks (Gastropods & Bivalves)"),
         metrics: [
-          { label: "Áo & Lớp vỏ", value: "Aragonite CaCO3", sub: "Màng áo tiết khoáng tạo vỏ xoắn hoặc hai mảnh", color: "text-amber-400" },
-          { label: "Lớp xà cừ", value: "Phản xạ ngọc", sub: "Bảo vệ mô mềm trước dị vật và ký sinh", color: "text-cyan-400" },
-          { label: "Cơ khép / Chân cơ", value: "Áp lực thủy lực", sub: "Đào cát vùi thân hoặc bám chắc vào đá", color: "text-emerald-400" },
-          { label: "Dinh dưỡng", value: "Lọc phù du / Lưỡi gai", sub: "Tùy biến theo tập tính ăn lọc hay gặm tảo", color: "text-indigo-400" },
+          { label: L("Áo & Lớp vỏ", "Mantle & Shell"), value: "Aragonite CaCO3", sub: L("Màng áo tiết khoáng tạo vỏ xoắn hoặc hai mảnh", "Mantle secretes spiral or bivalve shell"), color: "text-amber-400" },
+          { label: L("Lớp xà cừ", "Nacre Layer"), value: L("Phản xạ ngọc", "Iridescent Nacre"), sub: L("Bảo vệ mô mềm trước dị vật và ký sinh", "Shields soft tissues from irritants"), color: "text-cyan-400" },
+          { label: L("Cơ khép / Chân cơ", "Adductor & Foot"), value: L("Áp lực thủy lực", "Hydraulic Muscle"), sub: L("Đào cát vùi thân hoặc bám chắc vào đá", "Burrows into sand or clings to rock"), color: "text-emerald-400" },
+          { label: L("Dinh dưỡng", "Feeding"), value: L("Lọc phù du / Lưỡi gai", "Filter / Radula"), sub: L("Tùy biến theo tập tính ăn lọc hay gặm tảo", "Adapted to filter-feeding or algal grazing"), color: "text-indigo-400" },
         ],
         systems: [
           {
@@ -334,15 +416,24 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
             nameEn: "Mantle & Calcareous Shell",
             icon: Shield,
             color: "amber",
-            headline: `${displayName} sở hữu màng áo chuyên biệt liên tục bồi đắp tinh thể canxi cacbonat theo độ tuổi`,
+            headline: L(
+              `${displayName} sở hữu màng áo chuyên biệt liên tục bồi đắp tinh thể canxi cacbonat theo độ tuổi`,
+              `${displayName} features a specialized mantle that continuously deposits layered calcium carbonate crystals as it grows`
+            ),
             details: [
               {
-                title: "Hai hoặc một mảnh vỏ bảo vệ",
-                desc: "Cấu trúc nhiều lớp gồm màng sừng chống ăn mòn axit nhẹ bên ngoài, lớp lăng trụ chịu lực ở giữa và lớp xà cừ mịn bên trong.",
+                title: L("Hai hoặc một mảnh vỏ bảo vệ", "Multi-Layer Protective Shell"),
+                desc: L(
+                  "Cấu trúc nhiều lớp gồm màng sừng chống ăn mòn axit nhẹ bên ngoài, lớp lăng trụ chịu lực ở giữa và lớp xà cừ mịn bên trong.",
+                  "Combines an acid-resistant outer periostracum, a load-bearing prismatic core, and a smooth inner nacreous layer."
+                ),
               },
               {
-                title: "Ống hút siphon & chân rìu đào cát",
-                desc: "Chân cơ bơm máu trương nở giúp vùi sâu xuống nền cát triều cường, để lộ ống siphon hút nước lọc phù du và hô hấp.",
+                title: L("Ống hút siphon & chân rìu đào cát", "Siphon & Burrowing Muscular Foot"),
+                desc: L(
+                  "Chân cơ bơm máu trương nở giúp vùi sâu xuống nền cát triều cường, để lộ ống siphon hút nước lọc phù du và hô hấp.",
+                  "A blood-inflated muscular foot anchors deep into tidal sand while siphons draw oxygenated, plankton-rich water."
+                ),
               },
             ],
           },
@@ -352,15 +443,24 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
             nameEn: "Bio-Filtration & Ctenidia Gills",
             icon: Waves,
             color: "emerald",
-            headline: "Hệ mang có lông rung tạo dòng chảy vừa trao đổi oxy vừa giữ lại vi tảo dinh dưỡng",
+            headline: L(
+              "Hệ mang có lông rung tạo dòng chảy vừa trao đổi oxy vừa giữ lại vi tảo dinh dưỡng",
+              "Ciliated gill filaments pump water simultaneously for gas exchange and microalgae capture"
+            ),
             details: [
               {
-                title: "Lọc hàng chục lít nước mỗi ngày",
-                desc: "Đóng góp vai trò bộ lọc tự nhiên giúp cải thiện độ trong và cân bằng phù du tại các vùng đầm phá ven biển.",
+                title: L("Lọc hàng chục lít nước mỗi ngày", "Natural Coastal Bio-Filter"),
+                desc: L(
+                  "Đóng góp vai trò bộ lọc tự nhiên giúp cải thiện độ trong và cân bằng phù du tại các vùng đầm phá ven biển.",
+                  "Filters dozens of liters daily, improving coastal water clarity and stabilizing lagoon plankton communities."
+                ),
               },
               {
-                title: "Phản xạ đóng kín khi gặp hiểm nguy",
-                desc: "Cơ khép vỏ hoặc nắp sừng (operculum) đóng chặt tức thời khi phát hiện dao động ánh sáng hoặc hóa chất từ kẻ săn mồi.",
+                title: L("Phản xạ đóng kín khi gặp hiểm nguy", "Rapid Closure Reflex"),
+                desc: L(
+                  "Cơ khép vỏ hoặc nắp sừng (operculum) đóng chặt tức thời khi phát hiện dao động ánh sáng hoặc hóa chất từ kẻ săn mồi.",
+                  "Adductor muscles or a tough operculum seal shut instantly upon sensing shadows or predator chemical cues."
+                ),
               },
             ],
           },
@@ -369,12 +469,12 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
     }
 
     return {
-      groupLabel: "Động vật thân mềm Chân đầu",
+      groupLabel: L("Động vật thân mềm Chân đầu", "Cephalopods"),
       metrics: [
-        { label: "Số lượng tim", value: "3 trái tim", sub: "2 tim mang và 1 tim chính", color: "text-rose-400" },
-        { label: "Mạng lưới nơ-ron", value: "500 triệu", sub: "2/3 phân bố ở 8 xúc tu", color: "text-cyan-400" },
-        { label: "Sắc tố da", value: "0.2 giây", sub: "Tốc độ biến hình ngụy trang", color: "text-amber-400" },
-        { label: "Áp suất chịu đựng", value: "Hơn 150 atm", sub: "Cơ thể hoàn toàn không xương", color: "text-emerald-400" },
+        { label: L("Số lượng tim", "Hearts"), value: L("3 trái tim", "3 Hearts"), sub: L("2 tim mang và 1 tim chính", "2 branchial + 1 systemic heart"), color: "text-rose-400" },
+        { label: L("Mạng lưới nơ-ron", "Neural Network"), value: L("500 triệu", "500 Million"), sub: L("2/3 phân bố ở 8 xúc tu", "Two-thirds distributed across arms"), color: "text-cyan-400" },
+        { label: L("Sắc tố da", "Camouflage"), value: L("0.2 giây", "0.2 Seconds"), sub: L("Tốc độ biến hình ngụy trang", "Instant chromatophore shift"), color: "text-amber-400" },
+        { label: L("Áp suất chịu đựng", "Pressure Limit"), value: L("Hơn 150 atm", "Over 150 atm"), sub: L("Cơ thể hoàn toàn không xương", "Completely boneless flexible body"), color: "text-emerald-400" },
       ],
       systems: [
         {
@@ -383,19 +483,31 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
           nameEn: "Circulatory System & 3 Hearts",
           icon: Heart,
           color: "rose",
-          headline: "Hệ thống bơm máu áp lực kép với máu màu xanh lam chứa sắc tố đồng hemocyanin",
+          headline: L(
+            "Hệ thống bơm máu áp lực kép với máu màu xanh lam chứa sắc tố đồng hemocyanin",
+            "Dual-pressure circulation powered by copper-rich blue hemocyanin blood"
+          ),
           details: [
             {
-              title: "Cấu trúc 3 quả tim riêng biệt",
-              desc: "Hai quả tim mang chuyên trách bơm máu nghèo oxy qua các lá mang để hấp thụ oxy hòa tan; sau đó quả tim chính sẽ đẩy máu giàu oxy nuôi toàn bộ mô cơ thể.",
+              title: L("Cấu trúc 3 quả tim riêng biệt", "Three Specialized Hearts"),
+              desc: L(
+                "Hai quả tim mang chuyên trách bơm máu nghèo oxy qua các lá mang để hấp thụ oxy hòa tan; sau đó quả tim chính sẽ đẩy máu giàu oxy nuôi toàn bộ mô cơ thể.",
+                "Two branchial hearts drive deoxygenated blood across the gills while one systemic heart delivers oxygenated blood throughout the body."
+              ),
             },
             {
-              title: "Máu xanh lam chứa hemocyanin",
-              desc: "Khác với huyết sắc tố sắt màu đỏ ở động vật có xương sống, máu loài này chứa protein gốc đồng hemocyanin với hiệu suất vận chuyển oxy vượt trội trong môi trường nước lạnh và áp suất cao dưới đáy biển sâu.",
+              title: L("Máu xanh lam chứa hemocyanin", "Copper-Based Blue Hemocyanin"),
+              desc: L(
+                "Khác với huyết sắc tố sắt màu đỏ ở động vật có xương sống, máu loài này chứa protein gốc đồng hemocyanin với hiệu suất vận chuyển oxy vượt trội trong môi trường nước lạnh và áp suất cao dưới đáy biển sâu.",
+                "Unlike iron-based hemoglobin in vertebrates, copper-based hemocyanin transports oxygen far more efficiently in cold, low-oxygen deep waters."
+              ),
             },
             {
-              title: "Ngừng tim khi bơi nhanh",
-              desc: "Khi bơi phản lực tốc độ cao, quả tim chính tạm ngừng co bóp để tối ưu áp suất, khiến loài này dễ kiệt sức nếu phải duy trì tốc độ cao liên tục trong thời gian dài.",
+              title: L("Ngừng tim khi bơi nhanh", "Jet-Swimming Cardiac Pause"),
+              desc: L(
+                "Khi bơi phản lực tốc độ cao, quả tim chính tạm ngừng co bóp để tối ưu áp suất, khiến loài này dễ kiệt sức nếu phải duy trì tốc độ cao liên tục trong thời gian dài.",
+                "During high-speed jet propulsion, the systemic heart briefly pauses, explaining why cephalopods prefer crawling over prolonged sprints."
+              ),
             },
           ],
         },
@@ -405,19 +517,31 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
           nameEn: "Nervous System & Distributed Ganglia",
           icon: Brain,
           color: "cyan",
-          headline: "Mạng lưới trí tuệ phân tán linh hoạt với khả năng phối hợp độc lập từng cánh tay",
+          headline: L(
+            "Mạng lưới trí tuệ phân tán linh hoạt với khả năng phối hợp độc lập từng cánh tay",
+            "Decentralized neural architecture enabling autonomous coordination across every arm"
+          ),
           details: [
             {
-              title: "Não bộ trung tâm bao quanh thực quản",
-              desc: "Bộ não chính chịu trách nhiệm xử lý thông tin cấp cao, trí nhớ dài hạn và quyết định các hành vi phức tạp như giải mê cung và sử dụng công cụ.",
+              title: L("Não bộ trung tâm bao quanh thực quản", "Central Donut-Shaped Brain"),
+              desc: L(
+                "Bộ não chính chịu trách nhiệm xử lý thông tin cấp cao, trí nhớ dài hạn và quyết định các hành vi phức tạp như giải mê cung và sử dụng công cụ.",
+                "The central brain governs learning, long-term memory, spatial navigation, puzzle solving, and strategic tool use."
+              ),
             },
             {
-              title: "8 hạch thần kinh độc lập ở xúc tu",
-              desc: "Mỗi cánh tay sở hữu một cụm hạch thần kinh riêng biệt, cho phép xúc tu tự do luồn lách, nếm mùi vị và kiểm tra con mồi mà không cần chờ lệnh từ não trung ương.",
+              title: L("8 hạch thần kinh độc lập ở xúc tu", "Autonomous Arm Ganglia"),
+              desc: L(
+                "Mỗi cánh tay sở hữu một cụm hạch thần kinh riêng biệt, cho phép xúc tu tự do luồn lách, nếm mùi vị và kiểm tra con mồi mà không cần chờ lệnh từ não trung ương.",
+                "Each arm contains its own nerve cluster, allowing it to explore crevices, taste chemicals, and manipulate prey semi-independently."
+              ),
             },
             {
-              title: "Hàng ngàn giác hút đa cảm giác",
-              desc: "Hơn 2.000 giác hút trên cánh tay được trang bị hàng triệu thụ thể hóa học để nếm và thụ thể cơ học để cảm nhận bề mặt, giúp nhận biết con mồi ngay trong bóng tối tuyệt đối.",
+              title: L("Hàng ngàn giác hút đa cảm giác", "Multisensory Suction Cups"),
+              desc: L(
+                "Hơn 2.000 giác hút trên cánh tay được trang bị hàng triệu thụ thể hóa học để nếm và thụ thể cơ học để cảm nhận bề mặt, giúp nhận biết con mồi ngay trong bóng tối tuyệt đối.",
+                "Over 2,000 suckers packed with chemoreceptors and mechanoreceptors taste and feel hidden prey even in pitch darkness."
+              ),
             },
           ],
         },
@@ -427,19 +551,31 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
           nameEn: "Camouflage & Chromatophores",
           icon: Sparkles,
           color: "amber",
-          headline: "Kỹ thuật tàng hình sinh học tức thời thông qua điều khiển xung thần kinh trực tiếp",
+          headline: L(
+            "Kỹ thuật tàng hình sinh học tức thời thông qua điều khiển xung thần kinh trực tiếp",
+            "Instant biological stealth controlled directly by rapid neuromuscular nerve impulses"
+          ),
           details: [
             {
-              title: "Tế bào sắc tố chromatophore",
-              desc: "Hàng triệu túi sắc tố co giãn dưới da được kết nối trực tiếp với các bó cơ vi mô do não bộ điều khiển, có thể giãn nở hoặc co rút trong tích tắc để tái hiện màu sắc môi trường xung quanh.",
+              title: L("Tế bào sắc tố chromatophore", "Neurally Controlled Chromatophores"),
+              desc: L(
+                "Hàng triệu túi sắc tố co giãn dưới da được kết nối trực tiếp với các bó cơ vi mô do não bộ điều khiển, có thể giãn nở hoặc co rút trong tích tắc để tái hiện màu sắc môi trường xung quanh.",
+                "Millions of elastic pigment sacs wired directly to radial micro-muscles expand or contract within milliseconds to match nearby reef patterns."
+              ),
             },
             {
-              title: "Lớp phản xạ ánh sáng chuyên sâu",
-              desc: "Các tầng tế bào nằm sâu dưới lớp da phản chiếu ánh sáng và tán xạ ánh sáng trắng ngọc trai, giúp hòa trộn hoàn hảo với rạn san hô, sỏi đá hoặc rong biển.",
+              title: L("Lớp phản xạ ánh sáng chuyên sâu", "Iridophores & Leucophores"),
+              desc: L(
+                "Các tầng tế bào nằm sâu dưới lớp da phản chiếu ánh sáng và tán xạ ánh sáng trắng ngọc trai, giúp hòa trộn hoàn hảo với rạn san hô, sỏi đá hoặc rong biển.",
+                "Deeper reflective skin layers scatter ambient light and iridescent tones to blend seamlessly against coral, gravel, or kelp."
+              ),
             },
             {
-              title: "Túi mực phòng thủ chứa enzyme tyrosinase",
-              desc: "Túi mực chứa melanin đậm đặc kết hợp enzyme làm tê liệt khứu giác của kẻ săn mồi, tạo ra đám mây đen đánh lạc hướng để đào thoát an toàn.",
+              title: L("Túi mực phòng thủ chứa enzyme tyrosinase", "Defensive Ink Sac & Tyrosinase"),
+              desc: L(
+                "Túi mực chứa melanin đậm đặc kết hợp enzyme làm tê liệt khứu giác của kẻ săn mồi, tạo ra đám mây đen đánh lạc hướng để đào thoát an toàn.",
+                "Melanin-rich ink laced with tyrosinase temporarily disrupts predator olfaction while creating a visual decoy cloud for escape."
+              ),
             },
           ],
         },
@@ -449,19 +585,31 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
           nameEn: "Hydrodynamics & Siphon Jet Propulsion",
           icon: Waves,
           color: "emerald",
-          headline: "Cơ thể hoàn toàn không xương cho phép biến dạng linh hoạt và phản lực nước cực mạnh",
+          headline: L(
+            "Cơ thể hoàn toàn không xương cho phép biến dạng linh hoạt và phản lực nước cực mạnh",
+            "A completely boneless hydrostatic body allows extreme flexibility and explosive jet propulsion"
+          ),
           details: [
             {
-              title: "Thân mềm không có khung xương",
-              desc: "Bộ phận cứng duy nhất là chiếc mỏ chitin sắc bén như mỏ vẹt. Nhờ đó, sinh vật có thể luồn lách qua bất kỳ khe nứt đá ngầm nào có kích thước lớn hơn nhãn cầu mắt.",
+              title: L("Thân mềm không có khung xương", "Boneless Hydrostatic Body"),
+              desc: L(
+                "Bộ phận cứng duy nhất là chiếc mỏ chitin sắc bén như mỏ vẹt. Nhờ đó, sinh vật có thể luồn lách qua bất kỳ khe nứt đá ngầm nào có kích thước lớn hơn nhãn cầu mắt.",
+                "With only a parrot-like chitinous beak as a rigid structure, it can squeeze through any reef crevice wider than its beak."
+              ),
             },
             {
-              title: "Cơ chế phản lực qua ống siphon",
-              desc: "Hút nước biển vào khoang áo rồi co bóp cơ bắp cực mạnh tống nước ra qua ống siphon định hướng, tạo lực đẩy đưa cơ thể lao vút về phía trước với gia tốc lớn.",
+              title: L("Cơ chế phản lực qua ống siphon", "Directional Siphon Jetting"),
+              desc: L(
+                "Hút nước biển vào khoang áo rồi co bóp cơ bắp cực mạnh tống nước ra qua ống siphon định hướng, tạo lực đẩy đưa cơ thể lao vút về phía trước với gia tốc lớn.",
+                "Draws seawater into the mantle cavity and expels it forcefully through a steerable siphon for rapid burst acceleration."
+              ),
             },
             {
-              title: "Khả năng chống chịu áp suất biển sâu",
-              desc: "Không sở hữu bóng khí hay xoang kín chứa khí, các mô tế bào lỏng cân bằng áp suất tự nhiên với nước biển xung quanh, giúp sinh vật lặn sâu mà không gặp chấn thương áp lực.",
+              title: L("Khả năng chống chịu áp suất biển sâu", "Deep-Sea Pressure Equilibrium"),
+              desc: L(
+                "Không sở hữu bóng khí hay xoang kín chứa khí, các mô tế bào lỏng cân bằng áp suất tự nhiên với nước biển xung quanh, giúp sinh vật lặn sâu mà không gặp chấn thương áp lực.",
+                "Lacking air-filled swim bladders or gas cavities, fluid-filled tissues equalize pressure naturally during deep descents."
+              ),
             },
           ],
         },
@@ -508,19 +656,31 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
           nameEn: "Respiratory & Deep-Dive Adaptation",
           icon: Activity,
           color: "cyan",
-          headline: "Khả năng tích trữ oxy cực đại trong cơ bắp nhờ myoglobin và cơ chế co xẹp phổi an toàn",
+          headline: L(
+            "Khả năng tích trữ oxy cực đại trong cơ bắp nhờ myoglobin và cơ chế co xẹp phổi an toàn",
+            "Maximizes muscle oxygen storage via myoglobin and safely collapses lungs during deep dives"
+          ),
           details: [
             {
-              title: "Hàm lượng myoglobin kỷ lục",
-              desc: "Động vật có vú biển nén lượng lớn oxy trực tiếp vào các sợi cơ sẫm màu nhờ nồng độ myoglobin cao, giúp duy trì hoạt động trong thời gian dài dưới nước sâu.",
+              title: L("Hàm lượng myoglobin kỷ lục", "Record Muscle Myoglobin"),
+              desc: L(
+                "Động vật có vú biển nén lượng lớn oxy trực tiếp vào các sợi cơ sẫm màu nhờ nồng độ myoglobin cao, giúp duy trì hoạt động trong thời gian dài dưới nước sâu.",
+                "Marine mammals pack massive oxygen reserves directly into dark muscle fibers using dense myoglobin for prolonged underwater endurance."
+              ),
             },
             {
-              title: "Cơ chế co xẹp lồng ngực tự nhiên",
-              desc: "Khi lặn xuống độ sâu lớn, xương sườn mềm uốn cong giúp phổi co xẹp tự nhiên để đẩy khí nitơ ra đường dẫn khí cứng, ngăn ngừa hội chứng giảm áp khi trồi lên mặt nước.",
+              title: L("Cơ chế co xẹp lồng ngực tự nhiên", "Collapsible Thoracic Cage"),
+              desc: L(
+                "Khi lặn xuống độ sâu lớn, xương sườn mềm uốn cong giúp phổi co xẹp tự nhiên để đẩy khí nitơ ra đường dẫn khí cứng, ngăn ngừa hội chứng giảm áp khi trồi lên mặt nước.",
+                "Flexible ribs let lungs safely collapse at depth, pushing nitrogen into rigid airways to prevent decompression sickness on ascent."
+              ),
             },
             {
-              title: "Phản xạ làm chậm nhịp tim",
-              desc: "Khi lặn xuống nước lạnh, nhịp tim lập tức giảm từ 60 nhịp mỗi phút xuống chỉ còn 4 đến 8 nhịp mỗi phút, dồn máu nuôi não và tim để tiết kiệm năng lượng tối đa.",
+              title: L("Phản xạ làm chậm nhịp tim", "Mammalian Dive Reflex (Bradycardia)"),
+              desc: L(
+                "Khi lặn xuống nước lạnh, nhịp tim lập tức giảm từ 60 nhịp mỗi phút xuống chỉ còn 4 đến 8 nhịp mỗi phút, dồn máu nuôi não và tim để tiết kiệm năng lượng tối đa.",
+                "Heart rate drops sharply from 60 bpm to 4–8 bpm during cold dives, prioritizing oxygen delivery to the brain and heart."
+              ),
             },
           ],
         },
@@ -530,15 +690,24 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
           nameEn: "Biosonar & Sensory Navigation",
           icon: Brain,
           color: "indigo",
-          headline: "Hệ thống định vị âm thanh độ phân giải cao xuyên thấu bóng tối đại dương",
+          headline: L(
+            "Hệ thống định vị âm thanh độ phân giải cao xuyên thấu bóng tối đại dương",
+            "High-resolution acoustic echolocation piercing dark or turbid ocean waters"
+          ),
           details: [
             {
-              title: "Khối mỡ hội tụ âm trên trán",
-              desc: "Khối mỡ chuyên biệt nằm ở trán đóng vai trò như thấu kính âm học, tập trung và hội tụ các chùm sóng siêu âm phát ra từ các nếp gấp thanh quản.",
+              title: L("Khối mỡ hội tụ âm trên trán", "Acoustic Melon Lens"),
+              desc: L(
+                "Khối mỡ chuyên biệt nằm ở trán đóng vai trò như thấu kính âm học, tập trung và hội tụ các chùm sóng siêu âm phát ra từ các nếp gấp thanh quản.",
+                "A specialized fatty melon in the forehead acts as an acoustic lens focusing ultrasonic clicks generated by nasal phonic lips."
+              ),
             },
             {
-              title: "Thu nhận sóng dội qua xương hàm dưới",
-              desc: "Sóng âm phản xạ từ con mồi hoặc địa hình đáy biển được truyền qua khoang mỡ trong xương hàm dưới về tai trong, giúp não bộ dựng bản đồ không gian chuẩn xác.",
+              title: L("Thu nhận sóng dội qua xương hàm dưới", "Mandibular Echo Reception"),
+              desc: L(
+                "Sóng âm phản xạ từ con mồi hoặc địa hình đáy biển được truyền qua khoang mỡ trong xương hàm dưới về tai trong, giúp não bộ dựng bản đồ không gian chuẩn xác.",
+                "Returning echoes travel through fat-filled channels in the lower jaw directly to the inner ear, mapping prey and seafloor terrain in 3D."
+              ),
             },
           ],
         },
@@ -548,15 +717,24 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
           nameEn: "Insulation Layer & Thermoregulation",
           icon: Shield,
           color: "amber",
-          headline: "Lớp mỡ dày giữ ấm cốt lõi cơ thể trong làn nước biển băng giá",
+          headline: L(
+            "Lớp mỡ dày giữ ấm cốt lõi cơ thể trong làn nước biển băng giá",
+            "Thick vascularized blubber maintains core body warmth across frigid pelagic waters"
+          ),
           details: [
             {
-              title: "Lớp mỡ cách nhiệt dày hàng chục centimet",
-              desc: "Mạng lưới sợi collagen đan xen tế bào mỡ bão hòa tạo thành lớp chắn nhiệt, đồng thời đóng vai trò là kho dự trữ năng lượng cho các chuyến di cư xa.",
+              title: L("Lớp mỡ cách nhiệt dày hàng chục centimet", "Dense Insulating Blubber"),
+              desc: L(
+                "Mạng lưới sợi collagen đan xen tế bào mỡ bão hòa tạo thành lớp chắn nhiệt, đồng thời đóng vai trò là kho dự trữ năng lượng cho các chuyến di cư xa.",
+                "Collagen-reinforced adipose tissue forms an effective thermal shield while storing energy for transoceanic migrations."
+              ),
             },
             {
-              title: "Mạch máu trao đổi nhiệt ngược dòng",
-              desc: "Máu ấm từ tim truyền nhiệt trực tiếp cho máu lạnh quay về từ vây bơi, ngăn ngừa hiện tượng mất nhiệt cốt lõi khi bơi qua các vùng nước lạnh.",
+              title: L("Mạch máu trao đổi nhiệt ngược dòng", "Counter-Current Heat Exchangers"),
+              desc: L(
+                "Máu ấm từ tim truyền nhiệt trực tiếp cho máu lạnh quay về từ vây bơi, ngăn ngừa hiện tượng mất nhiệt cốt lõi khi bơi qua các vùng nước lạnh.",
+                "Warm arterial blood transfers heat directly to returning cold venous blood near flippers, minimizing core thermal loss."
+              ),
             },
           ],
         },
@@ -578,12 +756,12 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
     sciName.includes("mobula")
   ) {
     return {
-      groupLabel: "Cá sụn biển",
+      groupLabel: L("Cá sụn biển", "Cartilaginous Fishes (Elasmobranchii)"),
       metrics: [
-        { label: "Cảm ứng điện trường", value: "Ampullae of Lorenzini", sub: "Phát hiện nhịp tim con mồi dưới cát", color: "text-amber-400" },
-        { label: "Khung xương sụn", value: "100% sụn mềm", sub: "Nhẹ và linh hoạt hơn xương cứng", color: "text-cyan-400" },
-        { label: "Kiểm soát độ nổi", value: "Gan giàu dầu squalene", sub: "Không có bóng khí như cá xương", color: "text-emerald-400" },
-        { label: "Lớp vảy bì", value: "Vảy tấm răng cưa", sub: "Triệt tiêu xoáy nước tăng tốc", color: "text-indigo-400" },
+        { label: L("Cảm ứng điện trường", "Electroreception"), value: "Ampullae of Lorenzini", sub: L("Phát hiện nhịp tim con mồi dưới cát", "Detects prey heartbeats beneath sand"), color: "text-amber-400" },
+        { label: L("Khung xương sụn", "Skeleton"), value: L("100% sụn mềm", "100% Cartilage"), sub: L("Nhẹ và linh hoạt hơn xương cứng", "Lighter and more flexible than bone"), color: "text-cyan-400" },
+        { label: L("Kiểm soát độ nổi", "Buoyancy Control"), value: L("Gan giàu dầu squalene", "Squalene-Rich Liver"), sub: L("Không có bóng khí như cá xương", "No gas swim bladder needed"), color: "text-emerald-400" },
+        { label: L("Lớp vảy bì", "Dermal Scales"), value: L("Vảy tấm răng cưa", "Dermal Denticles"), sub: L("Triệt tiêu xoáy nước tăng tốc", "Reduces hydrodynamic drag"), color: "text-indigo-400" },
       ],
       systems: [
         {
@@ -592,15 +770,24 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
           nameEn: "Ampullae of Lorenzini",
           icon: Brain,
           color: "amber",
-          headline: `${displayName} sở hữu mạng lưới lỗ thụ cảm chứa gel dẫn điện cảm nhận điện thế nano-volt từ cơ bắp con mồi`,
+          headline: L(
+            `${displayName} sở hữu mạng lưới lỗ thụ cảm chứa gel dẫn điện cảm nhận điện thế nano-volt từ cơ bắp con mồi`,
+            `${displayName} uses conductive gel-filled sensory pores to detect nanovolt bioelectric pulses from hidden prey`
+          ),
           details: [
             {
-              title: "Bầu cảm giác Ampullae of Lorenzini",
-              desc: "Hàng ngàn lỗ nhỏ tập trung quanh đầu và mõm chứa gel glycoprotein dẫn điện cao, giúp định vị chính xác vị trí con mồi ẩn mình dưới đáy cát.",
+              title: L("Bầu cảm giác Ampullae of Lorenzini", "Ampullae of Lorenzini Network"),
+              desc: L(
+                "Hàng ngàn lỗ nhỏ tập trung quanh đầu và mõm chứa gel glycoprotein dẫn điện cao, giúp định vị chính xác vị trí con mồi ẩn mình dưới đáy cát.",
+                "Thousands of snout pores filled with conductive glycoprotein gel pinpoint buried prey by sensing faint muscular electric fields."
+              ),
             },
             {
-              title: "Định vị từ trường trái đất",
-              desc: "Cảm nhận từ trường đại dương để định hướng bơi xuyên qua các vùng biển rộng trong những hành trình di cư hàng ngàn kilômét.",
+              title: L("Định vị từ trường trái đất", "Geomagnetic Navigation"),
+              desc: L(
+                "Cảm nhận từ trường đại dương để định hướng bơi xuyên qua các vùng biển rộng trong những hành trình di cư hàng ngàn kilômét.",
+                "Senses Earth's magnetic field lines across open ocean basins during migrations spanning thousands of kilometers."
+              ),
             },
           ],
         },
@@ -610,15 +797,24 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
           nameEn: "Buoyancy & Squalene Liver",
           icon: Activity,
           color: "emerald",
-          headline: "Gan lớn giàu lipid tỷ trọng thấp giúp duy trì độ nổi trung tính mà không cần bóng khí",
+          headline: L(
+            "Gan lớn giàu lipid tỷ trọng thấp giúp duy trì độ nổi trung tính mà không cần bóng khí",
+            "An oversized low-density lipid liver provides natural buoyancy without a gas swim bladder"
+          ),
           details: [
             {
-              title: "Không sở hữu bóng khí",
-              desc: "Khác với cá xương, cá sụn không có bóng khí nên có thể thay đổi độ sâu nhanh chóng mà không gặp chấn thương áp suất.",
+              title: L("Không sở hữu bóng khí", "No Gas Swim Bladder"),
+              desc: L(
+                "Khác với cá xương, cá sụn không có bóng khí nên có thể thay đổi độ sâu nhanh chóng mà không gặp chấn thương áp suất.",
+                "Without a gas-filled swim bladder, sharks and rays can rapidly ascend or dive across depth layers without barotrauma."
+              ),
             },
             {
-              title: "Dầu squalene nhẹ hơn nước",
-              desc: "Dầu squalene trong gan tạo lực nâng tự nhiên, kết hợp đôi vây ngực như cánh nâng giúp giữ thăng bằng khi lướt nước.",
+              title: L("Dầu squalene nhẹ hơn nước", "Low-Density Squalene Oil"),
+              desc: L(
+                "Dầu squalene trong gan tạo lực nâng tự nhiên, kết hợp đôi vây ngực như cánh nâng giúp giữ thăng bằng khi lướt nước.",
+                "Abundant hepatic squalene oil generates static lift, working alongside wing-like pectoral fins for effortless gliding."
+              ),
             },
           ],
         },
@@ -636,12 +832,12 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
     cat.includes("elapidae")
   ) {
     return {
-      groupLabel: "Rắn biển (Bò sát thích nghi hoàn toàn)",
+      groupLabel: L("Rắn biển (Bò sát thích nghi hoàn toàn)", "Sea Snakes (Fully Marine Reptiles)"),
       metrics: [
-        { label: "Vây bơi", value: "Đuôi dẹt dạng mái chèo", sub: "Tạo lực đẩy linh hoạt trong cột nước", color: "text-cyan-400" },
-        { label: "Hô hấp kép", value: "Phổi dài + Qua da", sub: "Hấp thụ tới 20% oxy trực tiếp qua da", color: "text-emerald-400" },
-        { label: "Tuyến thải muối", value: "Dưới lưỡi chuyên biệt", sub: "Loại bỏ muối NaCl giữ cân bằng dịch", color: "text-amber-400" },
-        { label: "Nọc sinh học", value: "Neurotoxin hiệu lực cao", sub: "Làm bất động cá mồi rạn san hô ngay lập tức", color: "text-rose-400" },
+        { label: L("Vây bơi", "Swimming Tail"), value: L("Đuôi dẹt dạng mái chèo", "Paddle-Shaped Tail"), sub: L("Tạo lực đẩy linh hoạt trong cột nước", "Generates agile underwater thrust"), color: "text-cyan-400" },
+        { label: L("Hô hấp kép", "Dual Respiration"), value: L("Phổi dài + Qua da", "Lung + Cutaneous"), sub: L("Hấp thụ tới 20% oxy trực tiếp qua da", "Absorbs up to 20% oxygen via skin"), color: "text-emerald-400" },
+        { label: L("Tuyến thải muối", "Salt Excretion"), value: L("Dưới lưỡi chuyên biệt", "Sublingual Gland"), sub: L("Loại bỏ muối NaCl giữ cân bằng dịch", "Expels excess marine NaCl"), color: "text-amber-400" },
+        { label: L("Nọc sinh học", "Bio-Venom"), value: L("Neurotoxin hiệu lực cao", "Potent Neurotoxin"), sub: L("Làm bất động cá mồi rạn san hô ngay lập tức", "Rapidly immobilizes reef fish prey"), color: "text-rose-400" },
       ],
       systems: [
         {
@@ -650,15 +846,24 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
           nameEn: "Elongated Lung & Cutaneous Gas Exchange",
           icon: Waves,
           color: "cyan",
-          headline: `${displayName} có một lá phổi kéo dài dọc cơ thể kết hợp trao đổi khí qua da để lặn sâu hàng chục phút`,
+          headline: L(
+            `${displayName} có một lá phổi kéo dài dọc cơ thể kết hợp trao đổi khí qua da để lặn sâu hàng chục phút`,
+            `${displayName} combines a body-length right lung with cutaneous oxygen uptake to stay submerged for extended hunts`
+          ),
           details: [
             {
-              title: "Van đóng kín lỗ mũi khi lặn",
-              desc: "Lỗ mũi nằm cao ở đỉnh mõm và có van cơ đóng chặt tự động ngay khi rắn chìm xuống nước, ngăn nước biển tràn vào đường thở.",
+              title: L("Van đóng kín lỗ mũi khi lặn", "Valved Dorsal Nostrils"),
+              desc: L(
+                "Lỗ mũi nằm cao ở đỉnh mõm và có van cơ đóng chặt tự động ngay khi rắn chìm xuống nước, ngăn nước biển tràn vào đường thở.",
+                "Nostrils positioned atop the snout automatically seal with muscular valves upon submersion to keep seawater out."
+              ),
             },
             {
-              title: "Đuôi dẹt bên chuyên hóa bơi lội",
-              desc: "Đoạn đuôi ép dẹt như mái chèo cùng thân thuôn giúp uốn lượn nhẹ nhàng len lỏi vào các hốc đá ngầm tìm cá nhỏ và lươn biển.",
+              title: L("Đuôi dẹt bên chuyên hóa bơi lội", "Laterally Compressed Paddle Tail"),
+              desc: L(
+                "Đoạn đuôi ép dẹt như mái chèo cùng thân thuôn giúp uốn lượn nhẹ nhàng len lỏi vào các hốc đá ngầm tìm cá nhỏ và lươn biển.",
+                "A flattened oar-like tail and streamlined body allow effortless undulation into narrow reef crevices hunting eels and reef fish."
+              ),
             },
           ],
         },
@@ -668,15 +873,24 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
           nameEn: "Sublingual Salt Gland & Venom Apparatus",
           icon: Shield,
           color: "rose",
-          headline: "Đào thải lượng muối hấp thụ từ nước biển và săn mồi nhanh gọn bằng nọc thần kinh",
+          headline: L(
+            "Đào thải lượng muối hấp thụ từ nước biển và săn mồi nhanh gọn bằng nọc thần kinh",
+            "Excretes excess marine salt and subdues swift reef prey with fast-acting neurotoxic venom"
+          ),
           details: [
             {
-              title: "Tuyến muối dưới lưỡi",
-              desc: "Khác với rùa biển thải muối qua hốc mắt, rắn biển bài tiết muối cô đặc qua tuyến dưới lưỡi mỗi khi thè lưỡi ra ngoài.",
+              title: L("Tuyến muối dưới lưỡi", "Sublingual Salt Gland"),
+              desc: L(
+                "Khác với rùa biển thải muối qua hốc mắt, rắn biển bài tiết muối cô đặc qua tuyến dưới lưỡi mỗi khi thè lưỡi ra ngoài.",
+                "Unlike sea turtles' orbital salt glands, sea snakes expel concentrated brine via a sublingual gland each time they flick their tongue."
+              ),
             },
             {
-              title: "Răng nanh cố định phía trước",
-              desc: "Tiết nọc độc tác động nhanh lên hệ thần kinh cá mồi để con mồi không kịp vùng vẫy làm tổn thương lớp vảy mềm.",
+              title: L("Răng nanh cố định phía trước", "Fixed Front Venom Fangs"),
+              desc: L(
+                "Tiết nọc độc tác động nhanh lên hệ thần kinh cá mồi để con mồi không kịp vùng vẫy làm tổn thương lớp vảy mềm.",
+                "Short fixed front fangs inject neurotoxins that rapidly immobilize fish prey before struggling can damage delicate scales."
+              ),
             },
           ],
         },
@@ -697,12 +911,12 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
     sciName.includes("dermochelys")
   ) {
     return {
-      groupLabel: "Rùa biển (Bò sát có mai)",
+      groupLabel: L("Rùa biển (Bò sát có mai)", "Sea Turtles (Marine Chelonians)"),
       metrics: [
-        { label: "Tuyến bài tiết muối", value: "Sau hốc mắt", sub: "Thải lượng muối dư thừa hiệu quả", color: "text-amber-400" },
-        { label: "Mai sừng bảo vệ", value: "Khung xương sọ & sườn", sub: "Chống chịu va chạm và áp lực", color: "text-emerald-400" },
-        { label: "Thời gian lặn sâu", value: "4 - 7 giờ", sub: "Trạng thái nghỉ ngơi dưới rạn đá", color: "text-cyan-400" },
-        { label: "Định vị địa từ", value: "Từ trường trái đất", sub: "Định hướng trở về bãi đẻ tự nhiên", color: "text-indigo-400" },
+        { label: L("Tuyến bài tiết muối", "Salt Glands"), value: L("Sau hốc mắt", "Post-Orbital"), sub: L("Thải lượng muối dư thừa hiệu quả", "Excretes excess seawater salt"), color: "text-amber-400" },
+        { label: L("Mai sừng bảo vệ", "Carapace Armor"), value: L("Khung xương sọ & sườn", "Fused Rib Carapace"), sub: L("Chống chịu va chạm và áp lực", "Resists impact and predator bites"), color: "text-emerald-400" },
+        { label: L("Thời gian lặn sâu", "Resting Dive"), value: L("4 - 7 giờ", "4 - 7 Hours"), sub: L("Trạng thái nghỉ ngơi dưới rạn đá", "Low-metabolism rest beneath ledges"), color: "text-cyan-400" },
+        { label: L("Định vị địa từ", "Navigation"), value: L("Từ trường trái đất", "Geomagnetic Map"), sub: L("Định hướng trở về bãi đẻ tự nhiên", "Homing instinct to natal beaches"), color: "text-indigo-400" },
       ],
       systems: [
         {
@@ -711,11 +925,17 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
           nameEn: "Salt Glands",
           icon: Activity,
           color: "amber",
-          headline: `${displayName} duy trì cân bằng điện giải nhờ tuyến muối sau hốc mắt liên tục lọc muối dư ra khỏi máu`,
+          headline: L(
+            `${displayName} duy trì cân bằng điện giải nhờ tuyến muối sau hốc mắt liên tục lọc muối dư ra khỏi máu`,
+            `${displayName} maintains electrolyte balance via specialized post-orbital salt glands filtering excess brine from the bloodstream`
+          ),
           details: [
             {
-              title: "Hiện tượng rùa đào thải muối",
-              desc: "Tuyến muối sau hốc mắt bơm lượng muối dư thừa ra ngoài dưới dạng dịch mặn đậm đặc, đảm bảo cơ thể không bị mất nước nội bào.",
+              title: L("Hiện tượng rùa đào thải muối", "Concentrated Salt Tears"),
+              desc: L(
+                "Tuyến muối sau hốc mắt bơm lượng muối dư thừa ra ngoài dưới dạng dịch mặn đậm đặc, đảm bảo cơ thể không bị mất nước nội bào.",
+                "Large lachrymal salt glands behind the eyes secrete thick saline tears, preventing cellular dehydration from seawater ingestion."
+              ),
             },
           ],
         },
@@ -725,15 +945,24 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
           nameEn: "Hydrodynamic Shell & Skeleton",
           icon: Shield,
           color: "emerald",
-          headline: "Bộ giáp sinh học tiến hóa thành hình dạng thuôn dẹt giúp lướt sóng ít tốn sức",
+          headline: L(
+            "Bộ giáp sinh học tiến hóa thành hình dạng thuôn dẹt giúp lướt sóng ít tốn sức",
+            "Biological armor sculpted into a low-drag teardrop profile for efficient oceanic gliding"
+          ),
           details: [
             {
-              title: "Mai dẹt hình giọt nước",
-              desc: "Giảm lực cản thủy động lực khi bơi qua các dòng hải lưu dài hàng ngàn kilômét.",
+              title: L("Mai dẹt hình giọt nước", "Streamlined Teardrop Carapace"),
+              desc: L(
+                "Giảm lực cản thủy động lực khi bơi qua các dòng hải lưu dài hàng ngàn kilômét.",
+                "Minimizes hydrodynamic drag across open-ocean migrations spanning thousands of kilometers."
+              ),
             },
             {
-              title: "Chi trước biến đổi thành mái chèo",
-              desc: "Các xương bàn kéo dài liên kết cơ ngực khỏe tạo lực nâng như đôi cánh dưới nước.",
+              title: L("Chi trước biến đổi thành mái chèo", "Wing-Like Foreflippers"),
+              desc: L(
+                "Các xương bàn kéo dài liên kết cơ ngực khỏe tạo lực nâng như đôi cánh dưới nước.",
+                "Elongated phalanges powered by strong pectoral muscles generate underwater lift like avian wings."
+              ),
             },
           ],
         },
@@ -760,12 +989,12 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
       name.includes("san hô") || cat.includes("anthozoa") || sciName.includes("acropora");
     if (!isCoralReef) {
       return {
-        groupLabel: "Thích ty bào & Hải miên",
+        groupLabel: L("Thích ty bào & Hải miên", "Cnidarians & Marine Sponges"),
         metrics: [
-          { label: "Tỉ lệ nước", value: "90 - 95% nước", sub: "Cơ thể keo nhẹ nổi trôi hoặc lọc dòng", color: "text-cyan-400" },
-          { label: "Tế bào phòng vệ", value: "Nematocyst / Gai", sub: "Tế bào châm hoặc khung gai silica", color: "text-rose-400" },
-          { label: "Hô hấp trực tiếp", value: "Khuếch tán bề mặt", sub: "Trao đổi khí trực tiếp với nước biển", color: "text-emerald-400" },
-          { label: "Hệ thần kinh", value: "Mạng lưới phân tán", sub: "Phản xạ co bóp nhịp nhàng không cần não", color: "text-indigo-400" },
+          { label: L("Tỉ lệ nước", "Water Content"), value: L("90 - 95% nước", "90 - 95% Water"), sub: L("Cơ thể keo nhẹ nổi trôi hoặc lọc dòng", "Buoyant mesoglea or porous filter body"), color: "text-cyan-400" },
+          { label: L("Tế bào phòng vệ", "Defense Units"), value: L("Nematocyst / Gai", "Nematocysts / Spicules"), sub: L("Tế bào châm hoặc khung gai silica", "Stinging cells or silica spicules"), color: "text-rose-400" },
+          { label: L("Hô hấp trực tiếp", "Gas Exchange"), value: L("Khuếch tán bề mặt", "Surface Diffusion"), sub: L("Trao đổi khí trực tiếp với nước biển", "Direct oxygen exchange with seawater"), color: "text-emerald-400" },
+          { label: L("Hệ thần kinh", "Neural Control"), value: L("Mạng lưới phân tán", "Diffuse Nerve Net"), sub: L("Phản xạ co bóp nhịp nhàng không cần não", "Rhythmic pulsation without a brain"), color: "text-indigo-400" },
         ],
         systems: [
           {
@@ -774,15 +1003,24 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
             nameEn: "Mesoglea & Cnidocytes",
             icon: Waves,
             color: "cyan",
-            headline: `${displayName} sở hữu cơ thể đối xứng tỏa tròn với tầng keo đàn hồi hoặc khung mạng lọc dòng nước biển`,
+            headline: L(
+              `${displayName} sở hữu cơ thể đối xứng tỏa tròn với tầng keo đàn hồi hoặc khung mạng lọc dòng nước biển`,
+              `${displayName} features radial symmetry with elastic mesoglea or a porous skeletal network filtering seawater`
+            ),
             details: [
               {
-                title: "Động lực co bóp dù / Lọc lỗ xốp",
-                desc: "Cơ vòng dưới dù tạo xung đẩy nước giúp sứa trôi nhịp nhàng; với hải miên, tế bào cổ áo (choanocyte) quạt nước liên tục qua hàng triệu lỗ nhỏ.",
+                title: L("Động lực co bóp dù / Lọc lỗ xốp", "Bell Pulsation & Choanocyte Pumping"),
+                desc: L(
+                  "Cơ vòng dưới dù tạo xung đẩy nước giúp sứa trôi nhịp nhàng; với hải miên, tế bào cổ áo (choanocyte) quạt nước liên tục qua hàng triệu lỗ nhỏ.",
+                  "Subumbrellar muscles pulse water for rhythmic propulsion in jellyfish, while sponge choanocytes continuously pump seawater through micro-pores."
+                ),
               },
               {
-                title: "Cơ chế tự vệ bằng tế bào gai",
-                desc: "Xúc tu mang tế bào châm phóng sợi gai chứa độc tố tức thời khi chạm vào con mồi phù du hoặc kẻ săn mồi.",
+                title: L("Cơ chế tự vệ bằng tế bào gai", "Stinging Cnidocyte Defense"),
+                desc: L(
+                  "Xúc tu mang tế bào châm phóng sợi gai chứa độc tố tức thời khi chạm vào con mồi phù du hoặc kẻ săn mồi.",
+                  "Tentacles armed with nematocysts fire microscopic venomous harpoons instantaneously upon contact with prey or predators."
+                ),
               },
             ],
           },
@@ -791,12 +1029,12 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
     }
 
     return {
-      groupLabel: "San hô kiến tạo rạn",
+      groupLabel: L("San hô kiến tạo rạn", "Reef-Building Corals"),
       metrics: [
-        { label: "Quần thể polyp", value: "Hàng triệu cá thể", sub: "Cấu trúc khuẩn lạc liên kết", color: "text-rose-400" },
-        { label: "Cộng sinh tảo", value: "Zooxanthellae", sub: "Cung cấp tới 90% năng lượng quang hợp", color: "text-emerald-400" },
-        { label: "Bộ khung đá vôi", value: "Canxi cacbonat", sub: "Kiến tạo rạn san hô đại dương", color: "text-amber-400" },
-        { label: "Tế bào thích ty", value: "Nematocyst", sub: "Phóng nọc độc bắt phù du về đêm", color: "text-cyan-400" },
+        { label: L("Quần thể polyp", "Polyp Colony"), value: L("Hàng triệu cá thể", "Millions of Polyps"), sub: L("Cấu trúc khuẩn lạc liên kết", "Interconnected colonial superorganism"), color: "text-rose-400" },
+        { label: L("Cộng sinh tảo", "Algal Symbiosis"), value: "Zooxanthellae", sub: L("Cung cấp tới 90% năng lượng quang hợp", "Supplies up to 90% solar energy"), color: "text-emerald-400" },
+        { label: L("Bộ khung đá vôi", "Reef Skeleton"), value: L("Canxi cacbonat", "Calcium Carbonate"), sub: L("Kiến tạo rạn san hô đại dương", "Builds oceanic reef architecture"), color: "text-amber-400" },
+        { label: L("Tế bào thích ty", "Stinging Cells"), value: "Nematocyst", sub: L("Phóng nọc độc bắt phù du về đêm", "Captures zooplankton at night"), color: "text-cyan-400" },
       ],
       systems: [
         {
@@ -805,15 +1043,24 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
           nameEn: "Zooxanthellae Symbiosis",
           icon: Activity,
           color: "emerald",
-          headline: `${displayName} cộng sinh chặt chẽ với vi tảo quang hợp Zooxanthellae bên trong tế bào nội bì`,
+          headline: L(
+            `${displayName} cộng sinh chặt chẽ với vi tảo quang hợp Zooxanthellae bên trong tế bào nội bì`,
+            `${displayName} lives in tight mutualism with photosynthetic Zooxanthellae microalgae inside its endodermal tissues`
+          ),
           details: [
             {
-              title: "Trao đổi chất nội bào",
-              desc: "Tảo đơn bào hấp thụ ánh sáng mặt trời tạo đường glucose và oxy nuôi sống polyp, đổi lại nhận nitơ và nơi trú ẩn an toàn.",
+              title: L("Trao đổi chất nội bào", "Intracellular Nutrient Exchange"),
+              desc: L(
+                "Tảo đơn bào hấp thụ ánh sáng mặt trời tạo đường glucose và oxy nuôi sống polyp, đổi lại nhận nitơ và nơi trú ẩn an toàn.",
+                "Microalgae harness sunlight to supply glucose and oxygen to coral polyps in exchange for nitrogen compounds and physical shelter."
+              ),
             },
             {
-              title: "Nhạy cảm với nhiệt độ nước",
-              desc: "Khi nhiệt độ nước biển tăng bất thường kéo dài, polyp bị stress và đẩy tảo cộng sinh ra ngoài, gây hiện tượng tẩy trắng san hô.",
+              title: L("Nhạy cảm với nhiệt độ nước", "Thermal Bleaching Sensitivity"),
+              desc: L(
+                "Khi nhiệt độ nước biển tăng bất thường kéo dài, polyp bị stress và đẩy tảo cộng sinh ra ngoài, gây hiện tượng tẩy trắng san hô.",
+                "Prolonged sea-surface warming stresses polyps into expelling their algal partners, triggering coral bleaching events."
+              ),
             },
           ],
         },
@@ -823,11 +1070,17 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
           nameEn: "CaCO3 Skeleton Calcification",
           icon: Shield,
           color: "amber",
-          headline: "Quá trình sinh hóa kết tủa Canxi cacbonat kiến tạo cấu trúc rạn vững chắc",
+          headline: L(
+            "Quá trình sinh hóa kết tủa Canxi cacbonat kiến tạo cấu trúc rạn vững chắc",
+            "Biochemical precipitation of calcium carbonate constructs resilient 3D coral reef habitats"
+          ),
           details: [
             {
-              title: "Xây dựng khung xương aragonite",
-              desc: "Các tế bào đáy chiết xuất ion canxi và cacbonat từ nước biển tạo chén đá vôi làm nền móng trú ẩn cho hàng ngàn loài sinh vật rạn.",
+              title: L("Xây dựng khung xương aragonite", "Aragonite Reef Architecture"),
+              desc: L(
+                "Các tế bào đáy chiết xuất ion canxi và cacbonat từ nước biển tạo chén đá vôi làm nền móng trú ẩn cho hàng ngàn loài sinh vật rạn.",
+                "Basal calicoblastic cells precipitate calcium and carbonate ions into aragonite corallites sheltering thousands of reef species."
+              ),
             },
           ],
         },
@@ -846,12 +1099,12 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
     name.includes("cá ")
   ) {
     return {
-      groupLabel: "Cá xương biển (Actinopterygii)",
+      groupLabel: L("Cá xương biển (Actinopterygii)", "Marine Ray-Finned Fishes (Actinopterygii)"),
       metrics: [
-        { label: "Hiệu suất lọc mang", value: "80 - 85%", sub: "Dòng chảy đối lưu ngược dòng", color: "text-cyan-400" },
-        { label: "Bóng khí điều phù", value: "Tự cân bằng", sub: `Giữ ổn định ở tầng ${species?.depth || "sống"}`, color: "text-emerald-400" },
-        { label: "Đường bên cảm nhận", value: "360 độ", sub: "Cảm ứng vi rung động nước", color: "text-indigo-400" },
-        { label: "Kích thước ghi nhận", value: species?.size || "Đang cập nhật", sub: "Cơ thân dẹt/thoi lướt dòng hải lưu", color: "text-rose-400" },
+        { label: L("Hiệu suất lọc mang", "Gill Efficiency"), value: "80 - 85%", sub: L("Dòng chảy đối lưu ngược dòng", "Counter-current oxygen extraction"), color: "text-cyan-400" },
+        { label: L("Bóng khí điều phù", "Swim Bladder"), value: L("Tự cân bằng", "Neutral Buoyancy"), sub: L(`Giữ ổn định ở tầng ${species?.depth || "sống"}`, `Stabilizes depth at ${species?.depth || "habitat range"}`), color: "text-emerald-400" },
+        { label: L("Đường bên cảm nhận", "Lateral Line"), value: L("360 độ", "360° Array"), sub: L("Cảm ứng vi rung động nước", "Detects micro pressure vibrations"), color: "text-indigo-400" },
+        { label: L("Kích thước ghi nhận", "Recorded Size"), value: species?.size || L("Đang cập nhật", "Updating"), sub: L("Cơ thân dẹt/thoi lướt dòng hải lưu", "Streamlined musculature for currents"), color: "text-rose-400" },
       ],
       systems: [
         {
@@ -860,15 +1113,24 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
           nameEn: "Gills & Gas Exchange",
           icon: Activity,
           color: "cyan",
-          headline: `${displayName} trích xuất oxy hòa tan hiệu suất cao nhờ cấu trúc phiến mang chảy ngược dòng`,
+          headline: L(
+            `${displayName} trích xuất oxy hòa tan hiệu suất cao nhờ cấu trúc phiến mang chảy ngược dòng`,
+            `${displayName} extracts dissolved oxygen at high efficiency through counter-current gill lamellae`
+          ),
           details: [
             {
-              title: "Nguyên lý dòng chảy ngược dòng",
-              desc: "Nước biển đi qua phiến mang ngược chiều dòng máu mao mạch, duy trì chênh lệch áp suất giúp oxy khuếch tán liên tục vào hệ tuần hoàn.",
+              title: L("Nguyên lý dòng chảy ngược dòng", "Counter-Current Exchange"),
+              desc: L(
+                "Nước biển đi qua phiến mang ngược chiều dòng máu mao mạch, duy trì chênh lệch áp suất giúp oxy khuếch tán liên tục vào hệ tuần hoàn.",
+                "Seawater flows across gill lamellae opposite to capillary blood flow, maintaining a constant gradient for continuous oxygen diffusion."
+              ),
             },
             {
-              title: "Bóng khí kiểm soát độ nổi",
-              desc: "Túi khí co giãn tự nhiên giúp cá lơ lửng giữ thăng bằng ở độ sâu mong muốn mà không tốn nhiều năng lượng quẫy vây.",
+              title: L("Bóng khí kiểm soát độ nổi", "Hydrostatic Swim Bladder"),
+              desc: L(
+                "Túi khí co giãn tự nhiên giúp cá lơ lửng giữ thăng bằng ở độ sâu mong muốn mà không tốn nhiều năng lượng quẫy vây.",
+                "An adjustable gas-filled swim bladder maintains effortless neutral buoyancy at target depths without constant swimming."
+              ),
             },
           ],
         },
@@ -878,15 +1140,24 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
           nameEn: "Lateral Line Sensory System",
           icon: Brain,
           color: "indigo",
-          headline: "Cơ quan thụ cảm áp suất chạy dọc thân giúp di chuyển theo đàn và né tránh kẻ săn mồi",
+          headline: L(
+            "Cơ quan thụ cảm áp suất chạy dọc thân giúp di chuyển theo đàn và né tránh kẻ săn mồi",
+            "Mechanosensory pressure canals running along both flanks coordinate schooling and predator evasion"
+          ),
           details: [
             {
-              title: "Chuỗi tế bào lông cảm ứng rung động",
-              desc: "Ống đường bên dọc hai bên sườn nhận biết vi dao động áp suất nước, cho phép đàn cá đổi hướng đồng loạt trong nháy mắt.",
+              title: L("Chuỗi tế bào lông cảm ứng rung động", "Neuromast Hair-Cell Array"),
+              desc: L(
+                "Ống đường bên dọc hai bên sườn nhận biết vi dao động áp suất nước, cho phép đàn cá đổi hướng đồng loạt trong nháy mắt.",
+                "Lateral line neuromasts sense minute hydrodynamic pressure ripples, allowing entire schools to pivot in unison instantaneously."
+              ),
             },
             {
-              title: "Định hướng trong vùng nước đục",
-              desc: "Khi tầm nhìn hạn chế gần đáy bùn cát hoặc ban đêm, cá vẫn định vị được chướng ngại và dòng chảy xung quanh.",
+              title: L("Định hướng trong vùng nước đục", "Low-Visibility Navigation"),
+              desc: L(
+                "Khi tầm nhìn hạn chế gần đáy bùn cát hoặc ban đêm, cá vẫn định vị được chướng ngại và dòng chảy xung quanh.",
+                "Enables accurate detection of nearby reefs, currents, and prey even in turbid waters or nighttime darkness."
+              ),
             },
           ],
         },
@@ -896,15 +1167,24 @@ function getSpeciesAnatomyProfile(species, isEn = false) {
           nameEn: "Hydrodynamics & Skin Mucus",
           icon: Waves,
           color: "emerald",
-          headline: "Cấu trúc vây và vảy xếp lợp giảm thiểu lực cản của nước và chống ký sinh trùng",
+          headline: L(
+            "Cấu trúc vây và vảy xếp lợp giảm thiểu lực cản của nước và chống ký sinh trùng",
+            "Overlapping scales and mucous coatings minimize hydrodynamic drag while deterring parasites"
+          ),
           details: [
             {
-              title: "Lớp nhầy biểu bì bảo vệ",
-              desc: "Chất nhầy trơn trên lớp vảy vừa làm giảm ma sát thủy động lực vừa chứa kháng thể tự nhiên ngăn vi khuẩn và nấm biển.",
+              title: L("Lớp nhầy biểu bì bảo vệ", "Protective Epidermal Mucus"),
+              desc: L(
+                "Chất nhầy trơn trên lớp vảy vừa làm giảm ma sát thủy động lực vừa chứa kháng thể tự nhiên ngăn vi khuẩn và nấm biển.",
+                "A slick mucous layer reduces drag across overlapping scales while providing antimicrobial defense against marine pathogens."
+              ),
             },
             {
-              title: "Vây ngực & vây đuôi định hướng",
-              desc: "Hệ xương tia vây linh hoạt giúp phanh gấp, xoay trở hẹp hoặc bứt tốc tức thì trước nguy hiểm.",
+              title: L("Vây ngực & vây đuôi định hướng", "Precision Fin Control"),
+              desc: L(
+                "Hệ xương tia vây linh hoạt giúp phanh gấp, xoay trở hẹp hoặc bứt tốc tức thì trước nguy hiểm.",
+                "Flexible ray-supported pectoral and caudal fins deliver sharp braking, tight turning, and explosive escape bursts."
+              ),
             },
           ],
         },

@@ -1,24 +1,26 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { MapPin, Compass, ArrowUpRight, Waves } from "lucide-react";
+import { localizeEastSeaZone } from "../../utils/speciesFormatters";
 
 // Tọa độ và vùng biển tiêu biểu theo danh pháp/vùng Biển Đông
 const ZONE_COORDINATES_MAP = {
-  "hoàng sa": { lat: "16°32' B", lng: "112°02' Đ", zoneName: "Quần đảo Hoàng Sa", zoneId: "hoang-sa" },
-  "trường sa": { lat: "8°38' B", lng: "111°55' Đ", zoneName: "Quần đảo Trường Sa", zoneId: "truong-sa" },
-  "côn đảo": { lat: "8°41' B", lng: "106°36' Đ", zoneName: "Vườn Quốc gia Côn Đảo", zoneId: "con-dao" },
-  "phú quốc": { lat: "10°14' B", lng: "103°58' Đ", zoneName: "Vườn Quốc gia Phú Quốc", zoneId: "phu-quoc" },
-  "nha trang": { lat: "12°10' B", lng: "109°18' Đ", zoneName: "Vịnh Nha Trang & Hòn Mun", zoneId: "nha-trang" },
-  "cù lao chàm": { lat: "15°57' B", lng: "108°31' Đ", zoneName: "Khu BTTB Cù Lao Chàm", zoneId: "cu-lao-cham" },
-  "hạ long": { lat: "20°54' B", lng: "107°11' Đ", zoneName: "Vịnh Hạ Long & Bái Tử Long", zoneId: "ha-long" },
-  "bạch long vĩ": { lat: "20°08' B", lng: "107°43' Đ", zoneName: "Đảo Bạch Long Vĩ", zoneId: "bach-long-vi" },
-  "vịnh bắc bộ": { lat: "19°30' B", lng: "107°00' Đ", zoneName: "Vùng biển Vịnh Bắc Bộ", zoneId: "bach-long-vi" },
-  "vịnh thái lan": { lat: "9°45' B", lng: "103°15' Đ", zoneName: "Vùng biển Vịnh Thái Lan", zoneId: "phu-quoc" },
-  "ranh sâu manila": { lat: "14°30' B", lng: "117°30' Đ", zoneName: "Vực thẳm Manila Biển Đông", zoneId: "ranh-manila" },
+  "hoàng sa": { latVi: "16°32' B", lngVi: "112°02' Đ", latEn: "16°32' N", lngEn: "112°02' E", zoneNameVi: "Quần đảo Hoàng Sa", zoneNameEn: "Paracel Islands", zoneId: "hoang-sa" },
+  "trường sa": { latVi: "8°38' B", lngVi: "111°55' Đ", latEn: "8°38' N", lngEn: "111°55' E", zoneNameVi: "Quần đảo Trường Sa", zoneNameEn: "Spratly Islands", zoneId: "truong-sa" },
+  "côn đảo": { latVi: "8°41' B", lngVi: "106°36' Đ", latEn: "8°41' N", lngEn: "106°36' E", zoneNameVi: "Vườn Quốc gia Côn Đảo", zoneNameEn: "Con Dao National Park", zoneId: "con-dao" },
+  "phú quốc": { latVi: "10°14' B", lngVi: "103°58' Đ", latEn: "10°14' N", lngEn: "103°58' E", zoneNameVi: "Vườn Quốc gia Phú Quốc", zoneNameEn: "Phu Quoc National Park", zoneId: "phu-quoc" },
+  "nha trang": { latVi: "12°10' B", lngVi: "109°18' Đ", latEn: "12°10' N", lngEn: "109°18' E", zoneNameVi: "Vịnh Nha Trang & Hòn Mun", zoneNameEn: "Nha Trang Bay & Hon Mun", zoneId: "nha-trang" },
+  "cù lao chàm": { latVi: "15°57' B", lngVi: "108°31' Đ", latEn: "15°57' N", lngEn: "108°31' E", zoneNameVi: "Khu BTTB Cù Lao Chàm", zoneNameEn: "Cu Lao Cham Marine Reserve", zoneId: "cu-lao-cham" },
+  "hạ long": { latVi: "20°54' B", lngVi: "107°11' Đ", latEn: "20°54' N", lngEn: "107°11' E", zoneNameVi: "Vịnh Hạ Long & Bái Tử Long", zoneNameEn: "Ha Long & Bai Tu Long Bay", zoneId: "ha-long" },
+  "bạch long vĩ": { latVi: "20°08' B", lngVi: "107°43' Đ", latEn: "20°08' N", lngEn: "107°43' E", zoneNameVi: "Đảo Bạch Long Vĩ", zoneNameEn: "Bach Long Vi Island", zoneId: "bach-long-vi" },
+  "vịnh bắc bộ": { latVi: "19°30' B", lngVi: "107°00' Đ", latEn: "19°30' N", lngEn: "107°00' E", zoneNameVi: "Vùng biển Vịnh Bắc Bộ", zoneNameEn: "Gulf of Tonkin", zoneId: "bach-long-vi" },
+  "vịnh thái lan": { latVi: "9°45' B", lngVi: "103°15' Đ", latEn: "9°45' N", lngEn: "103°15' E", zoneNameVi: "Vùng biển Vịnh Thái Lan", zoneNameEn: "Gulf of Thailand", zoneId: "phu-quoc" },
+  "ranh sâu manila": { latVi: "14°30' B", lngVi: "117°30' Đ", latEn: "14°30' N", lngEn: "117°30' E", zoneNameVi: "Vực thẳm Manila Biển Đông", zoneNameEn: "Manila Trench (East Sea)", zoneId: "ranh-manila" },
+  "manila": { latVi: "14°30' B", lngVi: "117°30' Đ", latEn: "14°30' N", lngEn: "117°30' E", zoneNameVi: "Vực thẳm Manila Biển Đông", zoneNameEn: "Manila Trench (East Sea)", zoneId: "ranh-manila" },
 };
 
 function resolveZoneCoordinates(species) {
-  const text = `${species?.east_sea_zone || ""} ${species?.local_distribution || ""} ${species?.descVi || ""} ${species?.nameVi || ""}`.toLowerCase();
+  const text = `${species?.east_sea_zone || species?.eastSeaZone || ""} ${species?.local_distribution || ""} ${species?.descVi || ""} ${species?.nameVi || ""}`.toLowerCase();
 
   for (const [key, val] of Object.entries(ZONE_COORDINATES_MAP)) {
     if (text.includes(key)) {
@@ -28,9 +30,12 @@ function resolveZoneCoordinates(species) {
 
   // Fallback tọa độ trung tâm thềm lục địa Biển Đông
   return {
-    lat: "12°00' – 16°00' B",
-    lng: "110°00' – 114°00' Đ",
-    zoneName: species?.east_sea_zone || "Thềm lục địa Biển Đông",
+    latVi: "12°00' – 16°00' B",
+    lngVi: "110°00' – 114°00' Đ",
+    latEn: "12°00' – 16°00' N",
+    lngEn: "110°00' – 114°00' E",
+    zoneNameVi: species?.east_sea_zone || species?.eastSeaZone || "Thềm lục địa Biển Đông",
+    zoneNameEn: localizeEastSeaZone(species?.east_sea_zone || species?.eastSeaZone || "Thềm lục địa Biển Đông", "en"),
     zoneId: "hoang-sa",
   };
 }
@@ -39,8 +44,17 @@ export function SpeciesDistributionSpecs({ species, language = "vi" }) {
   const isEn = language === "en";
   const zoneInfo = useMemo(() => resolveZoneCoordinates(species), [species]);
 
-  const zoneName = species?.east_sea_zone || zoneInfo.zoneName;
-  const habitatText = species?.local_distribution || (isEn ? "Coral reefs, continental shelf" : "Rạn san hô, thềm lục địa ven biển");
+  const rawZone = species?.east_sea_zone || species?.eastSeaZone;
+  const zoneName = isEn
+    ? (rawZone ? localizeEastSeaZone(rawZone, "en") : zoneInfo.zoneNameEn)
+    : (rawZone || zoneInfo.zoneNameVi);
+  const coordsLabel = isEn
+    ? `${zoneInfo.latEn}, ${zoneInfo.lngEn}`
+    : `${zoneInfo.latVi}, ${zoneInfo.lngVi}`;
+  const rawDist = species?.local_distribution;
+  const habitatText = isEn
+    ? (rawDist ? localizeEastSeaZone(rawDist, "en") : "Coral reefs, continental shelf")
+    : (rawDist || "Rạn san hô, thềm lục địa ven biển");
   const slugOrId = species?.slug || species?.id || "";
 
   return (
@@ -70,7 +84,7 @@ export function SpeciesDistributionSpecs({ species, language = "vi" }) {
                   {isEn ? "Coordinates" : "Tọa độ"}
                 </span>
                 <span className="text-[#0284c7] font-mono font-medium text-xs">
-                  {zoneInfo.lat}, {zoneInfo.lng}
+                  {coordsLabel}
                 </span>
               </div>
             </div>

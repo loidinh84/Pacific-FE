@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
 import { useTheme } from "../../../hooks/useTheme";
+import { useLanguage } from "../../../hooks/useLanguage";
 
 const PER_PAGE_OPTIONS = [10, 20, 50];
 
@@ -12,6 +13,8 @@ export default function SpeciesPaginationFooter({
   onPerPageChange = () => {},
 }) {
   const { isDark } = useTheme();
+  const { language } = useLanguage();
+  const isEn = language === "en";
 
   const getPageNumbers = () => {
     if (totalPages <= 5) return Array.from({ length: totalPages }, (_, i) => i + 1);
@@ -39,10 +42,11 @@ export default function SpeciesPaginationFooter({
     >
       {/* Per-page selector */}
       <div className="flex items-center gap-2 text-xs">
-        <span className="opacity-70">Hiển thị</span>
+        <span className="opacity-70">{isEn ? "Show" : "Hiển thị"}</span>
         <select
           value={perPage}
           onChange={(e) => onPerPageChange(Number(e.target.value))}
+          aria-label={isEn ? "Items per page" : "Số mục mỗi trang"}
           className={`px-2.5 py-1 rounded-lg border text-xs font-semibold cursor-pointer focus:outline-none transition-colors ${
             isDark
               ? "bg-[#142144] border-white/20 text-white hover:border-sky-400"
@@ -59,15 +63,27 @@ export default function SpeciesPaginationFooter({
             </option>
           ))}
         </select>
-        <span className="opacity-70">/ trang</span>
+        <span className="opacity-70">{isEn ? "/ page" : "/ trang"}</span>
       </div>
 
       {/* Page buttons */}
       <div className="flex items-center gap-1">
-        <button className={btnBase} onClick={() => onPageChange(1)} disabled={page <= 1}>
+        <button
+          className={btnBase}
+          onClick={() => onPageChange(1)}
+          disabled={page <= 1}
+          title={isEn ? "First page" : "Trang đầu"}
+          aria-label={isEn ? "First page" : "Trang đầu"}
+        >
           <ChevronsLeft size={13} />
         </button>
-        <button className={btnBase} onClick={() => onPageChange(page - 1)} disabled={page <= 1}>
+        <button
+          className={btnBase}
+          onClick={() => onPageChange(page - 1)}
+          disabled={page <= 1}
+          title={isEn ? "Previous page" : "Trang trước"}
+          aria-label={isEn ? "Previous page" : "Trang trước"}
+        >
           <ChevronLeft size={13} />
         </button>
 
@@ -87,10 +103,22 @@ export default function SpeciesPaginationFooter({
           </button>
         ))}
 
-        <button className={btnBase} onClick={() => onPageChange(page + 1)} disabled={page >= totalPages}>
+        <button
+          className={btnBase}
+          onClick={() => onPageChange(page + 1)}
+          disabled={page >= totalPages}
+          title={isEn ? "Next page" : "Trang sau"}
+          aria-label={isEn ? "Next page" : "Trang sau"}
+        >
           <ChevronRight size={13} />
         </button>
-        <button className={btnBase} onClick={() => onPageChange(totalPages)} disabled={page >= totalPages}>
+        <button
+          className={btnBase}
+          onClick={() => onPageChange(totalPages)}
+          disabled={page >= totalPages}
+          title={isEn ? "Last page" : "Trang cuối"}
+          aria-label={isEn ? "Last page" : "Trang cuối"}
+        >
           <ChevronsRight size={13} />
         </button>
       </div>
@@ -100,11 +128,11 @@ export default function SpeciesPaginationFooter({
         <span className={`font-mono font-bold ${isDark ? "text-sky-300" : "text-sky-700"}`}>
           {totalCount === 0 ? "0" : `${startItem} - ${endItem}`}
         </span>
-        <span className="opacity-70"> / tổng </span>
+        <span className="opacity-70">{isEn ? " / total " : " / tổng "}</span>
         <span className={`font-mono font-bold ${isDark ? "text-white" : "text-slate-900"}`}>
           {totalCount}
         </span>
-        <span className="opacity-70"> sinh vật</span>
+        <span className="opacity-70">{isEn ? " species" : " sinh vật"}</span>
       </div>
     </div>
   );

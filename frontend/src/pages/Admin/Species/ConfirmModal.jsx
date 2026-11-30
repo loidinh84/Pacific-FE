@@ -1,22 +1,36 @@
 import { AlertTriangle, Trash2, X, Loader2, Info } from "lucide-react";
 import { useTheme } from "../../../hooks/useTheme";
+import { useLanguage } from "../../../hooks/useLanguage";
 import { useLockBodyScroll } from "../../../hooks/useLockBodyScroll";
 
 export default function ConfirmModal({
   isOpen = false,
-  title = "Xác nhận hành động",
-  message = "Bạn có chắc chắn muốn thực hiện hành động này? Dữ liệu có thể không khôi phục lại được.",
-  confirmText = "Xác nhận xóa",
-  cancelText = "Hủy bỏ",
+  title,
+  message,
+  confirmText,
+  cancelText,
   variant = "danger", // "danger" | "warning" | "info"
   isLoading = false,
   onConfirm = () => {},
   onClose = () => {},
 }) {
   const { isDark } = useTheme();
+  const { language } = useLanguage();
+  const isEn = language === "en";
   useLockBodyScroll(isOpen);
 
   if (!isOpen) return null;
+
+  const resolvedTitle =
+    title ?? (isEn ? "Confirm action" : "Xác nhận hành động");
+  const resolvedMessage =
+    message ??
+    (isEn
+      ? "Are you sure you want to perform this action? Data may not be recoverable."
+      : "Bạn có chắc chắn muốn thực hiện hành động này? Dữ liệu có thể không khôi phục lại được.");
+  const resolvedConfirmText =
+    confirmText ?? (isEn ? "Confirm delete" : "Xác nhận xóa");
+  const resolvedCancelText = cancelText ?? (isEn ? "Cancel" : "Hủy bỏ");
 
   const isDanger = variant === "danger";
   const isWarning = variant === "warning";
@@ -63,14 +77,16 @@ export default function ConfirmModal({
             </div>
             <div>
               <h3 className="text-lg font-bold font-heading tracking-tight">
-                {title}
+                {resolvedTitle}
               </h3>
               <p
                 className={`text-xs mt-0.5 ${
                   isDark ? "text-cyan-300/70" : "text-slate-500"
                 }`}
               >
-                Vui lòng xem kỹ trước khi tiếp tục
+                {isEn
+                  ? "Please review carefully before continuing"
+                  : "Vui lòng xem kỹ trước khi tiếp tục"}
               </p>
             </div>
           </div>
@@ -78,6 +94,8 @@ export default function ConfirmModal({
           <button
             onClick={onClose}
             disabled={isLoading}
+            title={isEn ? "Close" : "Đóng"}
+            aria-label={isEn ? "Close" : "Đóng"}
             className={`p-1.5 rounded-xl border transition-colors cursor-pointer ${
               isDark
                 ? "border-white/10 hover:bg-white/10 text-white/60 hover:text-white"
@@ -95,7 +113,7 @@ export default function ConfirmModal({
               isDark ? "text-slate-300" : "text-slate-600"
             }`}
           >
-            {message}
+            {resolvedMessage}
           </p>
         </div>
 
@@ -111,7 +129,7 @@ export default function ConfirmModal({
                 : "bg-slate-100 border-slate-200 hover:bg-slate-200 text-slate-700"
             }`}
           >
-            {cancelText}
+            {resolvedCancelText}
           </button>
 
           <button
@@ -127,7 +145,7 @@ export default function ConfirmModal({
             } ${isLoading ? "opacity-75 cursor-not-allowed" : ""}`}
           >
             {isLoading && <Loader2 size={16} className="animate-spin" />}
-            <span>{confirmText}</span>
+            <span>{resolvedConfirmText}</span>
           </button>
         </div>
       </div>

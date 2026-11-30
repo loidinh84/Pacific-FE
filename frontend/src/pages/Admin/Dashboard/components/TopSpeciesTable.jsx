@@ -1,11 +1,15 @@
 import { Fish, Flame } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useLanguage } from "../../../../hooks/useLanguage";
+import { localizeOceanZone } from "../../../../utils/speciesFormatters";
 
 export default function TopSpeciesTable({
   species = [],
   isDark = true,
   isLoading = false,
 }) {
+  const { language } = useLanguage();
+  const isEn = language === "en";
   const maxViews = species.length ? Math.max(...species.map((s) => s.viewCount || 1)) : 1;
 
   return (
@@ -18,14 +22,14 @@ export default function TopSpeciesTable({
         <div className="flex items-center gap-2">
           <Flame size={18} className="text-amber-400" />
           <h3 className={`text-base font-bold font-heading ${isDark ? "text-white" : "text-slate-900"}`}>
-            Top 5 sinh vật xem nhiều
+            {isEn ? "Top 5 Most Viewed Species" : "Top 5 sinh vật xem nhiều"}
           </h3>
         </div>
         <Link
           to="/admin/species"
           className="text-xs font-semibold text-cyan-400 hover:underline cursor-pointer"
         >
-          Xem tất cả
+          {isEn ? "View all" : "Xem tất cả"}
         </Link>
       </div>
 
@@ -36,11 +40,14 @@ export default function TopSpeciesTable({
           ))
         ) : !species.length ? (
           <div className="py-8 text-center text-xs text-slate-400">
-            Chưa có sinh vật nào được ghi nhận lượt xem
+            {isEn ? "No species views recorded yet" : "Chưa có sinh vật nào được ghi nhận lượt xem"}
           </div>
         ) : (
           species.map((sp, idx) => {
             const percentage = Math.round(((sp.viewCount || 0) / maxViews) * 100);
+            const displayName = isEn
+              ? sp.commonNameEn || sp.scientificName || sp.commonName
+              : sp.commonName || sp.scientificName;
             return (
               <div
                 key={sp.id || idx}
@@ -66,7 +73,7 @@ export default function TopSpeciesTable({
                   {sp.imageUrl ? (
                     <img
                       src={sp.imageUrl}
-                      alt={sp.commonName || sp.scientificName}
+                      alt={displayName}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                       onError={(e) => {
                         e.target.style.display = "none";
@@ -83,16 +90,17 @@ export default function TopSpeciesTable({
                       className={`text-xs font-bold truncate ${
                         isDark ? "text-white" : "text-slate-900"
                       }`}
-                      title={sp.commonName || sp.scientificName}
+                      title={displayName}
                     >
-                      {sp.commonName || sp.scientificName}
+                      {displayName}
                     </span>
                     <span
                       className={`text-xs font-bold shrink-0 ${
                         isDark ? "text-cyan-400" : "text-cyan-600"
                       }`}
                     >
-                      {(sp.viewCount || 0).toLocaleString("vi-VN")} lượt
+                      {(sp.viewCount || 0).toLocaleString(isEn ? "en-US" : "vi-VN")}{" "}
+                      {isEn ? "views" : "lượt"}
                     </span>
                   </div>
 
@@ -105,7 +113,7 @@ export default function TopSpeciesTable({
                     </div>
                     {sp.oceanZoneName && (
                       <span className="text-[10px] text-slate-400 truncate max-w-[120px]">
-                        {sp.oceanZoneName.split("/")[0].trim()}
+                        {localizeOceanZone(sp.oceanZoneName.split("/")[0].trim(), language)}
                       </span>
                     )}
                   </div>

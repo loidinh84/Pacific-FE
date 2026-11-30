@@ -20,6 +20,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useTheme } from "../../../hooks/useTheme";
+import { useLanguage } from "../../../hooks/useLanguage";
 import { uploadMediaFile } from "../../../services/speciesApi";
 import CustomSelect from "./CustomSelect";
 
@@ -132,7 +133,7 @@ function parseContentToBlocks(raw) {
   }
 }
 
-function serializeBlocksToHtml(blocks) {
+function serializeBlocksToHtml(blocks, defaultImageAlt = "Ảnh minh họa") {
   return blocks
     .map((b) => {
       if (b.type === "heading") {
@@ -145,7 +146,7 @@ function serializeBlocksToHtml(blocks) {
         if (!b.url?.trim()) return "";
         const url = escapeHtml(b.url.trim());
         const caption = b.caption?.trim() ? escapeHtml(b.caption.trim()) : "";
-        return `<figure class="my-6">\n  <img src="${url}" alt="${caption || "Ảnh minh họa"}" class="w-full rounded-2xl shadow-lg object-cover max-h-[520px]" />${
+        return `<figure class="my-6">\n  <img src="${url}" alt="${caption || escapeHtml(defaultImageAlt)}" class="w-full rounded-2xl shadow-lg object-cover max-h-[520px]" />${
           caption ? `\n  <figcaption>${caption}</figcaption>` : ""
         }\n</figure>`;
       }
@@ -173,6 +174,8 @@ export default function AddEditNewsModal({
   isLoading = false,
 }) {
   const { isDark } = useTheme();
+  const { language, t } = useLanguage();
+  const isEn = language === "en";
 
   const coverFileInputRef = useRef(null);
   const galleryFileInputRef = useRef(null);
@@ -284,7 +287,10 @@ export default function AddEditNewsModal({
   const handleSwitchEditorMode = (nextMode) => {
     if (nextMode === editorMode) return;
     if (nextMode === "html") {
-      const compiled = serializeBlocksToHtml(blocks);
+      const compiled = serializeBlocksToHtml(
+        blocks,
+        isEn ? "Illustration" : "Ảnh minh họa",
+      );
       setFormData((prev) => ({ ...prev, content: compiled }));
     } else {
       setBlocks(parseContentToBlocks(formData.content));
@@ -408,7 +414,8 @@ export default function AddEditNewsModal({
     if (editorMode === "blocks") {
       setBlocks((prev) => [...prev, newImgBlock]);
     } else {
-      const tag = `\n\n<figure class="my-6">\n  <img src="${url}" alt="Ảnh minh họa" class="w-full rounded-2xl shadow-lg object-cover max-h-[520px]" />\n</figure>\n`;
+      const defaultAlt = isEn ? "Illustration" : "Ảnh minh họa";
+      const tag = `\n\n<figure class="my-6">\n  <img src="${url}" alt="${defaultAlt}" class="w-full rounded-2xl shadow-lg object-cover max-h-[520px]" />\n</figure>\n`;
       setFormData((prev) => ({ ...prev, content: (prev.content || "") + tag }));
     }
   };
@@ -418,15 +425,21 @@ export default function AddEditNewsModal({
     const newErrors = {};
 
     if (!formData.title.trim()) {
-      newErrors.title = "Vui lòng nhập tiêu đề bài viết";
+      newErrors.title = isEn
+        ? "Please enter an article title"
+        : "Vui lòng nhập tiêu đề bài viết";
     }
 
     if (formData.source_type === "external") {
       if (!formData.source_id) {
-        newErrors.source_id = "Vui lòng chọn nguồn tin chính thống";
+        newErrors.source_id = isEn
+          ? "Please select an official news source"
+          : "Vui lòng chọn nguồn tin chính thống";
       }
       if (!formData.external_url || !/^https?:\/\/.+/i.test(formData.external_url.trim())) {
-        newErrors.external_url = "Vui lòng nhập link bài báo gốc hợp lệ (https://...)";
+        newErrors.external_url = isEn
+          ? "Please enter a valid original article URL (https://...)"
+          : "Vui lòng nhập link bài báo gốc hợp lệ (https://...)";
       }
     }
 
@@ -436,7 +449,9 @@ export default function AddEditNewsModal({
     }
 
     const finalContent =
-      editorMode === "blocks" ? serializeBlocksToHtml(blocks) : formData.content;
+      editorMode === "blocks"
+        ? serializeBlocksToHtml(blocks, isEn ? "Illustration" : "Ảnh minh họa")
+        : formData.content;
 
     onSubmit({
       ...formData,
@@ -450,23 +465,48 @@ export default function AddEditNewsModal({
   };
 
   const categoryOptions = [
-    { value: "", label: "-- Chưa phân loại --" },
-    ...categories.map((c) => ({ value: String(c.id), label: c.name })),
+    { value: "", label: isEn ? "-- Uncategorized --" : "-- Chưa phân loại --" },
+    ...categories.map((c) => ({
+      value: String(c.id),
+      label: isEn && c.slug ? t(`news.categories.${c.slug}`, c.name) : c.name,
+    })),
   ];
 
   const statusOptions = [
-    { value: "published", label: "Đã xuất bản (Công khai)" },
-    { value: "draft", label: "Bản nháp (Lưu tạm)" },
-    { value: "archived", label: "Lưu trữ (Ẩn)" },
+    {
+      value: "published",
+      label: isEn ? "Published (Public)" : "Đã xuất bản (Công khai)",
+    },
+    {
+      value: "draft",
+      label: isEn ? "Draft (Temporary)" : "Bản nháp (Lưu tạm)",
+    },
+    {
+      value: "archived",
+      label: isEn ? "Archived (Hidden)" : "Lưu trữ (Ẩn)",
+    },
   ];
 
   const sourceTypeOptions = [
-    { value: "internal", label: "Bài viết nội bộ hệ thống" },
-    { value: "external", label: "Dẫn nguồn báo chí / tổ chức chính thống" },
+    {
+      value: "internal",
+      label: isEn ? "Internal system article" : "Bài viết nội bộ hệ thống",
+    },
+    {
+      value: "external",
+      label: isEn
+        ? "External press / official organization source"
+        : "Dẫn nguồn báo chí / tổ chức chính thống",
+    },
   ];
 
   const sourceOptions = [
-    { value: "", label: "-- Chọn nguồn tin chính thống --" },
+    {
+      value: "",
+      label: isEn
+        ? "-- Select official news source --"
+        : "-- Chọn nguồn tin chính thống --",
+    },
     ...sources.map((s) => ({ value: String(s.id), label: s.name })),
   ];
 
@@ -492,7 +532,13 @@ export default function AddEditNewsModal({
           }`}
         >
           <h3 className="text-base sm:text-lg font-bold font-heading">
-            {initialData ? "Chỉnh sửa bài viết" : "Thêm bài viết mới"}
+            {initialData
+              ? isEn
+                ? "Edit Article"
+                : "Chỉnh sửa bài viết"
+              : isEn
+              ? "Add New Article"
+              : "Thêm bài viết mới"}
           </h3>
           <button
             type="button"
@@ -500,7 +546,7 @@ export default function AddEditNewsModal({
             className={`p-2 rounded-xl transition-all cursor-pointer ${
               isDark ? "hover:bg-white/10 text-slate-300" : "hover:bg-slate-200 text-slate-500"
             }`}
-            title="Đóng"
+            title={isEn ? "Close" : "Đóng"}
           >
             <X size={20} />
           </button>
@@ -512,14 +558,19 @@ export default function AddEditNewsModal({
           <div className="space-y-4">
             <div>
               <label className="block text-xs font-semibold mb-1.5">
-                Tiêu đề bài viết <span className="text-rose-400">*</span>
+                {isEn ? "Article Title" : "Tiêu đề bài viết"}{" "}
+                <span className="text-rose-400">*</span>
               </label>
               <input
                 type="text"
                 name="title"
                 value={formData.title}
                 onChange={handleChange}
-                placeholder="Nhập tiêu đề tin tức hoặc sự thật đại dương..."
+                placeholder={
+                  isEn
+                    ? "Enter news title or ocean fact..."
+                    : "Nhập tiêu đề tin tức hoặc sự thật đại dương..."
+                }
                 className={`w-full px-4 py-2.5 rounded-xl border text-sm transition-all focus:outline-none ${
                   errors.title
                     ? "border-rose-400 focus:border-rose-500"
@@ -537,14 +588,16 @@ export default function AddEditNewsModal({
 
             <div>
               <label className="block text-xs font-semibold mb-1.5">
-                Đường dẫn tĩnh (Slug)
+                {isEn ? "Permalink (Slug)" : "Đường dẫn tĩnh (Slug)"}
               </label>
               <input
                 type="text"
                 name="slug"
                 value={formData.slug}
                 onChange={handleSlugChange}
-                placeholder="duong-dan-bai-viet-tu-dong"
+                placeholder={
+                  isEn ? "auto-generated-article-slug" : "duong-dan-bai-viet-tu-dong"
+                }
                 className={`w-full px-4 py-2 rounded-xl border text-xs font-mono transition-all focus:outline-none ${
                   isDark
                     ? "bg-[#183c66]/60 border-white/10 focus:border-cyan-400 text-cyan-300"
@@ -557,7 +610,9 @@ export default function AddEditNewsModal({
           {/* Chuyên mục & Trạng thái & Nổi bật */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-semibold mb-1.5">Chuyên mục</label>
+              <label className="block text-xs font-semibold mb-1.5">
+                {isEn ? "Category" : "Chuyên mục"}
+              </label>
               <CustomSelect
                 options={categoryOptions}
                 value={formData.category_id}
@@ -566,12 +621,14 @@ export default function AddEditNewsModal({
                   if (errors.category_id) setErrors((prev) => ({ ...prev, category_id: null }));
                 }}
                 isDark={isDark}
-                placeholder="Chọn chuyên mục..."
+                placeholder={isEn ? "Select category..." : "Chọn chuyên mục..."}
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold mb-1.5">Trạng thái xuất bản</label>
+              <label className="block text-xs font-semibold mb-1.5">
+                {isEn ? "Publication Status" : "Trạng thái xuất bản"}
+              </label>
               <CustomSelect
                 options={statusOptions}
                 value={formData.status}
@@ -579,12 +636,14 @@ export default function AddEditNewsModal({
                   setFormData((prev) => ({ ...prev, status: val }));
                 }}
                 isDark={isDark}
-                placeholder="Chọn trạng thái..."
+                placeholder={isEn ? "Select status..." : "Chọn trạng thái..."}
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold mb-1.5">Ghim trang chủ</label>
+              <label className="block text-xs font-semibold mb-1.5">
+                {isEn ? "Homepage Pin" : "Ghim trang chủ"}
+              </label>
               <label
                 className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border cursor-pointer select-none transition-all ${
                   formData.is_featured
@@ -602,7 +661,9 @@ export default function AddEditNewsModal({
                   className="rounded text-amber-400 focus:ring-amber-400 cursor-pointer"
                 />
                 <Sparkles size={16} className={formData.is_featured ? "text-amber-400" : "text-slate-400"} />
-                <span className="text-xs font-semibold">Bài viết nổi bật</span>
+                <span className="text-xs font-semibold">
+                  {isEn ? "Featured article" : "Bài viết nổi bật"}
+                </span>
               </label>
             </div>
           </div>
@@ -616,13 +677,15 @@ export default function AddEditNewsModal({
             <div className="flex items-center gap-2 mb-3">
               <ShieldCheck size={16} className="text-emerald-400" />
               <h4 className="text-xs font-bold font-heading">
-                Nguồn tin &amp; Bản quyền bài viết
+                {isEn ? "News Source & Copyright" : "Nguồn tin & Bản quyền bài viết"}
               </h4>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold mb-1.5">Loại hình bài viết</label>
+                <label className="block text-xs font-semibold mb-1.5">
+                  {isEn ? "Article Type" : "Loại hình bài viết"}
+                </label>
                 <CustomSelect
                   options={sourceTypeOptions}
                   value={formData.source_type}
@@ -641,7 +704,8 @@ export default function AddEditNewsModal({
               {formData.source_type === "external" && (
                 <div>
                   <label className="block text-xs font-semibold mb-1.5">
-                    Nguồn tin chính thống <span className="text-rose-400">*</span>
+                    {isEn ? "Official News Source" : "Nguồn tin chính thống"}{" "}
+                    <span className="text-rose-400">*</span>
                   </label>
                   <CustomSelect
                     options={sourceOptions}
@@ -651,7 +715,9 @@ export default function AddEditNewsModal({
                       if (errors.source_id) setErrors((prev) => ({ ...prev, source_id: null }));
                     }}
                     isDark={isDark}
-                    placeholder="Chọn nguồn chính thống..."
+                    placeholder={
+                      isEn ? "Select official source..." : "Chọn nguồn chính thống..."
+                    }
                   />
                   {errors.source_id && (
                     <p className="flex items-center gap-1 text-xs text-rose-400 mt-1">
@@ -665,7 +731,10 @@ export default function AddEditNewsModal({
             {formData.source_type === "external" && (
               <div className="mt-3">
                 <label className="block text-xs font-semibold mb-1.5">
-                  Đường dẫn bài báo gốc (URL chính thống) <span className="text-rose-400">*</span>
+                  {isEn
+                    ? "Original Article URL (Official Source)"
+                    : "Đường dẫn bài báo gốc (URL chính thống)"}{" "}
+                  <span className="text-rose-400">*</span>
                 </label>
                 <div className="relative">
                   <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
@@ -676,7 +745,11 @@ export default function AddEditNewsModal({
                     name="external_url"
                     value={formData.external_url}
                     onChange={handleChange}
-                    placeholder="https://vnexpress.net/... hoặc https://vietnam.panda.org/..."
+                    placeholder={
+                      isEn
+                        ? "https://vnexpress.net/... or https://vietnam.panda.org/..."
+                        : "https://vnexpress.net/... hoặc https://vietnam.panda.org/..."
+                    }
                     className={`w-full pl-10 pr-4 py-2 rounded-xl border text-xs transition-all focus:outline-none ${
                       errors.external_url
                         ? "border-rose-400 focus:border-rose-500"
@@ -692,7 +765,9 @@ export default function AddEditNewsModal({
                   </p>
                 )}
                 <p className="text-[11px] text-slate-400 mt-1.5">
-                  Bài viết dẫn nguồn sẽ hiển thị rõ tên cơ quan báo chí / tổ chức khoa học và nút dẫn liên kết về trang gốc để tôn trọng bản quyền.
+                  {isEn
+                    ? "External articles will clearly display the press agency / scientific organization name and a link to the original page to respect copyright."
+                    : "Bài viết dẫn nguồn sẽ hiển thị rõ tên cơ quan báo chí / tổ chức khoa học và nút dẫn liên kết về trang gốc để tôn trọng bản quyền."}
                 </p>
               </div>
             )}
@@ -710,24 +785,38 @@ export default function AddEditNewsModal({
               <div className="flex items-center gap-2 mb-1.5">
                 <Sparkles size={16} className="text-amber-400" />
                 <h4 className="text-xs font-bold text-amber-400">
-                  Thông số thẻ kỳ thú (Có thể bạn chưa biết)
+                  {isEn
+                    ? "Fun Fact Card Metrics (Did You Know)"
+                    : "Thông số thẻ kỳ thú (Có thể bạn chưa biết)"}
                 </h4>
               </div>
               <p className="text-[11px] text-slate-300 mb-3.5">
-                Các thông tin dưới đây sẽ hiển thị trực tiếp trên thẻ nổi bật tại khối &ldquo;Có thể bạn chưa biết&rdquo; ngoài trang Khám phá &amp; Tìm kiếm.
+                {isEn ? (
+                  <>
+                    The information below will be displayed directly on the featured card in the &ldquo;Did You Know&rdquo; section on the Explore &amp; Search page.
+                  </>
+                ) : (
+                  <>
+                    Các thông tin dưới đây sẽ hiển thị trực tiếp trên thẻ nổi bật tại khối &ldquo;Có thể bạn chưa biết&rdquo; ngoài trang Khám phá &amp; Tìm kiếm.
+                  </>
+                )}
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-semibold mb-1">
-                    Thẻ phân loại (Badge)
+                    {isEn ? "Category Badge" : "Thẻ phân loại (Badge)"}
                   </label>
                   <input
                     type="text"
                     name="badge"
                     value={formData.badge}
                     onChange={handleChange}
-                    placeholder="VD: Địa lý, Bí ẩn, Địa chất..."
+                    placeholder={
+                      isEn
+                        ? "e.g. Geography, Mystery, Geology..."
+                        : "VD: Địa lý, Bí ẩn, Địa chất..."
+                    }
                     className={`w-full px-3 py-2 rounded-xl border text-xs transition-all focus:outline-none ${
                       isDark
                         ? "bg-[#183c66] border-white/15 focus:border-amber-400 text-white"
@@ -738,14 +827,18 @@ export default function AddEditNewsModal({
 
                 <div>
                   <label className="block text-xs font-semibold mb-1">
-                    Con số nổi bật (Stat Value)
+                    {isEn ? "Featured Metric (Stat Value)" : "Con số nổi bật (Stat Value)"}
                   </label>
                   <input
                     type="text"
                     name="stat_val"
                     value={formData.stat_val}
                     onChange={handleChange}
-                    placeholder="VD: 3.5 triệu km², 2,688 km, 90%"
+                    placeholder={
+                      isEn
+                        ? "e.g. 3.5 million km², 2,688 km, 90%"
+                        : "VD: 3.5 triệu km², 2,688 km, 90%"
+                    }
                     className={`w-full px-3 py-2 rounded-xl border text-xs font-bold transition-all focus:outline-none ${
                       isDark
                         ? "bg-[#183c66] border-white/15 focus:border-amber-400 text-amber-300"
@@ -756,14 +849,16 @@ export default function AddEditNewsModal({
 
                 <div>
                   <label className="block text-xs font-semibold mb-1">
-                    Tiêu đề số liệu (Stat Title)
+                    {isEn ? "Metric Label (Stat Title)" : "Tiêu đề số liệu (Stat Title)"}
                   </label>
                   <input
                     type="text"
                     name="stat_title"
                     value={formData.stat_title}
                     onChange={handleChange}
-                    placeholder="VD: DIỆN TÍCH BIỂN ĐÔNG"
+                    placeholder={
+                      isEn ? "e.g. EAST SEA AREA" : "VD: DIỆN TÍCH BIỂN ĐÔNG"
+                    }
                     className={`w-full px-3 py-2 rounded-xl border text-xs transition-all focus:outline-none ${
                       isDark
                         ? "bg-[#183c66] border-white/15 focus:border-amber-400 text-white"
@@ -780,7 +875,7 @@ export default function AddEditNewsModal({
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-semibold">
-                  Ảnh bìa đại diện (Cover Image)
+                  {isEn ? "Cover Image" : "Ảnh bìa đại diện (Cover Image)"}
                 </label>
                 <input
                   type="file"
@@ -796,7 +891,15 @@ export default function AddEditNewsModal({
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-300 text-xs font-semibold transition-all cursor-pointer disabled:opacity-50"
                 >
                   <Upload size={13} />
-                  <span>{isUploadingCover ? "Đang tải ảnh lên..." : "Tải ảnh từ máy tính"}</span>
+                  <span>
+                    {isUploadingCover
+                      ? isEn
+                        ? "Uploading image..."
+                        : "Đang tải ảnh lên..."
+                      : isEn
+                      ? "Upload from computer"
+                      : "Tải ảnh từ máy tính"}
+                  </span>
                 </button>
               </div>
 
@@ -809,7 +912,9 @@ export default function AddEditNewsModal({
                   name="cover_url"
                   value={formData.cover_url}
                   onChange={handleChange}
-                  placeholder="Hoặc dán link ảnh: https://..."
+                  placeholder={
+                    isEn ? "Or paste image URL: https://..." : "Hoặc dán link ảnh: https://..."
+                  }
                   className={`w-full pl-10 pr-4 py-2.5 rounded-xl border text-sm transition-all focus:outline-none ${
                     isDark
                       ? "bg-[#183c66] border-white/15 focus:border-cyan-400 text-white"
@@ -823,7 +928,7 @@ export default function AddEditNewsModal({
               <div className="relative h-40 w-full rounded-xl overflow-hidden border border-white/10 bg-slate-900 group">
                 <img
                   src={formData.cover_url}
-                  alt="Ảnh xem trước"
+                  alt={isEn ? "Preview image" : "Ảnh xem trước"}
                   className="w-full h-full object-cover"
                   onError={(e) => {
                     e.currentTarget.style.display = "none";
@@ -834,7 +939,7 @@ export default function AddEditNewsModal({
                     type="button"
                     onClick={() => setFormData((prev) => ({ ...prev, cover_url: "" }))}
                     className="p-1.5 rounded-lg bg-black/70 hover:bg-rose-500/80 text-white transition-colors cursor-pointer"
-                    title="Gỡ ảnh bìa"
+                    title={isEn ? "Remove cover image" : "Gỡ ảnh bìa"}
                   >
                     <Trash2 size={14} />
                   </button>
@@ -843,13 +948,19 @@ export default function AddEditNewsModal({
             )}
 
             <div>
-              <label className="block text-xs font-semibold mb-1.5">Chú thích ảnh bìa</label>
+              <label className="block text-xs font-semibold mb-1.5">
+                {isEn ? "Cover Image Caption" : "Chú thích ảnh bìa"}
+              </label>
               <input
                 type="text"
                 name="cover_caption"
                 value={formData.cover_caption}
                 onChange={handleChange}
-                placeholder="VD: Rạn san hô Côn Đảo nhìn từ trên cao..."
+                placeholder={
+                  isEn
+                    ? "e.g. Con Dao coral reef from above..."
+                    : "VD: Rạn san hô Côn Đảo nhìn từ trên cao..."
+                }
                 className={`w-full px-4 py-2 rounded-xl border text-xs transition-all focus:outline-none ${
                   isDark
                     ? "bg-[#183c66] border-white/15 text-white"
@@ -862,14 +973,18 @@ export default function AddEditNewsModal({
           {/* Tóm tắt ngắn (Excerpt) */}
           <div>
             <label className="block text-xs font-semibold mb-1.5">
-              Đoạn tóm tắt (Excerpt)
+              {isEn ? "Excerpt" : "Đoạn tóm tắt (Excerpt)"}
             </label>
             <textarea
               name="excerpt"
               rows={2}
               value={formData.excerpt}
               onChange={handleChange}
-              placeholder="Tóm tắt ngắn gọn 1-2 câu hiển thị ở danh sách bài viết..."
+              placeholder={
+                isEn
+                  ? "Short 1-2 sentence summary shown in the articles list..."
+                  : "Tóm tắt ngắn gọn 1-2 câu hiển thị ở danh sách bài viết..."
+              }
               className={`w-full px-4 py-2.5 rounded-xl border text-sm transition-all focus:outline-none resize-none ${
                 isDark
                   ? "bg-[#183c66] border-white/15 focus:border-cyan-400 text-white"
@@ -887,10 +1002,12 @@ export default function AddEditNewsModal({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h4 className="text-xs font-bold font-heading">
-                  Nội dung bài viết chi tiết
+                  {isEn ? "Detailed Article Content" : "Nội dung bài viết chi tiết"}
                 </h4>
                 <p className="text-[11px] text-slate-400 mt-0.5">
-                  Bạn có thể thêm nhiều hình ảnh xen kẽ giữa các đoạn văn và sắp xếp vị trí lên/xuống linh hoạt.
+                  {isEn
+                    ? "You can insert multiple images between paragraphs and flexibly reorder blocks up or down."
+                    : "Bạn có thể thêm nhiều hình ảnh xen kẽ giữa các đoạn văn và sắp xếp vị trí lên/xuống linh hoạt."}
                 </p>
               </div>
 
@@ -905,7 +1022,7 @@ export default function AddEditNewsModal({
                   }`}
                 >
                   <LayoutList size={12} />
-                  <span>Soạn theo khối</span>
+                  <span>{isEn ? "Block Editor" : "Soạn theo khối"}</span>
                 </button>
                 <button
                   type="button"
@@ -917,7 +1034,7 @@ export default function AddEditNewsModal({
                   }`}
                 >
                   <Code size={12} />
-                  <span>Mã HTML</span>
+                  <span>{isEn ? "HTML Code" : "Mã HTML"}</span>
                 </button>
               </div>
             </div>
@@ -936,22 +1053,26 @@ export default function AddEditNewsModal({
                       <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-cyan-300">
                         {block.type === "heading" && (
                           <>
-                            <Heading size={13} /> Tiêu đề mục #{index + 1}
+                            <Heading size={13} />{" "}
+                            {isEn ? "Section Heading" : "Tiêu đề mục"} #{index + 1}
                           </>
                         )}
                         {block.type === "paragraph" && (
                           <>
-                            <AlignLeft size={13} /> Đoạn văn bản #{index + 1}
+                            <AlignLeft size={13} />{" "}
+                            {isEn ? "Paragraph" : "Đoạn văn bản"} #{index + 1}
                           </>
                         )}
                         {block.type === "image" && (
                           <>
-                            <ImageIcon size={13} /> Hình ảnh minh họa #{index + 1}
+                            <ImageIcon size={13} />{" "}
+                            {isEn ? "Illustration Image" : "Hình ảnh minh họa"} #{index + 1}
                           </>
                         )}
                         {block.type === "quote" && (
                           <>
-                            <Quote size={13} /> Trích dẫn nổi bật #{index + 1}
+                            <Quote size={13} />{" "}
+                            {isEn ? "Featured Quote" : "Trích dẫn nổi bật"} #{index + 1}
                           </>
                         )}
                       </span>
@@ -962,7 +1083,7 @@ export default function AddEditNewsModal({
                           onClick={() => moveBlock(index, -1)}
                           disabled={index === 0}
                           className="p-1 rounded-lg hover:bg-white/10 text-slate-300 disabled:opacity-30 cursor-pointer transition-colors"
-                          title="Di chuyển lên"
+                          title={isEn ? "Move up" : "Di chuyển lên"}
                         >
                           <ArrowUp size={13} />
                         </button>
@@ -971,7 +1092,7 @@ export default function AddEditNewsModal({
                           onClick={() => moveBlock(index, 1)}
                           disabled={index === blocks.length - 1}
                           className="p-1 rounded-lg hover:bg-white/10 text-slate-300 disabled:opacity-30 cursor-pointer transition-colors"
-                          title="Di chuyển xuống"
+                          title={isEn ? "Move down" : "Di chuyển xuống"}
                         >
                           <ArrowDown size={13} />
                         </button>
@@ -979,7 +1100,7 @@ export default function AddEditNewsModal({
                           type="button"
                           onClick={() => removeBlock(block.id)}
                           className="p-1 rounded-lg hover:bg-rose-500/20 text-rose-400 cursor-pointer transition-colors"
-                          title="Xóa khối này"
+                          title={isEn ? "Delete this block" : "Xóa khối này"}
                         >
                           <Trash2 size={13} />
                         </button>
@@ -994,7 +1115,11 @@ export default function AddEditNewsModal({
                             type="url"
                             value={block.url}
                             onChange={(e) => updateBlock(block.id, { url: e.target.value })}
-                            placeholder="Dán link ảnh hoặc tải lên từ máy tính..."
+                            placeholder={
+                              isEn
+                                ? "Paste image URL or upload from computer..."
+                                : "Dán link ảnh hoặc tải lên từ máy tính..."
+                            }
                             className={`flex-1 min-w-[200px] px-3 py-2 rounded-lg border text-xs focus:outline-none ${
                               isDark
                                 ? "bg-[#0f2744] border-white/15 focus:border-cyan-400 text-white"
@@ -1004,7 +1129,13 @@ export default function AddEditNewsModal({
                           <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-300 text-xs font-semibold cursor-pointer transition-all shrink-0">
                             <Upload size={13} />
                             <span>
-                              {uploadingBlockId === block.id ? "Đang tải..." : "Tải ảnh từ máy"}
+                              {uploadingBlockId === block.id
+                                ? isEn
+                                  ? "Uploading..."
+                                  : "Đang tải..."
+                                : isEn
+                                ? "Upload image"
+                                : "Tải ảnh từ máy"}
                             </span>
                             <input
                               type="file"
@@ -1019,7 +1150,7 @@ export default function AddEditNewsModal({
                           <div className="h-36 rounded-lg overflow-hidden border border-white/10 bg-slate-900">
                             <img
                               src={block.url}
-                              alt={block.caption || "Xem trước ảnh"}
+                              alt={block.caption || (isEn ? "Image preview" : "Xem trước ảnh")}
                               className="w-full h-full object-cover"
                             />
                           </div>
@@ -1029,7 +1160,11 @@ export default function AddEditNewsModal({
                           type="text"
                           value={block.caption}
                           onChange={(e) => updateBlock(block.id, { caption: e.target.value })}
-                          placeholder="Nhập chú thích dưới bức ảnh (không bắt buộc)..."
+                          placeholder={
+                            isEn
+                              ? "Enter caption below the image (optional)..."
+                              : "Nhập chú thích dưới bức ảnh (không bắt buộc)..."
+                          }
                           className={`w-full px-3 py-1.5 rounded-lg border text-xs italic focus:outline-none ${
                             isDark
                               ? "bg-[#0f2744] border-white/10 text-slate-300"
@@ -1042,7 +1177,11 @@ export default function AddEditNewsModal({
                         type="text"
                         value={block.text}
                         onChange={(e) => updateBlock(block.id, { text: e.target.value })}
-                        placeholder="Nhập tiêu đề phần (VD: 1. Ý nghĩa của rạn san hô...)"
+                        placeholder={
+                          isEn
+                            ? "Enter section heading (e.g. 1. Importance of coral reefs...)"
+                            : "Nhập tiêu đề phần (VD: 1. Ý nghĩa của rạn san hô...)"
+                        }
                         className={`w-full px-3 py-2 rounded-lg border text-sm font-bold focus:outline-none ${
                           isDark
                             ? "bg-[#0f2744] border-white/15 focus:border-cyan-400 text-white"
@@ -1054,7 +1193,9 @@ export default function AddEditNewsModal({
                         rows={2}
                         value={block.text}
                         onChange={(e) => updateBlock(block.id, { text: e.target.value })}
-                        placeholder="Nhập câu trích dẫn nổi bật..."
+                        placeholder={
+                          isEn ? "Enter featured quote..." : "Nhập câu trích dẫn nổi bật..."
+                        }
                         className={`w-full px-3 py-2 rounded-lg border text-xs italic focus:outline-none resize-y ${
                           isDark
                             ? "bg-[#0f2744] border-white/15 focus:border-cyan-400 text-cyan-100"
@@ -1066,7 +1207,11 @@ export default function AddEditNewsModal({
                         rows={3}
                         value={block.text}
                         onChange={(e) => updateBlock(block.id, { text: e.target.value })}
-                        placeholder="Nhập nội dung đoạn văn (dùng dấu '- ' đầu dòng để tạo danh sách gạch đầu dòng)..."
+                        placeholder={
+                          isEn
+                            ? "Enter paragraph content (start lines with '- ' to create a bullet list)..."
+                            : "Nhập nội dung đoạn văn (dùng dấu '- ' đầu dòng để tạo danh sách gạch đầu dòng)..."
+                        }
                         className={`w-full px-3 py-2 rounded-lg border text-sm leading-relaxed focus:outline-none resize-y ${
                           isDark
                             ? "bg-[#0f2744] border-white/15 focus:border-cyan-400 text-white"
@@ -1085,7 +1230,7 @@ export default function AddEditNewsModal({
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white cursor-pointer transition-all"
                   >
                     <AlignLeft size={13} />
-                    <span>+ Đoạn văn</span>
+                    <span>{isEn ? "+ Paragraph" : "+ Đoạn văn"}</span>
                   </button>
                   <button
                     type="button"
@@ -1093,7 +1238,7 @@ export default function AddEditNewsModal({
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white cursor-pointer transition-all"
                   >
                     <Heading size={13} />
-                    <span>+ Tiêu đề mục</span>
+                    <span>{isEn ? "+ Section Heading" : "+ Tiêu đề mục"}</span>
                   </button>
                   <button
                     type="button"
@@ -1101,7 +1246,7 @@ export default function AddEditNewsModal({
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-xs font-semibold text-cyan-300 cursor-pointer transition-all"
                   >
                     <ImageIcon size={13} />
-                    <span>+ Hình ảnh minh họa</span>
+                    <span>{isEn ? "+ Illustration Image" : "+ Hình ảnh minh họa"}</span>
                   </button>
                   <button
                     type="button"
@@ -1109,7 +1254,7 @@ export default function AddEditNewsModal({
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white cursor-pointer transition-all"
                   >
                     <Quote size={13} />
-                    <span>+ Trích dẫn</span>
+                    <span>{isEn ? "+ Quote" : "+ Trích dẫn"}</span>
                   </button>
                 </div>
               </div>
@@ -1119,7 +1264,11 @@ export default function AddEditNewsModal({
                 rows={10}
                 value={formData.content}
                 onChange={handleChange}
-                placeholder="Nhập mã HTML hoặc nội dung chi tiết của bài viết..."
+                placeholder={
+                  isEn
+                    ? "Enter HTML code or detailed article content..."
+                    : "Nhập mã HTML hoặc nội dung chi tiết của bài viết..."
+                }
                 className={`w-full px-4 py-3 rounded-xl border text-xs font-mono transition-all focus:outline-none resize-y leading-relaxed ${
                   isDark
                     ? "bg-[#183c66] border-white/15 focus:border-cyan-400 text-white"
@@ -1139,11 +1288,18 @@ export default function AddEditNewsModal({
               <div className="flex items-center gap-2">
                 <Layers size={16} className="text-cyan-400" />
                 <h4 className="text-xs font-bold font-heading">
-                  Album ảnh đính kèm cuối bài (Tùy chọn)
+                  {isEn
+                    ? "End-of-Article Photo Album (Optional)"
+                    : "Album ảnh đính kèm cuối bài (Tùy chọn)"}
                 </h4>
                 {formData.gallery?.length > 0 && (
                   <span className="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[11px] font-bold">
-                    {formData.gallery.length} ảnh
+                    {formData.gallery.length}{" "}
+                    {isEn
+                      ? formData.gallery.length === 1
+                        ? "image"
+                        : "images"
+                      : "ảnh"}
                   </span>
                 )}
               </div>
@@ -1165,7 +1321,13 @@ export default function AddEditNewsModal({
                 >
                   <Upload size={13} />
                   <span>
-                    {isUploadingGallery ? "Đang tải ảnh..." : "Tải nhiều ảnh từ máy"}
+                    {isUploadingGallery
+                      ? isEn
+                        ? "Uploading images..."
+                        : "Đang tải ảnh..."
+                      : isEn
+                      ? "Upload multiple images"
+                      : "Tải nhiều ảnh từ máy"}
                   </span>
                 </button>
               </div>
@@ -1182,7 +1344,11 @@ export default function AddEditNewsModal({
                     handleAddGalleryUrl();
                   }
                 }}
-                placeholder="Hoặc dán link ảnh để thêm vào album cuối bài..."
+                placeholder={
+                  isEn
+                    ? "Or paste an image URL to add to the album..."
+                    : "Hoặc dán link ảnh để thêm vào album cuối bài..."
+                }
                 className={`flex-1 px-3 py-1.5 rounded-xl border text-xs transition-all focus:outline-none ${
                   isDark
                     ? "bg-[#183c66] border-white/15 focus:border-cyan-400 text-white"
@@ -1196,7 +1362,7 @@ export default function AddEditNewsModal({
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 disabled:opacity-40 text-white text-xs font-semibold transition-all cursor-pointer"
               >
                 <Plus size={13} />
-                <span>Thêm</span>
+                <span>{isEn ? "Add" : "Thêm"}</span>
               </button>
             </div>
 
@@ -1209,7 +1375,7 @@ export default function AddEditNewsModal({
                   >
                     <img
                       src={imgUrl}
-                      alt={`Ảnh ${index + 1}`}
+                      alt={isEn ? `Image ${index + 1}` : `Ảnh ${index + 1}`}
                       className="w-full h-full object-cover transition-transform group-hover:scale-105 duration-300"
                     />
 
@@ -1219,7 +1385,7 @@ export default function AddEditNewsModal({
                           type="button"
                           onClick={() => handleRemoveGalleryImage(index)}
                           className="p-1 rounded-md bg-rose-500/80 hover:bg-rose-600 text-white transition-colors cursor-pointer"
-                          title="Xóa ảnh"
+                          title={isEn ? "Remove image" : "Xóa ảnh"}
                         >
                           <Trash2 size={12} />
                         </button>
@@ -1231,14 +1397,14 @@ export default function AddEditNewsModal({
                           onClick={() => handleInsertGalleryIntoBlocks(imgUrl)}
                           className="px-2 py-1 rounded-md bg-sky-500 hover:bg-sky-600 text-white text-[10px] font-bold transition-colors cursor-pointer text-center"
                         >
-                          Chèn thành khối ảnh
+                          {isEn ? "Insert as image block" : "Chèn thành khối ảnh"}
                         </button>
                         <button
                           type="button"
                           onClick={() => handleSetAsCover(imgUrl)}
                           className="px-2 py-1 rounded-md bg-white/20 hover:bg-white/30 text-white text-[10px] font-medium transition-colors cursor-pointer text-center"
                         >
-                          Làm ảnh bìa
+                          {isEn ? "Set as cover" : "Làm ảnh bìa"}
                         </button>
                       </div>
                     </div>
@@ -1247,7 +1413,9 @@ export default function AddEditNewsModal({
               </div>
             ) : (
               <p className="text-center text-xs text-slate-400 py-2 italic">
-                Chưa có ảnh nào trong album cuối bài. Bạn có thể chèn ảnh rải rác trong nội dung ở phía trên hoặc tải album tại đây.
+                {isEn
+                  ? "No images in the end-of-article album yet. You can insert images inline in the content above or upload an album here."
+                  : "Chưa có ảnh nào trong album cuối bài. Bạn có thể chèn ảnh rải rác trong nội dung ở phía trên hoặc tải album tại đây."}
               </p>
             )}
           </div>
@@ -1268,14 +1436,24 @@ export default function AddEditNewsModal({
                   : "bg-slate-100 hover:bg-slate-200 text-slate-700"
               }`}
             >
-              Hủy bỏ
+              {isEn ? "Cancel" : "Hủy bỏ"}
             </button>
             <button
               type="submit"
               disabled={isLoading}
               className="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold transition-all shadow-md hover:shadow-sky-500/25 cursor-pointer disabled:opacity-50"
             >
-              {isLoading ? "Đang lưu..." : initialData ? "Lưu thay đổi" : "Xuất bản bài viết"}
+              {isLoading
+                ? isEn
+                  ? "Saving..."
+                  : "Đang lưu..."
+                : initialData
+                ? isEn
+                  ? "Save Changes"
+                  : "Lưu thay đổi"
+                : isEn
+                ? "Publish Article"
+                : "Xuất bản bài viết"}
             </button>
           </div>
         </form>

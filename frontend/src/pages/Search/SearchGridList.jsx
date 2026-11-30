@@ -136,7 +136,7 @@ export function SearchGridList({
             {imagePreview && (
               <img
                 src={imagePreview}
-                alt={semanticQuery || "Hình ảnh tìm kiếm"}
+                alt={semanticQuery || (language === "en" ? "Search photo" : "Hình ảnh tìm kiếm")}
                 className="w-14 h-14 rounded-xl object-cover border border-[#0f172a]/12 shadow-xs shrink-0"
               />
             )}
@@ -238,14 +238,17 @@ export function SearchGridList({
         <div className="py-16 flex flex-col items-center justify-center text-center">
           <div className="w-10 h-10 border-3 border-[#0284c7] border-t-transparent rounded-full animate-spin mb-3" />
           <p className="text-sm text-[#334155]">
-            {loadingText || "Đang tìm kiếm dữ liệu sinh thái Biển Đông..."}
+            {loadingText ||
+              (language === "en"
+                ? "Searching East Sea marine ecosystem data..."
+                : "Đang tìm kiếm dữ liệu sinh thái Biển Đông...")}
           </p>
         </div>
       ) : currentItems.length === 0 ? (
         <div className="text-center py-12 flex flex-col items-center gap-4">
           <img
             src={NoFound}
-            alt="Không tìm thấy sinh vật"
+            alt={language === "en" ? "No marine species found" : "Không tìm thấy sinh vật"}
             className="w-52 md:w-64 opacity-80 select-none"
             draggable={false}
           />
@@ -365,8 +368,24 @@ export function SearchGridList({
                           ? "text-rose-600"
                           : "text-[#475569] hover:text-rose-600"
                       }`}
-                      title={isFav ? "Bỏ yêu thích" : "Yêu thích sinh vật"}
-                      aria-label={isFav ? "Bỏ yêu thích" : "Yêu thích sinh vật"}
+                      title={
+                        language === "en"
+                          ? isFav
+                            ? "Remove from favorites"
+                            : "Save to favorites"
+                          : isFav
+                          ? "Bỏ yêu thích"
+                          : "Yêu thích sinh vật"
+                      }
+                      aria-label={
+                        language === "en"
+                          ? isFav
+                            ? "Remove from favorites"
+                            : "Save to favorites"
+                          : isFav
+                          ? "Bỏ yêu thích"
+                          : "Yêu thích sinh vật"
+                      }
                     >
                       {isFav ? (
                         <Favorited className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -389,7 +408,7 @@ export function SearchGridList({
               onClick={() => goToPage(1)}
               disabled={effectivePage <= 1}
               className="p-2 rounded-xl liquid-glass-subtle text-[#334155] hover:text-[#0f172a] hover:bg-white disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
-              title="Trang đầu"
+              title={language === "en" ? "First page" : "Trang đầu"}
             >
               <ChevronsLeft size={15} />
             </button>
@@ -397,7 +416,7 @@ export function SearchGridList({
               onClick={() => goToPage(effectivePage - 1)}
               disabled={effectivePage <= 1}
               className="p-2 rounded-xl liquid-glass-subtle text-[#334155] hover:text-[#0f172a] hover:bg-white disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
-              title="Trang trước"
+              title={language === "en" ? "Previous page" : "Trang trước"}
             >
               <ChevronLeft size={15} />
             </button>
@@ -432,7 +451,7 @@ export function SearchGridList({
               onClick={() => goToPage(effectivePage + 1)}
               disabled={effectivePage >= totalPages}
               className="p-2 rounded-xl liquid-glass-subtle text-[#334155] hover:text-[#0f172a] hover:bg-white disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
-              title="Trang sau"
+              title={language === "en" ? "Next page" : "Trang sau"}
             >
               <ChevronRight size={15} />
             </button>
@@ -440,7 +459,7 @@ export function SearchGridList({
               onClick={() => goToPage(totalPages)}
               disabled={effectivePage >= totalPages}
               className="p-2 rounded-xl liquid-glass-subtle text-[#334155] hover:text-[#0f172a] hover:bg-white disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
-              title="Trang cuối"
+              title={language === "en" ? "Last page" : "Trang cuối"}
             >
               <ChevronsRight size={15} />
             </button>

@@ -188,12 +188,17 @@ export function EcosystemNetworkSection({ species, language: propLang }) {
         setEcoData(data);
       })
       .catch((err) => {
-        setError(err.message || "Không thể tải dữ liệu mạng lưới sinh thái");
+        setError(
+          err.message ||
+            (isEn
+              ? "Unable to load ecological network data"
+              : "Không thể tải dữ liệu mạng lưới sinh thái")
+        );
       })
       .finally(() => {
         setLoading(false);
       });
-  }, [targetIdentifier]);
+  }, [targetIdentifier, isEn]);
 
   useEffect(() => {
     if (!targetIdentifier) return;
@@ -207,7 +212,13 @@ export function EcosystemNetworkSection({ species, language: propLang }) {
         }
       })
       .catch((err) => {
-        if (!cancelled) setError(err.message || "Không thể tải dữ liệu mạng lưới sinh thái");
+        if (!cancelled)
+          setError(
+            err.message ||
+              (isEn
+                ? "Unable to load ecological network data"
+                : "Không thể tải dữ liệu mạng lưới sinh thái")
+          );
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -216,7 +227,7 @@ export function EcosystemNetworkSection({ species, language: propLang }) {
     return () => {
       cancelled = true;
     };
-  }, [targetIdentifier]);
+  }, [targetIdentifier, isEn]);
 
   // Phân tách các nhóm vai trò sinh thái học thuật
   const roles = useMemo(() => {
@@ -248,12 +259,13 @@ export function EcosystemNetworkSection({ species, language: propLang }) {
     const centerFromApi = ecoData?.centerSpecies || ecoData?.species;
 
     const name =
+      (isEn && (centerFromGraph?.nameEn || centerFromApi?.nameEn || species?.nameEn)) ||
       centerFromGraph?.name ||
       centerFromApi?.name ||
       centerFromApi?.commonName ||
       species?.nameVi ||
       species?.common_name ||
-      "Sinh vật trung tâm";
+      (isEn ? "Focal Species" : "Sinh vật trung tâm");
 
     return {
       id: centerFromGraph?.id || centerFromApi?.id || species?.id || "center",
@@ -279,7 +291,7 @@ export function EcosystemNetworkSection({ species, language: propLang }) {
         "NE",
       isCenter: true,
     };
-  }, [ecoData, species]);
+  }, [ecoData, species, isEn]);
 
   // Nodes vệ tinh với logic hướng dòng năng lượng chuẩn
   const satelliteNodes = useMemo(() => {
@@ -297,37 +309,53 @@ export function EcosystemNetworkSection({ species, language: propLang }) {
 
       // Xác định quan hệ: Con mồi vs Thiên địch vs Cạnh tranh
       const isOutgoing = relatedLink ? relatedLink.source === centerNode.id : true;
-      let relationCategoryLabel = meta.labelVi;
-      let relationDescription = `Có quan hệ sinh thái với ${centerNode.name}`;
+      let relationCategoryLabel = isEn ? meta.labelEn : meta.labelVi;
+      let relationDescription = isEn
+        ? `Has an ecological relationship with ${centerNode.name}`
+        : `Có quan hệ sinh thái với ${centerNode.name}`;
       let flow = "none"; // "toCenter" | "fromCenter" | "none"
 
       if (relType === "predator_prey" || relType === "herbivory") {
         if (isOutgoing) {
           // Center săn bắt n -> n là con mồi
-          relationCategoryLabel = "Con mồi";
-          relationDescription = `Con mồi trong chuỗi thức ăn của ${centerNode.name}`;
+          relationCategoryLabel = isEn ? "Prey" : "Con mồi";
+          relationDescription = isEn
+            ? `Prey in the food web of ${centerNode.name}`
+            : `Con mồi trong chuỗi thức ăn của ${centerNode.name}`;
           flow = "toCenter"; // Dòng năng lượng từ con mồi vào kẻ săn mồi
         } else {
           // n săn bắt Center -> n là thiên địch
-          relationCategoryLabel = "Thiên địch";
-          relationDescription = `Thiên địch săn bắt ${centerNode.name}`;
+          relationCategoryLabel = isEn ? "Predator" : "Thiên địch";
+          relationDescription = isEn
+            ? `Natural predator hunting ${centerNode.name}`
+            : `Thiên địch săn bắt ${centerNode.name}`;
           flow = "fromCenter"; // Dòng năng lượng từ Center sang thiên địch
         }
       } else if (relType === "competitor") {
-        relationCategoryLabel = "Cạnh tranh";
-        relationDescription = `Cạnh tranh thức ăn & sinh cảnh với ${centerNode.name}`;
+        relationCategoryLabel = isEn ? "Competitor" : "Cạnh tranh";
+        relationDescription = isEn
+          ? `Competes for food and habitat with ${centerNode.name}`
+          : `Cạnh tranh thức ăn & sinh cảnh với ${centerNode.name}`;
       } else if (relType === "symbiosis") {
-        relationCategoryLabel = "Cộng sinh";
-        relationDescription = `Cộng sinh tương hỗ cùng ${centerNode.name}`;
+        relationCategoryLabel = isEn ? "Mutualism" : "Cộng sinh";
+        relationDescription = isEn
+          ? `Mutualistic symbiosis with ${centerNode.name}`
+          : `Cộng sinh tương hỗ cùng ${centerNode.name}`;
       } else if (relType === "commensalism") {
-        relationCategoryLabel = "Hội sinh";
-        relationDescription = `Hội sinh cùng ${centerNode.name}`;
+        relationCategoryLabel = isEn ? "Commensalism" : "Hội sinh";
+        relationDescription = isEn
+          ? `Commensal relationship with ${centerNode.name}`
+          : `Hội sinh cùng ${centerNode.name}`;
       } else if (relType === "habitat_provider") {
-        relationCategoryLabel = "Sinh cảnh";
-        relationDescription = `Cung cấp sinh cảnh cho ${centerNode.name}`;
+        relationCategoryLabel = isEn ? "Habitat" : "Sinh cảnh";
+        relationDescription = isEn
+          ? `Provides biogenic habitat for ${centerNode.name}`
+          : `Cung cấp sinh cảnh cho ${centerNode.name}`;
       } else if (relType === "parasitism") {
-        relationCategoryLabel = "Ký sinh";
-        relationDescription = `Ký sinh trên ${centerNode.name}`;
+        relationCategoryLabel = isEn ? "Parasitism" : "Ký sinh";
+        relationDescription = isEn
+          ? `Parasitic interaction with ${centerNode.name}`
+          : `Ký sinh trên ${centerNode.name}`;
       }
 
       return {
@@ -339,11 +367,11 @@ export function EcosystemNetworkSection({ species, language: propLang }) {
         flow,
         meta,
         strength: relatedLink?.strength ?? 1,
-        cleanName: (n.name || "").replace(/\s*\([^)]*\)/g, "").trim(),
+        cleanName: ((isEn ? n.nameEn || n.name : n.name) || "").replace(/\s*\([^)]*\)/g, "").trim(),
         cleanScientificName: n.scientificName || "",
       };
     });
-  }, [ecoData, centerNode]);
+  }, [ecoData, centerNode, isEn]);
 
   // Tọa độ hình tròn cho các node vệ tinh
   const orbitalNodes = useMemo(() => {
@@ -1181,7 +1209,7 @@ export function EcosystemNetworkSection({ species, language: propLang }) {
                               <span>{node.relationCategoryLabel}</span>
                             </span>
                             <span className="text-[10px] text-[#0284c7] font-mono">
-                              Sách Đỏ {node.redList || "NE"}
+                              {isEn ? "Red List" : "Sách Đỏ"} {node.redList || "NE"}
                             </span>
                           </div>
 
@@ -1232,7 +1260,7 @@ export function EcosystemNetworkSection({ species, language: propLang }) {
           <div className="p-6 md:p-8 space-y-6">
             <div className="text-center max-w-xl mx-auto mb-4">
               <span className="text-xs px-3 py-1 rounded-full bg-sky-600/10 border border-sky-600/25 text-[#0284c7] font-mono">
-                Trophic Level Pyramid • Biển Đông
+                {isEn ? "Trophic Level Pyramid • East Sea" : "Tháp Bậc Dinh Dưỡng • Biển Đông"}
               </span>
               <h3 className="text-lg font-bold text-[#0f172a] mt-2">
                 {isEn
@@ -1312,7 +1340,7 @@ export function EcosystemNetworkSection({ species, language: propLang }) {
                               {item.roleBadge}
                             </span>
                             <span className="text-[10px] font-mono text-[#0284c7] font-semibold">
-                              Sách Đỏ {item.redList || "NE"}
+                              {isEn ? "Red List" : "Sách Đỏ"} {item.redList || "NE"}
                             </span>
                           </div>
                         </div>
@@ -1408,7 +1436,7 @@ export function EcosystemNetworkSection({ species, language: propLang }) {
                               {item.roleBadge}
                             </span>
                             <span className="text-[10px] font-mono text-[#0284c7] font-semibold">
-                              Sách Đỏ {item.redList || "NE"}
+                              {isEn ? "Red List" : "Sách Đỏ"} {item.redList || "NE"}
                             </span>
                           </div>
                         </div>
@@ -1504,7 +1532,7 @@ export function EcosystemNetworkSection({ species, language: propLang }) {
                               {item.roleBadge}
                             </span>
                             <span className="text-[10px] font-mono text-[#0284c7] font-semibold">
-                              Sách Đỏ {item.redList || "NE"}
+                              {isEn ? "Red List" : "Sách Đỏ"} {item.redList || "NE"}
                             </span>
                           </div>
                         </div>

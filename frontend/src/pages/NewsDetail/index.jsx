@@ -157,9 +157,13 @@ export default function NewsDetail() {
             <div className="w-14 h-14 rounded-2xl bg-red-500/20 border border-red-500/30 flex items-center justify-center text-rose-700 mx-auto mb-4">
               <AlertCircle size={28} />
             </div>
-            <h1 className="text-xl font-bold mb-2">Không thể tải bài viết</h1>
+            <h1 className="text-xl font-bold mb-2">
+              {language === "en" ? "Unable to load article" : "Không thể tải bài viết"}
+            </h1>
             <p className="text-xs text-[#334155] mb-6">
-              Đã xảy ra lỗi khi kết nối tới máy chủ. Vui lòng thử lại.
+              {language === "en"
+                ? "A server connection error occurred. Please try again."
+                : "Đã xảy ra lỗi khi kết nối tới máy chủ. Vui lòng thử lại."}
             </p>
             <div className="flex items-center justify-center gap-3">
               <button
@@ -167,14 +171,14 @@ export default function NewsDetail() {
                 className="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs inline-flex items-center gap-2 transition-all cursor-pointer"
               >
                 <RefreshCw size={14} />
-                <span>Tải lại</span>
+                <span>{language === "en" ? "Reload" : "Tải lại"}</span>
               </button>
               <button
                 onClick={() => navigate("/news")}
                 className="px-5 py-2.5 rounded-xl liquid-glass-subtle hover:bg-white/90 text-[#0f172a] font-bold text-xs inline-flex items-center gap-2 transition-all cursor-pointer"
               >
                 <ArrowLeft size={14} />
-                <span>Về trang tin tức</span>
+                <span>{language === "en" ? "Back to News" : "Về trang tin tức"}</span>
               </button>
             </div>
           </div>
@@ -296,7 +300,9 @@ export default function NewsDetail() {
                   </span>
                 )}
                 <h3 className="text-sm font-semibold text-[#334155]">
-                  Thông số ấn tượng từ chuyên mục &ldquo;Có thể bạn chưa biết&rdquo;
+                  {language === "en"
+                    ? 'Key figure from "Did You Know?"'
+                    : 'Thông số ấn tượng từ chuyên mục “Có thể bạn chưa biết”'}
                 </h3>
               </div>
               <div className="px-6 py-3.5 rounded-2xl bg-white/85 border border-[#0f172a]/10 text-center w-full sm:w-auto sm:min-w-[200px] shrink-0">
@@ -349,7 +355,9 @@ export default function NewsDetail() {
               <div className="flex items-center gap-2">
                 <Layers size={18} className="text-[#0284c7]" />
                 <h3 className="text-lg font-bold text-[#0f172a] font-heading">
-                  Bộ sưu tập ảnh ({article.gallery.length})
+                  {language === "en"
+                    ? `Photo Gallery (${article.gallery.length})`
+                    : `Bộ sưu tập ảnh (${article.gallery.length})`}
                 </h3>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
@@ -363,12 +371,12 @@ export default function NewsDetail() {
                   >
                     <img
                       src={imgUrl}
-                      alt={`Ảnh minh họa ${idx + 1}`}
+                      alt={language === "en" ? `Photo ${idx + 1}` : `Ảnh minh họa ${idx + 1}`}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-[#0f172a] text-xs font-semibold gap-1.5">
+                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-semibold gap-1.5">
                       <ExternalLink size={16} />
-                      <span>Xem kích thước gốc</span>
+                      <span>{language === "en" ? "View full size" : "Xem kích thước gốc"}</span>
                     </div>
                   </a>
                 ))}
@@ -381,10 +389,14 @@ export default function NewsDetail() {
             <div className="p-5 sm:p-6 rounded-2xl liquid-glass-strong flex flex-col sm:flex-row items-center justify-between gap-4 mb-12">
               <div className="text-center sm:text-left">
                 <h3 className="text-base font-bold text-[#0f172a] mb-1">
-                  Đọc toàn bộ bài viết trên trang gốc
+                  {language === "en"
+                    ? "Read the full article at the original source"
+                    : "Đọc toàn bộ bài viết trên trang gốc"}
                 </h3>
                 <p className="text-xs text-[#334155]">
-                  Bài viết này được tổng hợp và dẫn nguồn từ {article.source?.name || "báo chí đối tác"}.
+                  {language === "en"
+                    ? `This story is curated and credited from ${article.source?.name || "partner press"}.`
+                    : `Bài viết này được tổng hợp và dẫn nguồn từ ${article.source?.name || "báo chí đối tác"}.`}
                 </p>
               </div>
               <a
@@ -393,7 +405,7 @@ export default function NewsDetail() {
                 rel="noopener noreferrer"
                 className="px-5 py-2.5 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white font-semibold text-xs inline-flex items-center gap-2 shadow-sm transition-colors shrink-0 cursor-pointer"
               >
-                <span>{t("news.readOriginal") || "Đọc bài gốc"}</span>
+                <span>{t("news.readOriginal") || (language === "en" ? "Read original" : "Đọc bài gốc")}</span>
                 <ExternalLink size={14} />
               </a>
             </div>
@@ -403,10 +415,14 @@ export default function NewsDetail() {
           <div className="p-5 sm:p-6 rounded-2xl liquid-glass flex flex-col sm:flex-row items-center justify-between gap-4 mb-12">
             <div className="text-center sm:text-left">
               <h3 className="text-sm font-bold text-[#0f172a] mb-0.5">
-                Chia sẻ câu chuyện đại dương này
+                {language === "en"
+                  ? "Share this ocean story"
+                  : "Chia sẻ câu chuyện đại dương này"}
               </h3>
               <p className="text-xs text-[#475569]">
-                Lan tỏa tri thức để bảo tồn và gìn giữ đại dương xanh cùng Pacific.
+                {language === "en"
+                  ? "Spread marine science knowledge to help protect and preserve our blue ocean with Pacific."
+                  : "Lan tỏa tri thức để bảo tồn và gìn giữ đại dương xanh cùng Pacific."}
               </p>
             </div>
             <button

@@ -21,7 +21,7 @@ import {
   formatSizeRange,
   formatWeightRange,
   formatDepthRange,
-  formatConservationVi,
+  formatConservationLabel,
   getLocalizedSpeciesName,
   getLocalizedCategory,
 } from "../../utils/speciesFormatters";
@@ -203,12 +203,14 @@ export default function SpeciesDetail() {
           }
 
           const formattedSize = formatSizeRange(apiData.sizeMinCm, apiData.sizeMaxCm);
-          const formattedWeight = formatWeightRange(apiData.weightMinKg, apiData.weightMaxKg);
+          const formattedWeightVi = formatWeightRange(apiData.weightMinKg, apiData.weightMaxKg, "vi");
+          const formattedWeightEn = formatWeightRange(apiData.weightMinKg, apiData.weightMaxKg, "en");
           const formattedDepth = formatDepthRange(apiData.depthMinM, apiData.depthMaxM);
-          const statusCode =
-            apiData.conservationStatus?.code ||
-            apiData.vietnamRedListStatus ||
-            "NE";
+          const viCharRe = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i;
+          const cleanEnDesc =
+            localSpecies?.descEn ||
+            apiData.descriptionEn ||
+            (apiData.description && !viCharRe.test(apiData.description) ? apiData.description : null);
 
           setSpeciesState({
             targetId,
@@ -219,27 +221,29 @@ export default function SpeciesDetail() {
               code: apiData.code,
               sourceApiId: apiData.sourceApiId || null,
               nameVi: apiData.commonName,
-              nameEn: localSpecies?.nameEn || getLocalizedSpeciesName(apiData, "en"),
+              nameEn: apiData.commonNameEn || localSpecies?.nameEn || getLocalizedSpeciesName(apiData, "en"),
               sciName: apiData.scientificName,
               image: primaryImage,
               gallery: gallery,
               descVi: apiData.description,
-              descEn: localSpecies?.descEn || apiData.description,
+              descEn: cleanEnDesc,
               introHeaderVi: apiData.description,
-              introHeaderEn: localSpecies?.introHeaderEn || apiData.description,
+              introHeaderEn: localSpecies?.introHeaderEn || cleanEnDesc,
               depth: formattedDepth,
               size: formattedSize,
-              weight: formattedWeight,
+              weight: formattedWeightVi,
+              weightEn: formattedWeightEn,
               temperatureMinC: apiData.temperatureMinC ?? null,
               temperatureMaxC: apiData.temperatureMaxC ?? null,
-              statusVi: formatConservationVi(apiData.conservationStatus, apiData.vietnamRedListStatus),
-              statusEn: statusCode,
+              statusVi: formatConservationLabel(apiData.conservationStatus, apiData.vietnamRedListStatus, "vi"),
+              statusEn: formatConservationLabel(apiData.conservationStatus, apiData.vietnamRedListStatus, "en"),
               vietnamRedListStatus: apiData.vietnamRedListStatus,
               vietnamProtectionGroup: apiData.vietnamProtectionGroup,
               citesAppendix: apiData.citesAppendix,
               eastSeaZone: apiData.eastSeaZone,
               localDistribution: apiData.localDistribution,
               diet: apiData.diet,
+              dietEn: apiData.dietEn || null,
               category: apiData.group?.slug || apiData.group?.name || "",
               categoryVi: apiData.group?.name || "",
               categoryEn: localSpecies?.categoryEn || getLocalizedCategory(apiData.group?.name, "en"),

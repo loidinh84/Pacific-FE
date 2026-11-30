@@ -164,7 +164,7 @@ export default function PacificHotspotMap({ asBackground = false, showHotspots =
             <button
               onClick={() => setModalSpot(null)}
               className="w-8 h-8 rounded-full bg-[#0f172a]/6 hover:bg-[#0f172a]/12 flex items-center justify-center text-[#334155] hover:text-[#0f172a] transition-colors cursor-pointer"
-              aria-label="Đóng"
+              aria-label={language === "en" ? "Close" : "Đóng"}
             >
               <X size={16} />
             </button>
@@ -215,19 +215,28 @@ export default function PacificHotspotMap({ asBackground = false, showHotspots =
     const bgScenes = [
       {
         src: Images.SunlitMantaHero,
-        alt: "Cá đuối manta và cá heo dưới làn nước Biển Đông ánh nắng",
+        alt:
+          language === "en"
+            ? "Manta ray and dolphins gliding beneath sunlit East Sea waters"
+            : "Cá đuối manta và cá heo dưới làn nước Biển Đông ánh nắng",
         objectPos: "object-[80%_20%] md:object-center",
         eager: true,
       },
       {
         src: Images.SunlitEastSeaHero,
-        alt: "Rạn san hô và rùa biển xanh dưới mặt nước Biển Đông",
+        alt:
+          language === "en"
+            ? "Coral reef and green sea turtle beneath the East Sea surface"
+            : "Rạn san hô và rùa biển xanh dưới mặt nước Biển Đông",
         objectPos: "object-[68%_center] md:object-center",
         eager: false,
       },
       {
         src: Images.SunlitIslandHero,
-        alt: "Vịnh đảo san hô Biển Đông từ trên cao",
+        alt:
+          language === "en"
+            ? "Aerial view of a coral island bay in the East Sea"
+            : "Vịnh đảo san hô Biển Đông từ trên cao",
         objectPos: "object-center",
         eager: false,
       },
@@ -336,7 +345,7 @@ export default function PacificHotspotMap({ asBackground = false, showHotspots =
       <div className="relative w-full h-full flex items-center justify-center">
         <img
           src={Images.BienDongMap}
-          alt="Bản đồ Biển Đông"
+          alt={language === "en" ? "East Sea Map" : "Bản đồ Biển Đông"}
           className="w-full h-full object-cover filter brightness-95 contrast-105 transition-all duration-700 group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-pacific-figma-dark/60 via-transparent to-pacific-figma-dark/20 pointer-events-none" />

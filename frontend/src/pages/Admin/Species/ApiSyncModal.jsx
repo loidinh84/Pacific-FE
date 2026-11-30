@@ -16,6 +16,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { useTheme } from "../../../hooks/useTheme";
+import { useLanguage } from "../../../hooks/useLanguage";
 import { useLockBodyScroll } from "../../../hooks/useLockBodyScroll";
 import {
   fetchApiSyncStatus,
@@ -34,6 +35,8 @@ const CATALOG_PRESETS = [
     id: "eol",
     name: "Encyclopedia of Life (EOL)",
     desc: "Bách khoa toàn thư Sự sống Toàn cầu (Smithsonian / National Museum of Natural History)",
+    descEn:
+      "Global Encyclopedia of Life (Smithsonian / National Museum of Natural History)",
     category: "encyclopedia",
     endpoint: "https://eol.org/api/search/1.0.json?q=octopus&page=1",
     docsUrl: "https://eol.org/docs/what-is-eol/data-services/classic-apis",
@@ -42,6 +45,8 @@ const CATALOG_PRESETS = [
     id: "noaa",
     name: "NOAA NCEI Ocean Data API",
     desc: "Dữ liệu Hải dương học & Môi trường Biển Quốc gia Hoa Kỳ (NOAA NCEI Search API v1)",
+    descEn:
+      "US National Oceanography & Marine Environment Data (NOAA NCEI Search API v1)",
     category: "oceanography",
     endpoint: "https://www.ncei.noaa.gov/access/services/search/v1/datasets?text=ocean&limit=1",
     docsUrl: "https://www.ncei.noaa.gov/support/web-services",
@@ -50,6 +55,8 @@ const CATALOG_PRESETS = [
     id: "wikidata",
     name: "Wikidata Marine Traits API",
     desc: "Kho tri thức có cấu trúc Wikimedia (Cân nặng, Tuổi thọ, Mã định danh WoRMS & GBIF)",
+    descEn:
+      "Wikimedia Structured Knowledge Base (Weight, Lifespan, WoRMS & GBIF Identifiers)",
     category: "traits",
     endpoint: "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q129026&format=json&props=claims|labels",
     docsUrl: "https://www.wikidata.org/wiki/Wikidata:REST_API",
@@ -58,6 +65,8 @@ const CATALOG_PRESETS = [
     id: "iucn_gbif",
     name: "IUCN Red List (via GBIF API)",
     desc: "Danh lục Đỏ các loài bị đe dọa toàn cầu chuẩn IUCN đồng bộ qua GBIF Species API",
+    descEn:
+      "Global IUCN Red List of Threatened Species synced via GBIF Species API",
     category: "biodiversity",
     endpoint: "https://api.gbif.org/v1/species/2420694/iucnRedListCategory",
     docsUrl: "https://www.gbif.org/developer/species",
@@ -66,6 +75,8 @@ const CATALOG_PRESETS = [
     id: "obis",
     name: "OBIS Ocean Biodiversity",
     desc: "Hệ thống Thông tin Đa dạng Sinh thái Đại dương Toàn cầu (UNESCO / IOC)",
+    descEn:
+      "Global Ocean Biodiversity Information System (UNESCO / IOC)",
     category: "oceanography",
     endpoint: "https://api.obis.org/v3/taxon/2688",
     docsUrl: "https://api.obis.org/",
@@ -74,6 +85,8 @@ const CATALOG_PRESETS = [
     id: "worms",
     name: "WoRMS Marine Register",
     desc: "Sổ Đăng kiểm Sinh vật biển Toàn cầu (World Register of Marine Species)",
+    descEn:
+      "World Register of Marine Species (WoRMS Global Marine Taxonomic Registry)",
     category: "taxonomy",
     endpoint:
       "https://www.marinespecies.org/rest/AphiaRecordsByName/Delphinidae?like=false",
@@ -83,6 +96,7 @@ const CATALOG_PRESETS = [
     id: "fishbase",
     name: "Catalog of Fishes / FishBase (via GBIF)",
     desc: "Ngân hàng phân loại học & dữ liệu sinh học loài cá toàn cầu",
+    descEn: "Global fish taxonomy and biological traits database",
     category: "traits",
     endpoint:
       "https://api.gbif.org/v1/species?datasetKey=d9a4eedb-e985-4456-ad46-3df8472e00e8&limit=1",
@@ -92,6 +106,8 @@ const CATALOG_PRESETS = [
     id: "wikipedia",
     name: "Wikipedia Encyclopedia REST API",
     desc: "Bách khoa toàn thư mở Wikimedia (Mô tả khoa học & hình ảnh chuẩn)",
+    descEn:
+      "Wikimedia Open Encyclopedia (Scientific descriptions & reference images)",
     category: "encyclopedia",
     endpoint: "https://vi.wikipedia.org/api/rest_v1/page/summary/Orcinus_orca",
     docsUrl: "https://en.wikipedia.org/api/rest_v1/",
@@ -101,30 +117,37 @@ const CATALOG_PRESETS = [
 const CATEGORY_LABELS = {
   biodiversity: {
     label: "Đa dạng sinh thái",
+    labelEn: "Biodiversity",
     color: "bg-emerald-500/15 text-emerald-300 border-emerald-400/30",
   },
   media: {
     label: "Hình ảnh & Quan sát",
+    labelEn: "Media & Observations",
     color: "bg-cyan-500/15 text-cyan-300 border-cyan-400/30",
   },
   taxonomy: {
     label: "Phân loại học",
+    labelEn: "Taxonomy",
     color: "bg-indigo-500/15 text-indigo-300 border-indigo-400/30",
   },
   oceanography: {
     label: "Hải dương học",
+    labelEn: "Oceanography",
     color: "bg-sky-500/15 text-sky-300 border-sky-400/30",
   },
   encyclopedia: {
     label: "Bách khoa toàn thư",
+    labelEn: "Encyclopedia",
     color: "bg-purple-500/15 text-purple-300 border-purple-400/30",
   },
   traits: {
     label: "Chỉ số sinh học",
+    labelEn: "Biological Traits",
     color: "bg-amber-500/15 text-amber-300 border-amber-400/30",
   },
   custom: {
     label: "Tùy chỉnh",
+    labelEn: "Custom",
     color: "bg-pink-500/15 text-pink-300 border-pink-400/30",
   },
 };
@@ -133,41 +156,48 @@ const CATEGORY_OPTIONS = [
   {
     value: "custom",
     label: "Tùy chỉnh",
+    labelEn: "Custom",
     color: "bg-pink-500/15 text-pink-300 border-pink-400/30",
   },
   {
     value: "biodiversity",
     label: "Đa dạng sinh thái",
+    labelEn: "Biodiversity",
     color: "bg-emerald-500/15 text-emerald-300 border-emerald-400/30",
   },
   {
     value: "media",
     label: "Hình ảnh & Quan sát",
+    labelEn: "Media & Observations",
     color: "bg-cyan-500/15 text-cyan-300 border-cyan-400/30",
   },
   {
     value: "taxonomy",
     label: "Phân loại học",
+    labelEn: "Taxonomy",
     color: "bg-indigo-500/15 text-indigo-300 border-indigo-400/30",
   },
   {
     value: "traits",
     label: "Chỉ số sinh học",
+    labelEn: "Biological Traits",
     color: "bg-amber-500/15 text-amber-300 border-amber-400/30",
   },
   {
     value: "encyclopedia",
     label: "Bách khoa toàn thư",
+    labelEn: "Encyclopedia",
     color: "bg-purple-500/15 text-purple-300 border-purple-400/30",
   },
   {
     value: "oceanography",
     label: "Hải dương học",
+    labelEn: "Oceanography",
     color: "bg-sky-500/15 text-sky-300 border-sky-400/30",
   },
 ];
 
-function CustomCategorySelect({ options, value, onChange, isDark }) {
+function CustomCategorySelect({ options, value, onChange, isDark, isEn }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -205,7 +235,7 @@ function CustomCategorySelect({ options, value, onChange, isDark }) {
           <span
             className={`px-2.5 py-1 rounded-lg text-xs sm:text-sm font-bold border ${selectedOption?.color}`}
           >
-            {selectedOption?.label}
+            {isEn ? selectedOption?.labelEn : selectedOption?.label}
           </span>
         </div>
         <ChevronDown
@@ -252,7 +282,7 @@ function CustomCategorySelect({ options, value, onChange, isDark }) {
                   <span
                     className={`px-2.5 py-1 rounded-lg text-xs sm:text-sm font-bold border ${opt.color}`}
                   >
-                    {opt.label}
+                    {isEn ? opt.labelEn : opt.label}
                   </span>
                 </div>
                 {isSelected && (
@@ -272,6 +302,8 @@ function CustomCategorySelect({ options, value, onChange, isDark }) {
 
 export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
   const { isDark } = useTheme();
+  const { language } = useLanguage();
+  const isEn = language === "en";
 
   const [activeTab, setActiveTab] = useState("sync");
 
@@ -392,10 +424,19 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
     try {
       await retrySyncSpeciesItem(id);
       setFailedSpecies((prev) => prev.filter((item) => item.id !== id));
-      showToast("Đã đồng bộ thành công dữ liệu loài!");
+      showToast(
+        isEn
+          ? "Species data synced successfully!"
+          : "Đã đồng bộ thành công dữ liệu loài!",
+      );
       if (onSyncAll) onSyncAll();
     } catch {
-      showToast("Đồng bộ thất bại, vui lòng thử lại.", "error");
+      showToast(
+        isEn
+          ? "Sync failed, please try again."
+          : "Đồng bộ thất bại, vui lòng thử lại.",
+        "error",
+      );
     } finally {
       setRetryingId(null);
     }
@@ -406,10 +447,19 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
     try {
       await syncAllIncompleteSpecies();
       setFailedSpecies([]);
-      showToast("Đã hoàn tất đồng bộ tất cả sinh vật!");
+      showToast(
+        isEn
+          ? "Completed syncing all species!"
+          : "Đã hoàn tất đồng bộ tất cả sinh vật!",
+      );
       if (onSyncAll) onSyncAll();
     } catch {
-      showToast("Có lỗi xảy ra khi đồng bộ hàng loạt.", "error");
+      showToast(
+        isEn
+          ? "An error occurred during bulk sync."
+          : "Có lỗi xảy ra khi đồng bộ hàng loạt.",
+        "error",
+      );
     } finally {
       setIsSyncingAll(false);
     }
@@ -432,7 +482,11 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
         isEnabled: newStatus,
       });
       if (res.success) {
-        showToast(`Đã ${newStatus ? "bật" : "tắt"} nguồn API ${provider.name}`);
+        showToast(
+          isEn
+            ? `${newStatus ? "Enabled" : "Disabled"} API source ${provider.name}`
+            : `Đã ${newStatus ? "bật" : "tắt"} nguồn API ${provider.name}`,
+        );
         loadLiveSyncStatus();
       }
     } catch {
@@ -442,7 +496,10 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
           p.id === provider.id ? { ...p, isEnabled: !newStatus } : p,
         ),
       );
-      showToast("Lỗi khi cập nhật trạng thái API.", "error");
+      showToast(
+        isEn ? "Error updating API status." : "Lỗi khi cập nhật trạng thái API.",
+        "error",
+      );
     } finally {
       setTogglingId(null);
     }
@@ -466,11 +523,18 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
           ),
         );
         showToast(
-          `${provider.name}: ${res.data.status === "ok" ? "Kết nối tốt" : "Phản hồi"} (${res.data.responseTimeMs || 0}ms)`,
+          isEn
+            ? `${provider.name}: ${res.data.status === "ok" ? "Connected" : "Responded"} (${res.data.responseTimeMs || 0}ms)`
+            : `${provider.name}: ${res.data.status === "ok" ? "Kết nối tốt" : "Phản hồi"} (${res.data.responseTimeMs || 0}ms)`,
         );
       }
     } catch {
-      showToast(`Không thể kết nối đến ${provider.name}`, "error");
+      showToast(
+        isEn
+          ? `Unable to connect to ${provider.name}`
+          : `Không thể kết nối đến ${provider.name}`,
+        "error",
+      );
     } finally {
       setTestingId(null);
     }
@@ -479,7 +543,9 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
   const handleDeleteProvider = async (id, name) => {
     if (
       !window.confirm(
-        `Bạn có chắc muốn xóa nguồn API "${name}" khỏi hệ sinh thái?`,
+        isEn
+          ? `Are you sure you want to remove the API source "${name}" from the ecosystem?`
+          : `Bạn có chắc muốn xóa nguồn API "${name}" khỏi hệ sinh thái?`,
       )
     )
       return;
@@ -488,11 +554,17 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
       const res = await deleteAdminApiProvider(id);
       if (res.success) {
         setProviders((prev) => prev.filter((p) => p.id !== id));
-        showToast(`Đã xóa nguồn API ${name}`);
+        showToast(
+          isEn ? `Deleted API source ${name}` : `Đã xóa nguồn API ${name}`,
+        );
         loadLiveSyncStatus();
       }
     } catch (err) {
-      showToast(err.response?.data?.error || "Lỗi khi xóa nguồn API", "error");
+      showToast(
+        err.response?.data?.error ||
+          (isEn ? "Error deleting API source" : "Lỗi khi xóa nguồn API"),
+        "error",
+      );
     } finally {
       setDeletingId(null);
     }
@@ -501,7 +573,12 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
   // ─── ADD PROVIDER ACTIONS ────────────────────────────────────────────────
   const handleTestCustomEndpoint = async () => {
     if (!customForm.endpoint.trim()) {
-      showToast("Vui lòng nhập Endpoint URL trước khi kiểm tra", "error");
+      showToast(
+        isEn
+          ? "Please enter an Endpoint URL before testing"
+          : "Vui lòng nhập Endpoint URL trước khi kiểm tra",
+        "error",
+      );
       return;
     }
     setIsTestingCustom(true);
@@ -518,7 +595,9 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
       setTestResult({
         success: false,
         status: "offline",
-        message: err.response?.data?.error || "Lỗi kết nối",
+        message:
+          err.response?.data?.error ||
+          (isEn ? "Connection error" : "Lỗi kết nối"),
       });
     } finally {
       setIsTestingCustom(false);
@@ -527,11 +606,17 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
 
   const handleSaveCustomProvider = async () => {
     if (!customForm.name.trim()) {
-      showToast("Vui lòng nhập tên nguồn API", "error");
+      showToast(
+        isEn ? "Please enter an API source name" : "Vui lòng nhập tên nguồn API",
+        "error",
+      );
       return;
     }
     if (!customForm.endpoint.trim()) {
-      showToast("Vui lòng nhập Endpoint URL", "error");
+      showToast(
+        isEn ? "Please enter an Endpoint URL" : "Vui lòng nhập Endpoint URL",
+        "error",
+      );
       return;
     }
 
@@ -539,7 +624,9 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
     try {
       const res = await createAdminApiProvider({
         name: customForm.name,
-        desc: customForm.desc || "Nguồn API đồng bộ tùy chỉnh",
+        desc:
+          customForm.desc ||
+          (isEn ? "Custom sync API source" : "Nguồn API đồng bộ tùy chỉnh"),
         endpoint: customForm.endpoint,
         category: customForm.category,
         apiKey: customForm.apiKey || undefined,
@@ -548,7 +635,11 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
 
       if (res.success && res.data) {
         setProviders((prev) => [...prev, res.data]);
-        showToast(`Đã thêm nguồn API ${res.data.name} thành công!`);
+        showToast(
+          isEn
+            ? `Successfully added API source ${res.data.name}!`
+            : `Đã thêm nguồn API ${res.data.name} thành công!`,
+        );
         setIsAddProviderOpen(false);
         setCustomForm({
           name: "",
@@ -563,14 +654,16 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
     } catch (err) {
       if (err.response?.status === 401) {
         showToast(
-          "Phiên đăng nhập Admin đã hết hạn (401). Vui lòng tải lại trang hoặc đăng nhập lại!",
+          isEn
+            ? "Admin login session has expired (401). Please reload the page or sign in again!"
+            : "Phiên đăng nhập Admin đã hết hạn (401). Vui lòng tải lại trang hoặc đăng nhập lại!",
           "error",
         );
       } else {
         showToast(
           err.response?.data?.error ||
             err.response?.data?.message ||
-            "Lỗi khi thêm nguồn API",
+            (isEn ? "Error adding API source" : "Lỗi khi thêm nguồn API"),
           "error",
         );
       }
@@ -588,7 +681,9 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
       )
     ) {
       showToast(
-        `Nguồn API "${preset.name}" đã tồn tại trong danh sách!`,
+        isEn
+          ? `API source "${preset.name}" already exists in the list!`
+          : `Nguồn API "${preset.name}" đã tồn tại trong danh sách!`,
         "error",
       );
       return;
@@ -606,21 +701,27 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
 
       if (res.success && res.data) {
         setProviders((prev) => [...prev, res.data]);
-        showToast(`Đã kích hoạt nguồn "${preset.name}" vào hệ thống!`);
+        showToast(
+          isEn
+            ? `Activated "${preset.name}" in the system!`
+            : `Đã kích hoạt nguồn "${preset.name}" vào hệ thống!`,
+        );
         setIsAddProviderOpen(false);
         loadLiveSyncStatus();
       }
     } catch (err) {
       if (err.response?.status === 401) {
         showToast(
-          "Phiên đăng nhập Admin đã hết hạn (401). Vui lòng tải lại trang hoặc đăng nhập lại!",
+          isEn
+            ? "Admin login session has expired (401). Please reload the page or sign in again!"
+            : "Phiên đăng nhập Admin đã hết hạn (401). Vui lòng tải lại trang hoặc đăng nhập lại!",
           "error",
         );
       } else {
         showToast(
           err.response?.data?.error ||
             err.response?.data?.message ||
-            "Lỗi khi thêm nguồn API",
+            (isEn ? "Error adding API source" : "Lỗi khi thêm nguồn API"),
           "error",
         );
       }
@@ -695,24 +796,27 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
                   }`}
                 >
                   <ArrowLeft size={14} />
-                  <span>Quay lại</span>
+                  <span>{isEn ? "Back" : "Quay lại"}</span>
                 </button>
                 <div className="h-4 w-[1px] bg-white/15" />
                 <div>
                   <h2
                     className={`text-base sm:text-lg font-black font-heading tracking-tight ${isDark ? "text-white" : "text-slate-900"}`}
                   >
-                    Thêm Nguồn API Mới
+                    {isEn ? "Add New API Source" : "Thêm Nguồn API Mới"}
                   </h2>
                   <p className="text-[11px] text-cyan-300/80 font-medium">
-                    Chọn nguồn gợi ý quốc tế hoặc cấu hình REST Endpoint tùy
-                    chỉnh
+                    {isEn
+                      ? "Choose an international preset or configure a custom REST Endpoint"
+                      : "Chọn nguồn gợi ý quốc tế hoặc cấu hình REST Endpoint tùy chỉnh"}
                   </p>
                 </div>
               </div>
 
               <button
                 onClick={onClose}
+                title={isEn ? "Close" : "Đóng"}
+                aria-label={isEn ? "Close" : "Đóng"}
                 className={`w-8 h-8 rounded-xl border flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-95 ${
                   isDark
                     ? "bg-white/5 hover:bg-white/15 border-white/10 text-white/70 hover:text-white"
@@ -730,7 +834,9 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
                   <h2
                     className={`text-base sm:text-xl font-bold font-heading tracking-tight ${isDark ? "text-white" : "text-slate-900"}`}
                   >
-                    Đồng bộ & Quản lý Nguồn API
+                    {isEn
+                      ? "API Sync & Source Management"
+                      : "Đồng bộ & Quản lý Nguồn API"}
                   </h2>
                 </div>
               </div>
@@ -752,7 +858,7 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
                     }`}
                   >
                     <Activity size={13} />
-                    <span>Trạng thái</span>
+                    <span>{isEn ? "Status" : "Trạng thái"}</span>
                     {failedSpecies.length > 0 && (
                       <span className="ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] bg-rose-500 text-white font-black">
                         {failedSpecies.length}
@@ -772,12 +878,14 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
                     }`}
                   >
                     <Database size={13} />
-                    <span>Nguồn API</span>
+                    <span>{isEn ? "API Sources" : "Nguồn API"}</span>
                   </button>
                 </div>
 
                 <button
                   onClick={onClose}
+                  title={isEn ? "Close" : "Đóng"}
+                  aria-label={isEn ? "Close" : "Đóng"}
                   className={`w-8 h-8 rounded-xl border flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-95 ${
                     isDark
                       ? "bg-white/5 hover:bg-white/15 border-white/10 text-white/70 hover:text-white"
@@ -813,7 +921,9 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
                       : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                <span>Gợi ý Nguồn Mở Quốc Tế</span>
+                <span>
+                  {isEn ? "International Open Presets" : "Gợi ý Nguồn Mở Quốc Tế"}
+                </span>
               </button>
               <button
                 type="button"
@@ -826,7 +936,7 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
                       : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                <span>Tùy Chỉnh</span>
+                <span>{isEn ? "Custom" : "Tùy Chỉnh"}</span>
               </button>
             </div>
 
@@ -858,13 +968,15 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
                           <span
                             className={`px-2 py-0.5 rounded text-xs font-bold border shrink-0 ${CATEGORY_LABELS[item.category]?.color}`}
                           >
-                            {CATEGORY_LABELS[item.category]?.label}
+                            {isEn
+                              ? CATEGORY_LABELS[item.category]?.labelEn
+                              : CATEGORY_LABELS[item.category]?.label}
                           </span>
                         </div>
                         <p
                           className={`text-xs leading-relaxed line-clamp-2 ${isDark ? "text-slate-300/80" : "text-slate-600"}`}
                         >
-                          {item.desc}
+                          {isEn ? item.descEn : item.desc}
                         </p>
                       </div>
 
@@ -881,8 +993,12 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
                         }`}
                       >
                         {isExisting
-                          ? "Đã có trong hệ thống"
-                          : "Kích hoạt nguồn này"}
+                          ? isEn
+                            ? "Already in system"
+                            : "Đã có trong hệ thống"
+                          : isEn
+                            ? "Activate this source"
+                            : "Kích hoạt nguồn này"}
                       </button>
                     </div>
                   );
@@ -897,11 +1013,14 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
                   <label
                     className={`block text-xs font-bold mb-1.5 ${isDark ? "text-slate-200" : "text-slate-700"}`}
                   >
-                    Tên Nguồn API <span className="text-rose-400">*</span>
+                    {isEn ? "API Source Name" : "Tên Nguồn API"}{" "}
+                    <span className="text-rose-400">*</span>
                   </label>
                   <input
                     type="text"
-                    placeholder="Nhập tên nguồn API..."
+                    placeholder={
+                      isEn ? "Enter API source name..." : "Nhập tên nguồn API..."
+                    }
                     value={customForm.name}
                     onChange={(e) =>
                       setCustomForm({ ...customForm, name: e.target.value })
@@ -941,7 +1060,7 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
                     <label
                       className={`block text-xs font-bold mb-1.5 ${isDark ? "text-slate-200" : "text-slate-700"}`}
                     >
-                      Danh mục
+                      {isEn ? "Category" : "Danh mục"}
                     </label>
                     <CustomCategorySelect
                       options={CATEGORY_OPTIONS}
@@ -950,6 +1069,7 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
                         setCustomForm({ ...customForm, category: val })
                       }
                       isDark={isDark}
+                      isEn={isEn}
                     />
                   </div>
 
@@ -957,7 +1077,9 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
                     <label
                       className={`block text-xs font-bold mb-1.5 ${isDark ? "text-slate-200" : "text-slate-700"}`}
                     >
-                      API Key / Token (Tùy chọn)
+                      {isEn
+                        ? "API Key / Token (Optional)"
+                        : "API Key / Token (Tùy chọn)"}
                     </label>
                     <input
                       type="password"
@@ -979,11 +1101,15 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
                   <label
                     className={`block text-xs font-bold mb-1.5 ${isDark ? "text-slate-200" : "text-slate-700"}`}
                   >
-                    Mô tả tóm tắt
+                    {isEn ? "Short Description" : "Mô tả tóm tắt"}
                   </label>
                   <textarea
                     rows={2}
-                    placeholder="Mô tả chức năng hoặc phạm vi dữ liệu của nguồn API này..."
+                    placeholder={
+                      isEn
+                        ? "Describe the purpose or data scope of this API source..."
+                        : "Mô tả chức năng hoặc phạm vi dữ liệu của nguồn API này..."
+                    }
                     value={customForm.desc}
                     onChange={(e) =>
                       setCustomForm({ ...customForm, desc: e.target.value })
@@ -1018,8 +1144,12 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
                       <span>
                         {testResult.message ||
                           (testResult.success
-                            ? "Kết nối thành công!"
-                            : "Không kết nối được")}
+                            ? isEn
+                              ? "Connection successful!"
+                              : "Kết nối thành công!"
+                            : isEn
+                              ? "Connection failed"
+                              : "Không kết nối được")}
                       </span>
                     </div>
                     {testResult.responseTimeMs && (
@@ -1049,7 +1179,7 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
                     ) : (
                       <Zap size={13} className="text-cyan-400" />
                     )}
-                    <span>Kiểm tra kết nối</span>
+                    <span>{isEn ? "Test connection" : "Kiểm tra kết nối"}</span>
                   </button>
 
                   <button
@@ -1067,7 +1197,7 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
                     ) : (
                       <Check size={14} />
                     )}
-                    <span>Lưu Nguồn API</span>
+                    <span>{isEn ? "Save API Source" : "Lưu Nguồn API"}</span>
                   </button>
                 </div>
               </div>
@@ -1087,7 +1217,9 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
                       >
                         <Zap size={15} />
                         <span>
-                          Nguồn API đang hoạt động: {apiStatuses.length}
+                          {isEn
+                            ? `Active API Sources: ${apiStatuses.length}`
+                            : `Nguồn API đang hoạt động: ${apiStatuses.length}`}
                         </span>
                       </h3>
                       {isLoadingStatus && (
@@ -1160,11 +1292,14 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
                       <h3
                         className={`text-sm font-bold ${isDark ? "text-cyan-300" : "text-cyan-700"}`}
                       >
-                        Sinh vật có dữ liệu lỗi từ API
+                        {isEn
+                          ? "Species with Incomplete API Data"
+                          : "Sinh vật có dữ liệu lỗi từ API"}
                       </h3>
                       <p className="text-[11px] text-slate-400">
-                        Tự động tìm kiếm ảnh & thông số còn thiếu từ các API
-                        quốc tế
+                        {isEn
+                          ? "Automatically fetch missing images & traits from international APIs"
+                          : "Tự động tìm kiếm ảnh & thông số còn thiếu từ các API quốc tế"}
                       </p>
                     </div>
 
@@ -1180,7 +1315,7 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
                         ) : (
                           <RefreshCw size={13} />
                         )}
-                        <span>Đồng bộ tất cả</span>
+                        <span>{isEn ? "Sync all" : "Đồng bộ tất cả"}</span>
                       </button>
                     )}
                   </div>
@@ -1235,7 +1370,7 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
                                   size={12}
                                   className="text-cyan-400"
                                 />
-                                <span>Thử lại</span>
+                                <span>{isEn ? "Retry" : "Thử lại"}</span>
                               </>
                             )}
                           </button>
@@ -1255,11 +1390,14 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
                         className={`mx-auto ${isDark ? "text-emerald-400" : "text-emerald-600"}`}
                       />
                       <p className="text-sm font-bold">
-                        Tất cả sinh vật đã được đồng bộ dữ liệu thành công!
+                        {isEn
+                          ? "All species data has been synced successfully!"
+                          : "Tất cả sinh vật đã được đồng bộ dữ liệu thành công!"}
                       </p>
                       <p className="text-xs opacity-80">
-                        Cơ sở dữ liệu hệ thống đã có đầy đủ hình ảnh & thông số
-                        phân loại sinh học.
+                        {isEn
+                          ? "The system database has complete images & biological taxonomy data."
+                          : "Cơ sở dữ liệu hệ thống đã có đầy đủ hình ảnh & thông số phân loại sinh học."}
                       </p>
                     </div>
                   )}
@@ -1279,7 +1417,11 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
                     />
                     <input
                       type="text"
-                      placeholder="Tìm nguồn API theo tên, danh mục..."
+                      placeholder={
+                        isEn
+                          ? "Search API sources by name, category..."
+                          : "Tìm nguồn API theo tên, danh mục..."
+                      }
                       value={providerSearch}
                       onChange={(e) => setProviderSearch(e.target.value)}
                       className={`w-full pl-9 pr-4 py-2 rounded-xl text-xs sm:text-sm focus:outline-none transition-all ${
@@ -1300,7 +1442,11 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
                           ? "bg-white/5 hover:bg-white/15 border-white/15 text-slate-300 hover:text-white"
                           : "bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-700"
                       }`}
-                      title="Kiểm tra độ trễ (Ping) tất cả API"
+                      title={
+                        isEn
+                          ? "Check latency (Ping) for all APIs"
+                          : "Kiểm tra độ trễ (Ping) tất cả API"
+                      }
                     >
                       {isLoadingProviders ? (
                         <Loader2
@@ -1310,7 +1456,7 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
                       ) : (
                         <Activity size={13} className="text-cyan-400" />
                       )}
-                      <span>Ping tất cả</span>
+                      <span>{isEn ? "Ping all" : "Ping tất cả"}</span>
                     </button>
 
                     <button
@@ -1322,7 +1468,7 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
                       className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md active:scale-95 cursor-pointer"
                     >
                       <Plus size={14} />
-                      <span>Thêm nguồn API</span>
+                      <span>{isEn ? "Add API source" : "Thêm nguồn API"}</span>
                     </button>
                   </div>
                 </div>
@@ -1362,16 +1508,16 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
                               <span
                                 className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${catInfo.color}`}
                               >
-                                {catInfo.label}
+                                {isEn ? catInfo.labelEn : catInfo.label}
                               </span>
 
                               {prov.isBuiltIn ? (
                                 <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-500/15 text-blue-300 border border-blue-400/20">
-                                  Hệ thống
+                                  {isEn ? "Built-in" : "Hệ thống"}
                                 </span>
                               ) : (
                                 <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-pink-500/15 text-pink-300 border border-pink-400/20">
-                                  Tùy chỉnh
+                                  {isEn ? "Custom" : "Tùy chỉnh"}
                                 </span>
                               )}
 
@@ -1406,7 +1552,11 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
                                     ? "bg-white/10 hover:bg-white/20 border-white/15 text-slate-200"
                                     : "bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-700"
                                 }`}
-                                title="Kiểm tra kết nối tới API này"
+                                title={
+                                  isEn
+                                    ? "Test connection to this API"
+                                    : "Kiểm tra kết nối tới API này"
+                                }
                               >
                                 {isTesting ? (
                                   <Loader2
@@ -1433,8 +1583,12 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
                               }`}
                               title={
                                 prov.isEnabled
-                                  ? "Bấm để TẮT nguồn API này"
-                                  : "Bấm để BẬT nguồn API này"
+                                  ? isEn
+                                    ? "Click to DISABLE this API source"
+                                    : "Bấm để TẮT nguồn API này"
+                                  : isEn
+                                    ? "Click to ENABLE this API source"
+                                    : "Bấm để BẬT nguồn API này"
                               }
                             >
                               <input
@@ -1459,7 +1613,11 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
                                     ? "bg-rose-500/10 hover:bg-rose-500/20 border-rose-500/30"
                                     : "bg-rose-50 hover:bg-rose-100 border-rose-200"
                                 }`}
-                                title="Xóa nguồn API này"
+                                title={
+                                  isEn
+                                    ? "Delete this API source"
+                                    : "Xóa nguồn API này"
+                                }
                               >
                                 {isDeleting ? (
                                   <Loader2 size={14} className="animate-spin" />
@@ -1476,7 +1634,9 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
 
                   {filteredProviders.length === 0 && (
                     <div className="p-8 text-center text-slate-400 text-xs">
-                      Không tìm thấy nguồn API nào khớp với từ khóa tìm kiếm.
+                      {isEn
+                        ? "No API sources match your search query."
+                        : "Không tìm thấy nguồn API nào khớp với từ khóa tìm kiếm."}
                     </div>
                   )}
                 </div>
@@ -1496,11 +1656,19 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
           <span className="text-[11px] text-slate-400">
             {isAddProviderOpen
               ? addMode === "catalog"
-                ? "Chọn nhanh từ danh mục nguồn dữ liệu quốc tế"
-                : "Nhập endpoint REST API để tích hợp nguồn mới vào hệ thống"
+                ? isEn
+                  ? "Quickly select from international open data sources"
+                  : "Chọn nhanh từ danh mục nguồn dữ liệu quốc tế"
+                : isEn
+                  ? "Enter a REST API endpoint to integrate a new source"
+                  : "Nhập endpoint REST API để tích hợp nguồn mới vào hệ thống"
               : activeTab === "sync"
-                ? `Hệ thống hỗ trợ ${apiStatuses.length} nguồn dữ liệu mở quốc tế`
-                : `Đang kích hoạt ${providers.filter((p) => p.isEnabled).length} / ${providers.length} nguồn dữ liệu`}
+                ? isEn
+                  ? `System supports ${apiStatuses.length} international open data sources`
+                  : `Hệ thống hỗ trợ ${apiStatuses.length} nguồn dữ liệu mở quốc tế`
+                : isEn
+                  ? `Active: ${providers.filter((p) => p.isEnabled).length} / ${providers.length} data sources`
+                  : `Đang kích hoạt ${providers.filter((p) => p.isEnabled).length} / ${providers.length} nguồn dữ liệu`}
           </span>
 
           <div className="flex items-center gap-2">
@@ -1514,7 +1682,7 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
                     : "bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-700"
                 }`}
               >
-                Hủy / Quay lại
+                {isEn ? "Cancel / Back" : "Hủy / Quay lại"}
               </button>
             ) : (
               <button
@@ -1525,7 +1693,7 @@ export default function ApiSyncModal({ isOpen, onClose, onSyncAll }) {
                     : "bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-700"
                 }`}
               >
-                Đóng
+                {isEn ? "Close" : "Đóng"}
               </button>
             )}
           </div>

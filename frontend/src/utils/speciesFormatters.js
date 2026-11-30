@@ -10,6 +10,136 @@ export const IUCN_VI_LABELS = {
   EX: "Tuyệt chủng (EX)",
 };
 
+export const IUCN_EN_LABELS = {
+  CR: "Critically Endangered (CR)",
+  EN: "Endangered (EN)",
+  VU: "Vulnerable (VU)",
+  NT: "Near Threatened (NT)",
+  LC: "Least Concern (LC)",
+  DD: "Data Deficient (DD)",
+  NE: "Not Evaluated (NE)",
+  EW: "Extinct in the Wild (EW)",
+  EX: "Extinct (EX)",
+};
+
+const VI_DIACRITIC_RE =
+  /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i;
+
+const EAST_SEA_ZONE_EN_MAP = [
+  ["miệng phun lạnh hải mã", "Haima Cold Seep"],
+  ["miệng rỉ khí lạnh hải mã", "Haima Cold Seep"],
+  ["hải mã", "Haima Cold Seep"],
+  ["quần đảo hoàng sa", "Paracel Islands"],
+  ["hoàng sa", "Paracel Islands"],
+  ["quần đảo trường sa", "Spratly Islands"],
+  ["trường sa", "Spratly Islands"],
+  ["vườn quốc gia côn đảo", "Con Dao National Park"],
+  ["côn đảo", "Con Dao Islands"],
+  ["vườn quốc gia phú quốc", "Phu Quoc National Park"],
+  ["phú quốc", "Phu Quoc Island"],
+  ["vịnh nha trang", "Nha Trang Bay"],
+  ["hòn mun", "Hon Mun Marine Reserve"],
+  ["nha trang", "Nha Trang Bay"],
+  ["cù lao chàm", "Cu Lao Cham Marine Reserve"],
+  ["vịnh hạ long", "Ha Long Bay"],
+  ["bái tử long", "Bai Tu Long Bay"],
+  ["hạ long", "Ha Long Bay"],
+  ["bạch long vĩ", "Bach Long Vi Island"],
+  ["cô tô", "Co To Island"],
+  ["vịnh bắc bộ", "Gulf of Tonkin"],
+  ["vịnh thái lan", "Gulf of Thailand"],
+  ["rãnh manila", "Manila Trench"],
+  ["rãnh sâu manila", "Manila Trench"],
+  ["vực thẳm manila", "Manila Trench"],
+  ["bồn trũng trung tâm", "Central East Sea Basin"],
+  ["bồn trũng sâu trung tâm", "Central East Sea Deep Basin"],
+  ["bồn trũng biển đông", "East Sea Basin"],
+  ["nam trung bộ", "South Central Vietnam Coast"],
+  ["bắc trung bộ", "North Central Vietnam Coast"],
+  ["trung bộ", "Central Vietnam Coast"],
+  ["miền trung", "Central Vietnam Waters"],
+  ["cần giờ", "Can Gio Mangrove Coast"],
+  ["cà mau", "Ca Mau Cape"],
+  ["nam bộ", "Southern Vietnam Coast"],
+  ["bắc bộ", "Northern Vietnam Coast"],
+  ["lý sơn", "Ly Son Island"],
+  ["phú quý", "Phu Quy Island"],
+  ["ninh thuận", "Ninh Thuan Coast"],
+  ["núi chúa", "Nui Chua Marine Park"],
+  ["cam ranh", "Cam Ranh Bay"],
+  ["phan thiết", "Phan Thiet Bay"],
+  ["quảng ninh", "Quang Ninh Coast"],
+  ["quy nhơn", "Quy Nhon Offshore"],
+  ["tuy hòa", "Tuy Hoa Offshore"],
+  ["hòn cau", "Hon Cau Marine Reserve"],
+  ["cát bà", "Cat Ba Archipelago"],
+  ["thảm cỏ biển", "East Sea Seagrass Meadows"],
+  ["rừng ngập mặn", "Coastal Mangrove Forests"],
+  ["rạn san hô", "East Sea Coral Reefs"],
+  ["rạn đá", "Coastal Rocky Reefs"],
+  ["vực thẳm", "East Sea Abyssal Trench"],
+  ["đáy thẳm", "East Sea Abyssal Plain"],
+  ["đáy sâu", "Deep East Sea Floor"],
+  ["rãnh trũng", "East Sea Deep Trench"],
+  ["sườn dốc", "East Sea Continental Slope"],
+  ["thềm lục địa", "East Sea Continental Shelf"],
+  ["cửa sông", "Coastal Estuaries"],
+  ["bãi triều", "Intertidal Flats"],
+  ["bãi bồi", "Coastal Mudflats"],
+  ["bãi cát", "Coastal Sandy Shores"],
+  ["biển khơi", "Open East Sea Waters"],
+  ["biển đông", "East Sea"],
+];
+
+export function localizeEastSeaZone(zone, language = "vi") {
+  if (!zone) return language === "en" ? "East Sea" : "Biển Đông";
+  if (language !== "en") return zone;
+  const raw = String(zone).trim();
+  const lower = raw.toLowerCase();
+  const parts = raw.split(/\s*[,&/·–-]\s*/).filter(Boolean);
+  if (parts.length > 1) {
+    const mapped = parts
+      .map((p) => {
+        const pLower = p.toLowerCase();
+        const found = EAST_SEA_ZONE_EN_MAP.find(([k]) => pLower.includes(k));
+        if (found) return found[1];
+        return VI_DIACRITIC_RE.test(p) ? null : p;
+      })
+      .filter(Boolean);
+    if (mapped.length > 0) {
+      return [...new Set(mapped)].join(" & ");
+    }
+  }
+  const found = EAST_SEA_ZONE_EN_MAP.find(([k]) => lower.includes(k));
+  if (found) return found[1];
+  return VI_DIACRITIC_RE.test(raw) ? "East Sea" : raw;
+}
+
+export function localizeOceanZone(zoneName, language = "vi") {
+  if (!zoneName) return language === "en" ? "Sunlight Zone (0 - 200m)" : "Tầng mặt (0 - 200m)";
+  if (language !== "en") return zoneName;
+  const lower = String(zoneName).toLowerCase();
+  if (lower.includes("tầng mặt") || lower.includes("ánh sáng") || lower.includes("epipelagic") || lower.includes("sunlight")) {
+    return "Sunlight Zone (0 - 200m)";
+  }
+  if (lower.includes("chạng vạng") || lower.includes("trung tầng") || lower.includes("mesopelagic") || lower.includes("twilight")) {
+    return "Twilight Zone (200 - 1,000m)";
+  }
+  if (lower.includes("nửa đêm") || lower.includes("bóng tối") || lower.includes("bathypelagic") || lower.includes("midnight")) {
+    return "Midnight Zone (1,000 - 4,000m)";
+  }
+  if (lower.includes("vực thẳm") || lower.includes("đáy sâu") || lower.includes("abyss")) {
+    return "Abyssal Zone (4,000 - 5,016m)";
+  }
+  if (lower.includes("siêu thẳm") || lower.includes("rãnh") || lower.includes("hadal")) {
+    return "Hadal Trench (> 5,000m)";
+  }
+  if (lower.includes("ven bờ") || lower.includes("rạn") || lower.includes("reef") || lower.includes("coastal")) {
+    return "Coastal & Coral Reefs";
+  }
+  return zoneName;
+}
+
 const formatNum = (val) => {
   const n = Number(val);
   if (!Number.isFinite(n)) return null;
@@ -38,7 +168,7 @@ export function formatSizeRange(minCm, maxCm) {
   return `${minM} - ${maxM} m`;
 }
 
-export function formatWeightRange(minKg, maxKg) {
+export function formatWeightRange(minKg, maxKg, language = "vi") {
   const hasMin = minKg !== null && minKg !== undefined && minKg !== "";
   const hasMax = maxKg !== null && maxKg !== undefined && maxKg !== "";
   if (!hasMin && !hasMax) return null;
@@ -47,7 +177,9 @@ export function formatWeightRange(minKg, maxKg) {
   const max = hasMax ? Number(maxKg) : Number(minKg);
   if (!Number.isFinite(min) || !Number.isFinite(max)) return null;
 
-  if (min === 0 && max === 0) return "Vi sinh vật (< 1 mg)";
+  if (min === 0 && max === 0) {
+    return language === "en" ? "Microorganism (< 1 mg)" : "Vi sinh vật (< 1 mg)";
+  }
   if (max < 1 && min < 1) {
     const minG = Math.round(min * 1000);
     const maxG = Math.round(max * 1000);
@@ -75,15 +207,22 @@ export function formatDepthRange(minM, maxM) {
   return `${formatNum(min)}m - ${formatNum(max)}m`;
 }
 
-export function formatConservationVi(conservationStatus, vietnamRedListStatus) {
+export function formatConservationLabel(conservationStatus, vietnamRedListStatus, language = "vi") {
+  const isEn = language === "en";
   const code = (conservationStatus?.code || vietnamRedListStatus || "").trim().toUpperCase();
-  if (IUCN_VI_LABELS[code]) return IUCN_VI_LABELS[code];
+  const map = isEn ? IUCN_EN_LABELS : IUCN_VI_LABELS;
+  if (map[code]) return map[code];
   const rawName = conservationStatus?.name;
   if (rawName && rawName.includes(" - ")) {
-    const viPart = rawName.split(" - ").pop()?.trim();
-    return code ? `${viPart} (${code})` : viPart;
+    const parts = rawName.split(" - ");
+    const picked = isEn ? parts[0]?.trim() : parts[parts.length - 1]?.trim();
+    return code ? `${picked} (${code})` : picked;
   }
-  return rawName || vietnamRedListStatus || "Chưa đánh giá (NE)";
+  return rawName || vietnamRedListStatus || (isEn ? "Not Evaluated (NE)" : "Chưa đánh giá (NE)");
+}
+
+export function formatConservationVi(conservationStatus, vietnamRedListStatus, language = "vi") {
+  return formatConservationLabel(conservationStatus, vietnamRedListStatus, language);
 }
 
 // Ánh xạ tên tiếng Anh cho nhóm phân loại sinh vật
@@ -193,9 +332,10 @@ export function getLocalizedSpeciesName(species, language = "vi") {
   const nameVi = species.nameVi || species.commonName || "";
   if (language === "vi") return nameVi;
 
-  // Nếu đã có nameEn hợp lệ và khác nameVi
-  if (species.nameEn && species.nameEn !== nameVi) {
-    return species.nameEn;
+  // Ưu tiên tên tiếng Anh từ bảng species_translations (commonNameEn) hoặc nameEn (không chứa dấu tiếng Việt)
+  const directEn = species.commonNameEn || species.nameEn;
+  if (directEn && directEn !== nameVi && !VI_DIACRITIC_RE.test(directEn)) {
+    return directEn;
   }
 
   // Tra cứu qua danh pháp khoa học
@@ -214,7 +354,7 @@ export function getLocalizedSpeciesName(species, language = "vi") {
   if (slugKey.includes("bo-bien") || slugKey.includes("dugong")) return "Dugong";
   if (slugKey.includes("phu-du") || slugKey.includes("plankton")) return "Marine Plankton";
 
-  return species.nameEn || nameVi || species.scientificName || "";
+  return species.scientificName || species.sciName || directEn || nameVi || "";
 }
 
 

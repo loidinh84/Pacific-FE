@@ -8,6 +8,7 @@ import {
   Waves,
   Check,
 } from "lucide-react";
+import { useLanguage } from "../../../../hooks/useLanguage";
 
 export default function DisplayTab({
   formData,
@@ -15,18 +16,22 @@ export default function DisplayTab({
   isDark,
   toggleTheme,
 }) {
+  const { language } = useLanguage();
+  const isEn = language === "en";
+
   return (
     <div className="space-y-7 animate-in fade-in duration-200">
       {/* Header Tab */}
       <div className="border-b pb-4 border-white/10">
         <h1 className="text-xl md:text-2xl font-bold font-heading flex items-center gap-2">
-          <span>Hiển thị & Ngôn ngữ</span>
+          <span>{isEn ? "Display & Language" : "Hiển thị & Ngôn ngữ"}</span>
         </h1>
         <p
           className={`text-xs mt-1 ${isDark ? "text-slate-400" : "text-slate-500"}`}
         >
-          Cấu hình chủ đề giao diện sáng/tối, ngôn ngữ mặc định và các tính năng
-          đa phương tiện 3D & âm thanh sinh vật
+          {isEn
+            ? "Configure light/dark interface theme, default language, and interactive 3D & marine audio features"
+            : "Cấu hình chủ đề giao diện sáng/tối, ngôn ngữ mặc định và các tính năng đa phương tiện 3D & âm thanh sinh vật"}
         </p>
       </div>
 
@@ -41,13 +46,14 @@ export default function DisplayTab({
         <div>
           <h3 className="text-xs font-bold text-cyan-400 flex items-center gap-1.5">
             <Sun size={14} />
-            <span>Giao diện hệ thống</span>
+            <span>{isEn ? "System Theme" : "Giao diện hệ thống"}</span>
           </h3>
           <p
             className={`text-[11px] mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
           >
-            Chọn chủ đề màu sắc hiển thị phù hợp với thị giác và điều kiện ánh
-            sáng làm việc
+            {isEn
+              ? "Choose a color theme comfortable for your eyes and workspace lighting"
+              : "Chọn chủ đề màu sắc hiển thị phù hợp với thị giác và điều kiện ánh sáng làm việc"}
           </p>
         </div>
 
@@ -70,10 +76,10 @@ export default function DisplayTab({
                 </div>
                 <div>
                   <h4 className="text-sm font-bold text-white group-hover:text-cyan-300 transition-colors">
-                    Chế độ tối
+                    {isEn ? "Dark Mode" : "Chế độ tối"}
                   </h4>
                   <span className="text-[11px] text-slate-400">
-                    Tông màu đại dương sâu
+                    {isEn ? "Deep ocean palette" : "Tông màu đại dương sâu"}
                   </span>
                 </div>
               </div>
@@ -103,8 +109,9 @@ export default function DisplayTab({
             </div>
 
             <p className="text-[11px] text-slate-400 leading-relaxed">
-              Dịu mắt khi làm việc buổi tối, tôn vinh sắc thái các rạn san hô
-              và sinh vật biển phát quang sinh học.
+              {isEn
+                ? "Easy on the eyes at night, highlighting coral reef colors and bioluminescent marine life."
+                : "Dịu mắt khi làm việc buổi tối, tôn vinh sắc thái các rạn san hô và sinh vật biển phát quang sinh học."}
             </p>
           </div>
 
@@ -126,10 +133,10 @@ export default function DisplayTab({
                 </div>
                 <div>
                   <h4 className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
-                    Chế độ sáng
+                    {isEn ? "Light Mode" : "Chế độ sáng"}
                   </h4>
                   <span className="text-[11px] text-slate-500">
-                    Sáng sủa, thanh lịch
+                    {isEn ? "Bright and clean" : "Sáng sủa, thanh lịch"}
                   </span>
                 </div>
               </div>
@@ -155,8 +162,9 @@ export default function DisplayTab({
             </div>
 
             <p className="text-[11px] text-slate-500 leading-relaxed">
-              Tối ưu độ tương phản, phù hợp khi thuyết trình hoặc sử dụng ở
-              môi trường ánh sáng tự nhiên mạnh.
+              {isEn
+                ? "Optimized contrast, ideal for presentations or use in bright natural light."
+                : "Tối ưu độ tương phản, phù hợp khi thuyết trình hoặc sử dụng ở môi trường ánh sáng tự nhiên mạnh."}
             </p>
           </div>
         </div>
@@ -173,13 +181,16 @@ export default function DisplayTab({
         <div>
           <h3 className="text-xs font-bold text-cyan-400 flex items-center gap-1.5">
             <Globe size={14} />
-            <span>Ngôn ngữ mặc định hệ thống</span>
+            <span>
+              {isEn ? "Default System Language" : "Ngôn ngữ mặc định hệ thống"}
+            </span>
           </h3>
           <p
             className={`text-[11px] mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
           >
-            Ngôn ngữ hiển thị khởi đầu khi khách truy cập mới lần đầu vào
-            portal
+            {isEn
+              ? "Initial display language for first-time visitors entering the portal"
+              : "Ngôn ngữ hiển thị khởi đầu khi khách truy cập mới lần đầu vào portal"}
           </p>
         </div>
 
@@ -203,13 +214,15 @@ export default function DisplayTab({
                 <div className="flex items-center gap-2">
                   <h4 className="text-sm font-bold">Tiếng Việt</h4>
                   <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-cyan-500/15 text-cyan-400 font-semibold border border-cyan-500/30">
-                    Khuyên dùng
+                    {isEn ? "Recommended" : "Khuyên dùng"}
                   </span>
                 </div>
                 <p
                   className={`text-[11px] mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
                 >
-                  Toàn bộ giao diện & dữ liệu loài tiếng Việt chuẩn hóa
+                  {isEn
+                    ? "Full standardized Vietnamese interface & species database"
+                    : "Toàn bộ giao diện & dữ liệu loài tiếng Việt chuẩn hóa"}
                 </p>
               </div>
             </div>
@@ -293,13 +306,18 @@ export default function DisplayTab({
         <div>
           <h3 className="text-xs font-bold text-cyan-400 flex items-center gap-1.5">
             <Sparkles size={14} />
-            <span>Đa phương tiện tương tác & Trải nghiệm đại dương</span>
+            <span>
+              {isEn
+                ? "Interactive Media & Ocean Experience"
+                : "Đa phương tiện tương tác & Trải nghiệm đại dương"}
+            </span>
           </h3>
           <p
             className={`text-[11px] mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
           >
-            Kiểm soát các công nghệ tương tác đồ họa 3D, âm thanh thủy âm và
-            hiệu ứng môi trường
+            {isEn
+              ? "Control interactive 3D graphics, hydrophone audio, and ambient ocean effects"
+              : "Kiểm soát các công nghệ tương tác đồ họa 3D, âm thanh thủy âm và hiệu ứng môi trường"}
           </p>
         </div>
 
@@ -313,14 +331,17 @@ export default function DisplayTab({
               <div>
                 <div className="flex items-center gap-2">
                   <h4 className="text-sm font-bold">
-                    Kích hoạt trình xem 3D sinh vật
+                    {isEn
+                      ? "Enable 3D Species Viewer"
+                      : "Kích hoạt trình xem 3D sinh vật"}
                   </h4>
                 </div>
                 <p
                   className={`text-xs mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
                 >
-                  Cho phép người dùng xoay 360 độ và giải phẫu chi tiết mô hình
-                  3D sinh vật ở trang chi tiết loài và trang /3d.
+                  {isEn
+                    ? "Allow users to rotate 360 degrees and explore detailed 3D anatomical models on species detail pages and /3d."
+                    : "Cho phép người dùng xoay 360 độ và giải phẫu chi tiết mô hình 3D sinh vật ở trang chi tiết loài và trang /3d."}
                 </p>
               </div>
             </div>
@@ -363,14 +384,17 @@ export default function DisplayTab({
               <div>
                 <div className="flex items-center gap-2">
                   <h4 className="text-sm font-bold">
-                    Tự động phát âm thanh sinh vật
+                    {isEn
+                      ? "Auto-play Marine Species Audio"
+                      : "Tự động phát âm thanh sinh vật"}
                   </h4>
                 </div>
                 <p
                   className={`text-xs mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
                 >
-                  Tự động phát tiếng kêu đặc trưng của sinh vật hoặc âm thanh
-                  sóng ngầm khi mở trang chi tiết loài.
+                  {isEn
+                    ? "Automatically play characteristic species vocalizations or underwater ambient sounds when opening a species detail page."
+                    : "Tự động phát tiếng kêu đặc trưng của sinh vật hoặc âm thanh sóng ngầm khi mở trang chi tiết loài."}
                 </p>
               </div>
             </div>
@@ -413,14 +437,17 @@ export default function DisplayTab({
               <div>
                 <div className="flex items-center gap-2">
                   <h4 className="text-sm font-bold">
-                    Hiệu ứng bọt khí & Ánh sáng đại dương
+                    {isEn
+                      ? "Bubble & Ocean Lighting Effects"
+                      : "Hiệu ứng bọt khí & Ánh sáng đại dương"}
                   </h4>
                 </div>
                 <p
                   className={`text-xs mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}
                 >
-                  Hiển thị luồng sáng huyền ảo dưới đáy biển và các hạt bong
-                  bóng nước nổi lơ lửng trên toàn bộ portal.
+                  {isEn
+                    ? "Display atmospheric underwater light rays and floating water bubbles across the entire portal."
+                    : "Hiển thị luồng sáng huyền ảo dưới đáy biển và các hạt bong bóng nước nổi lơ lửng trên toàn bộ portal."}
                 </p>
               </div>
             </div>

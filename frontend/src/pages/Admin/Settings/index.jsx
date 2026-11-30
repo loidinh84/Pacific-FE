@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import * as Images from "../../../assets/Images";
 import { useTheme } from "../../../hooks/useTheme";
+import { useLanguage } from "../../../hooks/useLanguage";
 import { useToast } from "../../../hooks/useToast";
 import ToastContainer from "../../../hooks/ToastContainer";
 import {
@@ -49,6 +50,8 @@ import {
 
 export default function SystemSettings() {
   const { isDark, toggleTheme } = useTheme();
+  const { language } = useLanguage();
+  const isEn = language === "en";
   const { toasts, showToast, removeToast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -140,12 +143,24 @@ export default function SystemSettings() {
   }, []);
 
   const settingsTabs = [
-    { id: "general", label: "Thông tin chung", icon: Home },
-    { id: "display", label: "Hiển thị & Ngôn ngữ", icon: Languages },
-    { id: "content", label: "Nội dung & Bình luận", icon: MessageSquare },
-    { id: "users", label: "Tài khoản người dùng", icon: Users },
-    { id: "api", label: "API & Dữ liệu", icon: Database },
-    { id: "security", label: "Bảo mật", icon: Shield },
+    { id: "general", label: isEn ? "General Info" : "Thông tin chung", icon: Home },
+    {
+      id: "display",
+      label: isEn ? "Display & Language" : "Hiển thị & Ngôn ngữ",
+      icon: Languages,
+    },
+    {
+      id: "content",
+      label: isEn ? "Content & Comments" : "Nội dung & Bình luận",
+      icon: MessageSquare,
+    },
+    {
+      id: "users",
+      label: isEn ? "User Accounts" : "Tài khoản người dùng",
+      icon: Users,
+    },
+    { id: "api", label: isEn ? "API & Data" : "API & Dữ liệu", icon: Database },
+    { id: "security", label: isEn ? "Security" : "Bảo mật", icon: Shield },
   ];
 
   // Generic Update Handler
@@ -194,7 +209,10 @@ export default function SystemSettings() {
           const updated = { ...item, [field]: value };
           if (field === "platform" && (!item.url || item.url === "https://")) {
             const foundPreset = SOCIAL_PRESETS.find((p) => p.name === value);
-            if (foundPreset) updated.url = foundPreset.placeholder;
+            if (foundPreset)
+              updated.url = isEn
+                ? foundPreset.placeholderEn || foundPreset.placeholder
+                : foundPreset.placeholder;
           }
           return updated;
         }),
@@ -209,14 +227,21 @@ export default function SystemSettings() {
 
     if (!file.type.startsWith("image/")) {
       showToast(
-        "Vui lòng chọn tệp hình ảnh hợp lệ (PNG, JPG, SVG, WebP)",
+        isEn
+          ? "Please select a valid image file (PNG, JPG, SVG, WebP)"
+          : "Vui lòng chọn tệp hình ảnh hợp lệ (PNG, JPG, SVG, WebP)",
         "error",
       );
       return;
     }
 
     if (file.size > 2 * 1024 * 1024) {
-      showToast("Kích thước file ảnh không được vượt quá 2MB", "error");
+      showToast(
+        isEn
+          ? "Image file size must not exceed 2MB"
+          : "Kích thước file ảnh không được vượt quá 2MB",
+        "error",
+      );
       return;
     }
 
@@ -225,7 +250,9 @@ export default function SystemSettings() {
       updateSection("general", "logoUrl", reader.result);
       updateDocumentFavicon(reader.result);
       showToast(
-        "Đã chọn logo mới và cập nhật favicon! Hãy nhấn 'Lưu thay đổi' để lưu vào hệ thống.",
+        isEn
+          ? "New logo selected and favicon updated! Click 'Save Changes' to apply to the system."
+          : "Đã chọn logo mới và cập nhật favicon! Hãy nhấn 'Lưu thay đổi' để lưu vào hệ thống.",
         "info",
       );
     };
@@ -236,7 +263,10 @@ export default function SystemSettings() {
     updateSection("general", "logoUrl", "");
     updateDocumentFavicon(Images.Logo);
     if (logoInputRef.current) logoInputRef.current.value = "";
-    showToast("Đã đặt lại về logo mặc định", "info");
+    showToast(
+      isEn ? "Reset to default logo" : "Đã đặt lại về logo mặc định",
+      "info",
+    );
   };
 
   // Reset Tab Defaults Handlers
@@ -270,7 +300,12 @@ export default function SystemSettings() {
     }));
     updateDocumentFavicon(Images.Logo);
     if (logoInputRef.current) logoInputRef.current.value = "";
-    showToast("Đã khôi phục các giá trị mặc định cho Thông tin chung", "info");
+    showToast(
+      isEn
+        ? "Restored default values for General Info"
+        : "Đã khôi phục các giá trị mặc định cho Thông tin chung",
+      "info",
+    );
   };
 
   const handleResetDisplayDefaults = () => {
@@ -284,7 +319,9 @@ export default function SystemSettings() {
       },
     }));
     showToast(
-      "Đã khôi phục các giá trị mặc định cho Hiển thị & Ngôn ngữ",
+      isEn
+        ? "Restored default values for Display & Language"
+        : "Đã khôi phục các giá trị mặc định cho Hiển thị & Ngôn ngữ",
       "info",
     );
   };
@@ -294,12 +331,22 @@ export default function SystemSettings() {
     if (!word) return;
     const currentWords = formData.content.customBannedWords || [];
     if (currentWords.includes(word)) {
-      showToast(`Từ khóa "${word}" đã có trong danh sách cấm!`, "warning");
+      showToast(
+        isEn
+          ? `Keyword "${word}" is already in the banned list!`
+          : `Từ khóa "${word}" đã có trong danh sách cấm!`,
+        "warning",
+      );
       return;
     }
     updateSection("content", "customBannedWords", [...currentWords, word]);
     setBannedWordInput("");
-    showToast(`Đã thêm từ cấm "${word}" vào danh sách!`, "info");
+    showToast(
+      isEn
+        ? `Added banned keyword "${word}" to the list!`
+        : `Đã thêm từ cấm "${word}" vào danh sách!`,
+      "info",
+    );
   };
 
   const handleRemoveBannedWord = (wordToRemove) => {
@@ -309,7 +356,12 @@ export default function SystemSettings() {
       "customBannedWords",
       currentWords.filter((w) => w !== wordToRemove),
     );
-    showToast(`Đã xóa từ cấm "${wordToRemove}"`, "info");
+    showToast(
+      isEn
+        ? `Removed banned keyword "${wordToRemove}"`
+        : `Đã xóa từ cấm "${wordToRemove}"`,
+      "info",
+    );
   };
 
   const handleResetContentDefaults = () => {
@@ -329,7 +381,9 @@ export default function SystemSettings() {
       },
     }));
     showToast(
-      "Đã khôi phục các giá trị mặc định cho Nội dung & Bình luận",
+      isEn
+        ? "Restored default values for Content & Comments"
+        : "Đã khôi phục các giá trị mặc định cho Nội dung & Bình luận",
       "info",
     );
   };
@@ -349,7 +403,9 @@ export default function SystemSettings() {
       },
     }));
     showToast(
-      "Đã khôi phục các giá trị mặc định cho Tài khoản người dùng",
+      isEn
+        ? "Restored default values for User Accounts"
+        : "Đã khôi phục các giá trị mặc định cho Tài khoản người dùng",
       "info",
     );
   };
@@ -385,12 +441,17 @@ export default function SystemSettings() {
       );
       await updateAdminApiProvider(providerId, { isEnabled: newStatus });
       showToast(
-        `Đã ${newStatus ? "bật" : "tạm dừng"} kết nối nguồn dữ liệu`,
+        isEn
+          ? `Data source connection ${newStatus ? "enabled" : "paused"}`
+          : `Đã ${newStatus ? "bật" : "tạm dừng"} kết nối nguồn dữ liệu`,
         "info",
       );
     } catch (err) {
       showToast(
-        err.message || "Không thể cập nhật trạng thái nguồn dữ liệu",
+        err.message ||
+          (isEn
+            ? "Unable to update data source status"
+            : "Không thể cập nhật trạng thái nguồn dữ liệu"),
         "error",
       );
       loadApiProviders();
@@ -408,23 +469,32 @@ export default function SystemSettings() {
         [providerId]: {
           status: isOk ? "online" : "offline",
           latency: data.responseTimeMs || 120,
-          time: new Date().toLocaleTimeString("vi-VN", {
+          time: new Date().toLocaleTimeString(isEn ? "en-US" : "vi-VN", {
             hour: "2-digit",
             minute: "2-digit",
             second: "2-digit",
           }),
           message: isOk
-            ? "Kết nối ổn định"
-            : data.statusMessage || "Không phản hồi",
+            ? isEn
+              ? "Stable connection"
+              : "Kết nối ổn định"
+            : data.statusMessage || (isEn ? "No response" : "Không phản hồi"),
         },
       }));
       if (isOk) {
         showToast(
-          `Kết nối nguồn dữ liệu thành công (${data.responseTimeMs || 120}ms)`,
+          isEn
+            ? `Data source connected successfully (${data.responseTimeMs || 120}ms)`
+            : `Kết nối nguồn dữ liệu thành công (${data.responseTimeMs || 120}ms)`,
           "success",
         );
       } else {
-        showToast("Nguồn dữ liệu không phản hồi hoặc đang bảo trì", "warning");
+        showToast(
+          isEn
+            ? "Data source is unresponsive or under maintenance"
+            : "Nguồn dữ liệu không phản hồi hoặc đang bảo trì",
+          "warning",
+        );
       }
     } catch (err) {
       setProviderPings((prev) => ({
@@ -432,16 +502,17 @@ export default function SystemSettings() {
         [providerId]: {
           status: "offline",
           latency: null,
-          time: new Date().toLocaleTimeString("vi-VN", {
+          time: new Date().toLocaleTimeString(isEn ? "en-US" : "vi-VN", {
             hour: "2-digit",
             minute: "2-digit",
             second: "2-digit",
           }),
-          message: err.message || "Lỗi kết nối",
+          message: err.message || (isEn ? "Connection error" : "Lỗi kết nối"),
         },
       }));
       showToast(
-        "Lỗi kiểm tra kết nối: " + (err.message || "Không phản hồi"),
+        (isEn ? "Connection test error: " : "Lỗi kiểm tra kết nối: ") +
+          (err.message || (isEn ? "No response" : "Không phản hồi")),
         "error",
       );
     } finally {
@@ -454,7 +525,9 @@ export default function SystemSettings() {
     try {
       setIsTestingAll(true);
       showToast(
-        "Đang kiểm tra kết nối toàn bộ các cổng dữ liệu quốc tế...",
+        isEn
+          ? "Testing connections to all international data gateways..."
+          : "Đang kiểm tra kết nối toàn bộ các cổng dữ liệu quốc tế...",
         "info",
       );
       const res = await fetchAdminApiProviders(true);
@@ -469,21 +542,36 @@ export default function SystemSettings() {
                   ? "disabled"
                   : "offline",
             latency: p.responseTimeMs,
-            time: new Date().toLocaleTimeString("vi-VN", {
+            time: new Date().toLocaleTimeString(isEn ? "en-US" : "vi-VN", {
               hour: "2-digit",
               minute: "2-digit",
               second: "2-digit",
             }),
             message:
               p.statusMessage ||
-              (p.status === "ok" ? "Kết nối ổn định" : "Ngoại tuyến"),
+              (p.status === "ok"
+                ? isEn
+                  ? "Stable connection"
+                  : "Kết nối ổn định"
+                : isEn
+                  ? "Offline"
+                  : "Ngoại tuyến"),
           };
         });
         setProviderPings(pingMap);
-        showToast("Đã kiểm tra xong toàn bộ các nguồn dữ liệu!", "success");
+        showToast(
+          isEn
+            ? "Completed testing all data sources!"
+            : "Đã kiểm tra xong toàn bộ các nguồn dữ liệu!",
+          "success",
+        );
       }
     } catch (err) {
-      showToast("Lỗi kiểm tra đồng loạt: " + err.message, "error");
+      showToast(
+        (isEn ? "Batch connection test error: " : "Lỗi kiểm tra đồng loạt: ") +
+          err.message,
+        "error",
+      );
     } finally {
       setIsTestingAll(false);
     }
@@ -491,10 +579,20 @@ export default function SystemSettings() {
 
   const handleTriggerManualSync = () => {
     setIsManualSyncing(true);
-    showToast("Đang gửi yêu cầu đồng bộ danh mục sinh vật biển...", "info");
+    showToast(
+      isEn
+        ? "Sending request to sync marine species catalog..."
+        : "Đang gửi yêu cầu đồng bộ danh mục sinh vật biển...",
+      "info",
+    );
     setTimeout(() => {
       setIsManualSyncing(false);
-      showToast("Đã kích hoạt đồng bộ nền thành công!", "success");
+      showToast(
+        isEn
+          ? "Background sync triggered successfully!"
+          : "Đã kích hoạt đồng bộ nền thành công!",
+        "success",
+      );
     }, 1500);
   };
 
@@ -509,7 +607,12 @@ export default function SystemSettings() {
         timeoutSeconds: 5,
       },
     }));
-    showToast("Đã khôi phục các giá trị mặc định cho API & Dữ liệu", "info");
+    showToast(
+      isEn
+        ? "Restored default values for API & Data"
+        : "Đã khôi phục các giá trị mặc định cho API & Dữ liệu",
+      "info",
+    );
   };
 
   const handleResetSecurityDefaults = () => {
@@ -525,13 +628,23 @@ export default function SystemSettings() {
         adminPasswordExpiryDays: 90,
       },
     }));
-    showToast("Đã khôi phục các giá trị mặc định cho Bảo mật hệ thống", "info");
+    showToast(
+      isEn
+        ? "Restored default values for System Security"
+        : "Đã khôi phục các giá trị mặc định cho Bảo mật hệ thống",
+      "info",
+    );
   };
 
   // Save Settings to Backend API
   const handleSave = async () => {
     if (!formData.general.websiteName?.trim()) {
-      showToast("Tên website không được để trống", "error");
+      showToast(
+        isEn
+          ? "Website name cannot be empty"
+          : "Tên website không được để trống",
+        "error",
+      );
       return;
     }
 
@@ -540,7 +653,12 @@ export default function SystemSettings() {
       formData.general.contactEmail?.trim() &&
       !emailRegex.test(formData.general.contactEmail.trim())
     ) {
-      showToast("Email liên hệ hỗ trợ không đúng định dạng", "error");
+      showToast(
+        isEn
+          ? "Support contact email is not valid"
+          : "Email liên hệ hỗ trợ không đúng định dạng",
+        "error",
+      );
       return;
     }
 
@@ -549,7 +667,12 @@ export default function SystemSettings() {
       const res = await updateAdminSettings(formData);
       if (res?.success) {
         setSaveSuccess(true);
-        showToast("Đã lưu thiết lập hệ thống thành công!", "success");
+        showToast(
+          isEn
+            ? "System settings saved successfully!"
+            : "Đã lưu thiết lập hệ thống thành công!",
+          "success",
+        );
 
         // Đồng bộ tức thì logo, favicon và tên website tới Navbar, Header & Title
         try {
@@ -574,11 +697,19 @@ export default function SystemSettings() {
 
         setTimeout(() => setSaveSuccess(false), 3000);
       } else {
-        showToast(res?.error || "Không thể lưu thiết lập hệ thống", "error");
+        showToast(
+          res?.error ||
+            (isEn
+              ? "Unable to save system settings"
+              : "Không thể lưu thiết lập hệ thống"),
+          "error",
+        );
       }
     } catch (err) {
       showToast(
-        err?.response?.data?.error || err.message || "Lỗi khi lưu thiết lập",
+        err?.response?.data?.error ||
+          err.message ||
+          (isEn ? "Error saving settings" : "Lỗi khi lưu thiết lập"),
         "error",
       );
     } finally {
@@ -604,7 +735,7 @@ export default function SystemSettings() {
                 isDark ? "text-white" : "text-slate-800"
               }`}
             >
-              Thiết lập hệ thống
+              {isEn ? "System Settings" : "Thiết lập hệ thống"}
             </h2>
             {isLoading && (
               <RefreshCw size={14} className="text-cyan-400 animate-spin" />
@@ -732,10 +863,18 @@ export default function SystemSettings() {
                       ? "bg-white/5 border-white/10 hover:bg-white/10 text-slate-300 hover:text-white"
                       : "bg-slate-100 border-slate-200 hover:bg-slate-200 text-slate-700"
                   }`}
-                  title="Đặt lại thông tin thương hiệu về mặc định"
+                  title={
+                    isEn
+                      ? "Reset brand information to defaults"
+                      : "Đặt lại thông tin thương hiệu về mặc định"
+                  }
                 >
                   <RotateCcw size={13} />
-                  <span>Khôi phục mặc định tab này</span>
+                  <span>
+                    {isEn
+                      ? "Reset this tab to defaults"
+                      : "Khôi phục mặc định tab này"}
+                  </span>
                 </button>
               )}
               {activeTab === "display" && (
@@ -747,10 +886,18 @@ export default function SystemSettings() {
                       ? "bg-white/5 border-white/10 hover:bg-white/10 text-slate-300 hover:text-white"
                       : "bg-slate-100 border-slate-200 hover:bg-slate-200 text-slate-700"
                   }`}
-                  title="Đặt lại hiển thị & ngôn ngữ về mặc định"
+                  title={
+                    isEn
+                      ? "Reset display & language settings to defaults"
+                      : "Đặt lại hiển thị & ngôn ngữ về mặc định"
+                  }
                 >
                   <RotateCcw size={13} />
-                  <span>Khôi phục mặc định tab này</span>
+                  <span>
+                    {isEn
+                      ? "Reset this tab to defaults"
+                      : "Khôi phục mặc định tab này"}
+                  </span>
                 </button>
               )}
               {activeTab === "content" && (
@@ -762,10 +909,18 @@ export default function SystemSettings() {
                       ? "bg-white/5 border-white/10 hover:bg-white/10 text-slate-300 hover:text-white"
                       : "bg-slate-100 border-slate-200 hover:bg-slate-200 text-slate-700"
                   }`}
-                  title="Đặt lại cài đặt nội dung & kiểm duyệt về mặc định"
+                  title={
+                    isEn
+                      ? "Reset content & moderation settings to defaults"
+                      : "Đặt lại cài đặt nội dung & kiểm duyệt về mặc định"
+                  }
                 >
                   <RotateCcw size={13} />
-                  <span>Khôi phục mặc định tab này</span>
+                  <span>
+                    {isEn
+                      ? "Reset this tab to defaults"
+                      : "Khôi phục mặc định tab này"}
+                  </span>
                 </button>
               )}
               {activeTab === "users" && (
@@ -777,10 +932,18 @@ export default function SystemSettings() {
                       ? "bg-white/5 border-white/10 hover:bg-white/10 text-slate-300 hover:text-white"
                       : "bg-slate-100 border-slate-200 hover:bg-slate-200 text-slate-700"
                   }`}
-                  title="Đặt lại cài đặt tài khoản người dùng về mặc định"
+                  title={
+                    isEn
+                      ? "Reset user account settings to defaults"
+                      : "Đặt lại cài đặt tài khoản người dùng về mặc định"
+                  }
                 >
                   <RotateCcw size={13} />
-                  <span>Khôi phục mặc định tab này</span>
+                  <span>
+                    {isEn
+                      ? "Reset this tab to defaults"
+                      : "Khôi phục mặc định tab này"}
+                  </span>
                 </button>
               )}
               {activeTab === "api" && (
@@ -792,10 +955,18 @@ export default function SystemSettings() {
                       ? "bg-white/5 border-white/10 hover:bg-white/10 text-slate-300 hover:text-white"
                       : "bg-slate-100 border-slate-200 hover:bg-slate-200 text-slate-700"
                   }`}
-                  title="Đặt lại cài đặt API & dữ liệu về mặc định"
+                  title={
+                    isEn
+                      ? "Reset API & data settings to defaults"
+                      : "Đặt lại cài đặt API & dữ liệu về mặc định"
+                  }
                 >
                   <RotateCcw size={13} />
-                  <span>Khôi phục mặc định tab này</span>
+                  <span>
+                    {isEn
+                      ? "Reset this tab to defaults"
+                      : "Khôi phục mặc định tab này"}
+                  </span>
                 </button>
               )}
               {activeTab === "security" && (
@@ -807,10 +978,18 @@ export default function SystemSettings() {
                       ? "bg-white/5 border-white/10 hover:bg-white/10 text-slate-300 hover:text-white"
                       : "bg-slate-100 border-slate-200 hover:bg-slate-200 text-slate-700"
                   }`}
-                  title="Đặt lại cài đặt bảo mật hệ thống về mặc định"
+                  title={
+                    isEn
+                      ? "Reset system security settings to defaults"
+                      : "Đặt lại cài đặt bảo mật hệ thống về mặc định"
+                  }
                 >
                   <RotateCcw size={13} />
-                  <span>Khôi phục mặc định tab này</span>
+                  <span>
+                    {isEn
+                      ? "Reset this tab to defaults"
+                      : "Khôi phục mặc định tab này"}
+                  </span>
                 </button>
               )}
             </div>
@@ -819,7 +998,9 @@ export default function SystemSettings() {
               {saveSuccess && (
                 <span className="flex items-center gap-1.5 text-xs text-emerald-400 font-semibold animate-in fade-in">
                   <Check size={15} />
-                  Đã lưu thay đổi thành công!
+                  {isEn
+                    ? "Changes saved successfully!"
+                    : "Đã lưu thay đổi thành công!"}
                 </span>
               )}
               <button
@@ -830,12 +1011,12 @@ export default function SystemSettings() {
                 {isSaving ? (
                   <>
                     <RefreshCw size={15} className="animate-spin" />
-                    <span>Đang lưu...</span>
+                    <span>{isEn ? "Saving..." : "Đang lưu..."}</span>
                   </>
                 ) : (
                   <>
                     <Save size={15} />
-                    <span>Lưu thay đổi</span>
+                    <span>{isEn ? "Save Changes" : "Lưu thay đổi"}</span>
                   </>
                 )}
               </button>

@@ -5,7 +5,13 @@ import { useLanguage } from "../../hooks/useLanguage";
 import { SPECIES_DATA } from "../../mocks/speciesMock";
 import { fetchSpeciesList } from "../../services/speciesApi";
 import { FishHidden } from "../../assets/Images";
-import { getLocalizedCategory, getLocalizedSpeciesName } from "../../utils/speciesFormatters";
+import {
+  getLocalizedCategory,
+  getLocalizedSpeciesName,
+  localizeEastSeaZone,
+  localizeOceanZone,
+  formatConservationLabel,
+} from "../../utils/speciesFormatters";
 
 const IUCN_COLORS = {
   CR: "bg-rose-500/12 text-rose-700 border-rose-500/25",
@@ -40,8 +46,10 @@ export default function SpeciesSection() {
             sciName: s.scientificName,
             image: s.image,
             cCode: s.conservationStatus?.code || s.conservationCode || "LC",
-            cName: s.conservationStatus?.name || s.conservation || "Ít lo ngại",
-            depthZone: s.oceanZone?.name || s.oceanZone || "Tầng mặt (0 - 200m)",
+            cName: formatConservationLabel(s.conservationStatus, s.conservationCode, "vi"),
+            cNameEn: formatConservationLabel(s.conservationStatus, s.conservationCode, "en"),
+            depthZoneVi: s.oceanZone?.name || s.oceanZone || "Tầng mặt (0 - 200m)",
+            depthZoneEn: localizeOceanZone(s.oceanZone?.name || s.oceanZone, "en"),
             stats: [
               {
                 val: s.sizeMaxCm ? `${(s.sizeMaxCm / 100).toFixed(1)}m` : null,
@@ -61,12 +69,16 @@ export default function SpeciesSection() {
               },
             ],
             descVi:
+              s.descriptionVi ||
               s.description ||
               (s.diet ? `Tập tính ăn: ${s.diet}.` : "") ||
               `Sinh vật đặc hữu phân bố tại vùng biển ${s.eastSeaZone || "Biển Đông"}.`,
             descEn:
-              s.description ||
-              `Endemic marine creature found in ${s.eastSeaZone || "East Sea"}.`,
+              s.descriptionEn ||
+              (s.description && !/[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i.test(s.description)
+                ? s.description
+                : "") ||
+              `Marine species inhabiting ${localizeEastSeaZone(s.eastSeaZone, "en")}.`,
             reverse: idx % 2 !== 0,
             aos: idx % 2 === 0 ? "fade-right" : "fade-left",
           }));
@@ -138,10 +150,14 @@ export default function SpeciesSection() {
                             <span>IUCN: {s.cCode}</span>
                           </span>
                         )}
-                        {s.depthZone && (
+                        {(s.depthZoneVi || s.depthZone) && (
                           <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-full bg-white/70 text-[#334155] border border-slate-900/10">
                             <Waves size={13} className="text-[#0284c7]" />
-                            <span>{s.depthZone}</span>
+                            <span>
+                              {isEn
+                                ? s.depthZoneEn || localizeOceanZone(s.depthZone, "en")
+                                : s.depthZoneVi || s.depthZone}
+                            </span>
                           </span>
                         )}
                       </div>

@@ -13,6 +13,7 @@ import {
   Pencil,
 } from "lucide-react";
 import { useTheme } from "../../../hooks/useTheme";
+import { useLanguage } from "../../../hooks/useLanguage";
 import SpeciesExpandedDetail from "./SpeciesExpandedDetail";
 import SpeciesPaginationFooter from "./SpeciesPaginationFooter";
 
@@ -47,6 +48,8 @@ export default function SpeciesTable({
   onPerPageChange = () => {},
 }) {
   const { isDark } = useTheme();
+  const { language } = useLanguage();
+  const isEn = language === "en";
 
   // Helper render sort icon
   const renderSortIcon = (columnKey) => {
@@ -109,8 +112,12 @@ export default function SpeciesTable({
                   }`}
                   title={
                     checkedIds.length === filteredList.length && filteredList.length > 0
-                      ? "Bỏ chọn tất cả"
-                      : "Chọn tất cả"
+                      ? isEn
+                        ? "Deselect all"
+                        : "Bỏ chọn tất cả"
+                      : isEn
+                        ? "Select all"
+                        : "Chọn tất cả"
                   }
                 >
                   {checkedIds.length === filteredList.length &&
@@ -128,7 +135,9 @@ export default function SpeciesTable({
                   onClick={() => onSort("code")}
                   className="group flex items-center gap-1.5 cursor-pointer font-bold w-full text-left hover:text-sky-300 transition-colors"
                 >
-                  <span className={sortBy === "code" ? "text-sky-300" : ""}>Mã sinh vật</span>
+                  <span className={sortBy === "code" ? "text-sky-300" : ""}>
+                    {isEn ? "Species Code" : "Mã sinh vật"}
+                  </span>
                   {renderSortIcon("code")}
                 </button>
               </th>
@@ -139,7 +148,9 @@ export default function SpeciesTable({
                   onClick={() => onSort("name")}
                   className="group flex items-center gap-1.5 cursor-pointer font-bold w-full text-left hover:text-sky-300 transition-colors"
                 >
-                  <span className={sortBy === "name" ? "text-sky-300" : ""}>Tên sinh vật</span>
+                  <span className={sortBy === "name" ? "text-sky-300" : ""}>
+                    {isEn ? "Species Name" : "Tên sinh vật"}
+                  </span>
                   {renderSortIcon("name")}
                 </button>
               </th>
@@ -150,7 +161,9 @@ export default function SpeciesTable({
                   onClick={() => onSort("gbifId")}
                   className="group flex items-center gap-1.5 cursor-pointer font-bold w-full text-left hover:text-sky-300 transition-colors"
                 >
-                  <span className={sortBy === "gbifId" ? "text-sky-300" : ""}>Mã định danh</span>
+                  <span className={sortBy === "gbifId" ? "text-sky-300" : ""}>
+                    {isEn ? "Identifier" : "Mã định danh"}
+                  </span>
                   {renderSortIcon("gbifId")}
                 </button>
               </th>
@@ -161,7 +174,9 @@ export default function SpeciesTable({
                   onClick={() => onSort("source")}
                   className="group flex items-center gap-1.5 cursor-pointer font-bold w-full text-left hover:text-sky-300 transition-colors"
                 >
-                  <span className={sortBy === "source" ? "text-sky-300" : ""}>Nguồn</span>
+                  <span className={sortBy === "source" ? "text-sky-300" : ""}>
+                    {isEn ? "Source" : "Nguồn"}
+                  </span>
                   {renderSortIcon("source")}
                 </button>
               </th>
@@ -172,7 +187,9 @@ export default function SpeciesTable({
                   onClick={() => onSort("location")}
                   className="group flex items-center gap-1.5 cursor-pointer font-bold w-full text-left hover:text-sky-300 transition-colors"
                 >
-                  <span className={sortBy === "location" ? "text-sky-300" : ""}>Vị trí</span>
+                  <span className={sortBy === "location" ? "text-sky-300" : ""}>
+                    {isEn ? "Location" : "Vị trí"}
+                  </span>
                   {renderSortIcon("location")}
                 </button>
               </th>
@@ -183,7 +200,9 @@ export default function SpeciesTable({
                   onClick={() => onSort("conservationCode")}
                   className="group flex items-center gap-1.5 cursor-pointer font-bold w-full text-left hover:text-sky-300 transition-colors"
                 >
-                  <span className={sortBy === "conservationCode" ? "text-sky-300" : ""}>Bảo tồn</span>
+                  <span className={sortBy === "conservationCode" ? "text-sky-300" : ""}>
+                    {isEn ? "Conservation" : "Bảo tồn"}
+                  </span>
                   {renderSortIcon("conservationCode")}
                 </button>
               </th>
@@ -194,7 +213,9 @@ export default function SpeciesTable({
                   onClick={() => onSort("views")}
                   className="group flex items-center justify-center gap-1.5 cursor-pointer font-bold w-full text-center hover:text-sky-300 transition-colors"
                 >
-                  <span className={sortBy === "views" ? "text-sky-300" : ""}>Lượt xem</span>
+                  <span className={sortBy === "views" ? "text-sky-300" : ""}>
+                    {isEn ? "Views" : "Lượt xem"}
+                  </span>
                   {renderSortIcon("views")}
                 </button>
               </th>
@@ -205,14 +226,16 @@ export default function SpeciesTable({
                   onClick={() => onSort("is_visible")}
                   className="group flex items-center justify-center gap-1.5 cursor-pointer font-bold w-full text-center hover:text-sky-300 transition-colors"
                 >
-                  <span className={sortBy === "is_visible" ? "text-sky-300" : ""}>Trạng thái</span>
+                  <span className={sortBy === "is_visible" ? "text-sky-300" : ""}>
+                    {isEn ? "Status" : "Trạng thái"}
+                  </span>
                   {renderSortIcon("is_visible")}
                 </button>
               </th>
 
               {/* Thao tác */}
               <th className="px-2 py-3.5 w-[9%] min-w-[76px] text-center whitespace-nowrap bg-inherit">
-                <span>Thao tác</span>
+                <span>{isEn ? "Actions" : "Thao tác"}</span>
               </th>
             </tr>
           </thead>
@@ -246,7 +269,9 @@ export default function SpeciesTable({
                         isDark ? "text-white" : "text-slate-800"
                       }`}
                     >
-                      Không tìm thấy sinh vật phù hợp
+                      {isEn
+                        ? "No matching species found"
+                        : "Không tìm thấy sinh vật phù hợp"}
                     </h2>
                     <p
                       className={`text-xs sm:text-sm mt-1.5 leading-relaxed ${
@@ -254,8 +279,12 @@ export default function SpeciesTable({
                       }`}
                     >
                       {hasActiveFilters
-                        ? "Không có sinh vật nào khớp với bộ lọc hoặc từ khóa tìm kiếm của bạn. Hãy thử xóa bộ lọc để xem toàn bộ danh mục."
-                        : "Cơ sở dữ liệu sinh vật hiện đang trống hoặc chưa có bản ghi nào được tạo."}
+                        ? isEn
+                          ? "No species match your current filters or search query. Try resetting filters to view the full catalog."
+                          : "Không có sinh vật nào khớp với bộ lọc hoặc từ khóa tìm kiếm của bạn. Hãy thử xóa bộ lọc để xem toàn bộ danh mục."
+                        : isEn
+                          ? "The species database is currently empty or no records have been created yet."
+                          : "Cơ sở dữ liệu sinh vật hiện đang trống hoặc chưa có bản ghi nào được tạo."}
                     </p>
 
                     <div className="flex flex-wrap items-center justify-center gap-3 mt-5">
@@ -265,7 +294,7 @@ export default function SpeciesTable({
                           className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/15 border border-white/20 text-white transition-all cursor-pointer active:scale-95"
                         >
                           <RotateCcw size={14} />
-                          <span>Đặt lại bộ lọc</span>
+                          <span>{isEn ? "Reset filters" : "Đặt lại bộ lọc"}</span>
                         </button>
                       )}
 
@@ -275,7 +304,7 @@ export default function SpeciesTable({
                           className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow-sm border border-sky-400/20 transition-all cursor-pointer active:scale-95"
                         >
                           <Plus size={14} />
-                          <span>Thêm sinh vật mới</span>
+                          <span>{isEn ? "Add new species" : "Thêm sinh vật mới"}</span>
                         </button>
                       )}
                     </div>
@@ -331,7 +360,9 @@ export default function SpeciesTable({
                         isDark ? "text-white" : "text-slate-900"
                       }`}
                     >
-                      {item.name || item.scientificName || "Sinh vật biển"}
+                      {item.name ||
+                        item.scientificName ||
+                        (isEn ? "Marine species" : "Sinh vật biển")}
                     </td>
                     <td
                       className={`px-2.5 py-3.5 font-mono text-xs truncate ${
@@ -380,7 +411,7 @@ export default function SpeciesTable({
                         isDark ? "text-slate-300" : "text-slate-600"
                       }`}
                     >
-                      {(item.views || 0).toLocaleString()}
+                      {(item.views || 0).toLocaleString(isEn ? "en-US" : "vi-VN")}
                     </td>
                     <td className="px-2.5 py-3.5 text-center truncate">
                       <span
@@ -413,7 +444,15 @@ export default function SpeciesTable({
                               ? "text-slate-400 hover:text-white hover:bg-white/10"
                               : "text-slate-500 hover:text-slate-900 hover:bg-slate-100"
                           }`}
-                          title={isExpanded ? "Thu gọn chi tiết" : "Xem chi tiết sinh vật"}
+                          title={
+                            isExpanded
+                              ? isEn
+                                ? "Collapse details"
+                                : "Thu gọn chi tiết"
+                              : isEn
+                                ? "View species details"
+                                : "Xem chi tiết sinh vật"
+                          }
                         >
                           <Eye size={15} />
                         </button>
@@ -424,7 +463,7 @@ export default function SpeciesTable({
                               ? "text-slate-400 hover:text-amber-300 hover:bg-amber-950/30"
                               : "text-slate-500 hover:text-amber-700 hover:bg-amber-50"
                           }`}
-                          title="Chỉnh sửa thông tin"
+                          title={isEn ? "Edit details" : "Chỉnh sửa thông tin"}
                         >
                           <Pencil size={15} />
                         </button>

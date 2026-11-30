@@ -1,10 +1,14 @@
 import { Layers } from "lucide-react";
+import { useLanguage } from "../../../../hooks/useLanguage";
+import { localizeOceanZone } from "../../../../utils/speciesFormatters";
 
 export default function ZoneDistribution({
   zones = [],
   isDark = true,
   isLoading = false,
 }) {
+  const { language } = useLanguage();
+  const isEn = language === "en";
   const total = zones.reduce((acc, curr) => acc + (curr.speciesCount || 0), 0);
 
   const zoneColors = [
@@ -25,11 +29,11 @@ export default function ZoneDistribution({
         <div className="flex items-center gap-2">
           <Layers size={18} className="text-blue-400" />
           <h3 className={`text-base font-bold font-heading ${isDark ? "text-white" : "text-slate-900"}`}>
-            Sinh vật theo tầng đại dương
+            {isEn ? "Species by Ocean Zone" : "Sinh vật theo tầng đại dương"}
           </h3>
         </div>
         <span className={`text-xs font-semibold ${isDark ? "text-slate-400" : "text-slate-500"}`}>
-          {total} loài phân bố
+          {isEn ? `${total} species` : `${total} loài phân bố`}
         </span>
       </div>
 
@@ -40,14 +44,14 @@ export default function ZoneDistribution({
           ))
         ) : !zones.length ? (
           <div className="py-8 text-center text-xs text-slate-400">
-            Chưa có thông tin phân bố tầng
+            {isEn ? "No depth zone distribution data yet" : "Chưa có thông tin phân bố tầng"}
           </div>
         ) : (
           zones.map((z, idx) => {
             const count = z.speciesCount || 0;
             const pct = total > 0 ? Math.round((count / total) * 100) : 0;
             const color = zoneColors[idx % zoneColors.length];
-            const cleanName = z.name?.split("/")?.[0]?.trim() || z.name;
+            const cleanName = localizeOceanZone(z.name?.split("/")?.[0]?.trim() || z.name, language);
             const depthText =
               z.depthMin != null && z.depthMax != null
                 ? `${z.depthMin} - ${z.depthMax}m`
@@ -64,7 +68,7 @@ export default function ZoneDistribution({
                       className={`font-semibold truncate ${
                         isDark ? "text-white" : "text-slate-800"
                       }`}
-                      title={z.name}
+                      title={cleanName}
                     >
                       {cleanName}
                     </span>
@@ -75,7 +79,9 @@ export default function ZoneDistribution({
                     )}
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className={`font-bold ${color.text}`}>{count} loài</span>
+                    <span className={`font-bold ${color.text}`}>
+                      {isEn ? `${count} species` : `${count} loài`}
+                    </span>
                     <span className="text-[11px] text-slate-400 w-8 text-right">
                       {pct}%
                     </span>

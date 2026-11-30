@@ -32,35 +32,43 @@ import {
   getSpeciesFavoriteStatus,
   toggleSpeciesFavorite,
 } from "../../services/speciesApi";
+import { localizeEastSeaZone } from "../../utils/speciesFormatters";
 
 // Chuẩn hóa phân hạng bảo tồn Sách Đỏ
 const RED_LIST_BADGES = {
   CR: {
     label: "Cực kỳ nguy cấp (CR)",
+    labelEn: "Critically Endangered (CR)",
     style: "bg-rose-500/12 text-rose-700 border-rose-500/30",
   },
   EN: {
     label: "Nguy cấp (EN)",
+    labelEn: "Endangered (EN)",
     style: "bg-orange-500/12 text-orange-700 border-orange-500/30",
   },
   VU: {
     label: "Sắp nguy cấp (VU)",
+    labelEn: "Vulnerable (VU)",
     style: "bg-amber-500/12 text-amber-800 border-amber-500/30",
   },
   NT: {
     label: "Gần bị đe dọa (NT)",
+    labelEn: "Near Threatened (NT)",
     style: "bg-yellow-500/12 text-yellow-800 border-yellow-500/30",
   },
   LC: {
     label: "Ít quan tâm (LC)",
+    labelEn: "Least Concern (LC)",
     style: "bg-emerald-500/12 text-emerald-700 border-emerald-500/30",
   },
   DD: {
     label: "Thiếu dữ liệu (DD)",
+    labelEn: "Data Deficient (DD)",
     style: "bg-slate-500/12 text-slate-700 border-slate-500/30",
   },
   NE: {
     label: "Chưa đánh giá (NE)",
+    labelEn: "Not Evaluated (NE)",
     style: "bg-zinc-500/12 text-zinc-700 border-zinc-500/30",
   },
 };
@@ -619,11 +627,12 @@ export function SpeciesDetailHero({ species }) {
       "unknown",
     ];
     if (genericTerms.includes(lower)) return null;
-    return raw
+    const cleaned = raw
       .replace(/\s*&\s*thái bình dương/gi, "")
       .replace(/\s*&\s*pacific/gi, "")
       .trim();
-  }, [species.eastSeaZone]);
+    return localizeEastSeaZone(cleaned, language);
+  }, [species.eastSeaZone, language]);
 
   const dossierIcons = [
     <Thermometer size={18} className="text-cyan-400" />,
@@ -917,7 +926,9 @@ export function SpeciesDetailHero({ species }) {
               {t("speciesDetail.conservationStatus") || "Tình trạng bảo tồn"}
             </span>
             <span className="text-rose-700 font-semibold text-sm sm:text-base mt-0.5 block leading-snug line-clamp-2">
-              {status || redListMeta.label || "Ít quan tâm (LC)"}
+              {status ||
+                (isEn ? redListMeta.labelEn : redListMeta.label) ||
+                (isEn ? "Least Concern (LC)" : "Ít quan tâm (LC)")}
             </span>
           </div>
         </div>
@@ -1028,7 +1039,7 @@ export function SpeciesDetailHero({ species }) {
                     >
                       <img
                         src={imgSrc}
-                        alt={`${speciesName} - ảnh ${idx + 1}`}
+                        alt={isEn ? `${speciesName} - photo ${idx + 1}` : `${speciesName} - ảnh ${idx + 1}`}
                         className={`w-full h-full object-cover select-none pointer-events-none transition-transform duration-700 ${
                           isCenter ? "group-hover/img:scale-105" : ""
                         }`}
@@ -1068,7 +1079,7 @@ export function SpeciesDetailHero({ species }) {
                         ? "w-6 bg-[#0284c7]"
                         : "w-1.5 bg-[#0f172a]/25 hover:bg-[#0f172a]/45"
                     }`}
-                    aria-label={`Xem ảnh ${i + 1}`}
+                    aria-label={isEn ? `View photo ${i + 1}` : `Xem ảnh ${i + 1}`}
                   />
                 ))}
               </div>
@@ -1129,7 +1140,7 @@ export function SpeciesDetailHero({ species }) {
                   type="button"
                   onClick={closeLightbox}
                   className="p-2 sm:p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-all cursor-pointer border border-white/15 hover:border-cyan-400 shadow-md"
-                  title="Đóng (Esc)"
+                  title={isEn ? "Close (Esc)" : "Đóng (Esc)"}
                   aria-label="Close lightbox"
                 >
                   <X size={18} />
@@ -1187,7 +1198,11 @@ export function SpeciesDetailHero({ species }) {
                   exit={{ opacity: 0, scale: 0.95 }}
                   transition={{ duration: 0.22 }}
                   src={images[activeImageIdx]}
-                  alt={`${speciesName} - ảnh phóng to ${activeImageIdx + 1}`}
+                  alt={
+                    isEn
+                      ? `${speciesName} - zoomed photo ${activeImageIdx + 1}`
+                      : `${speciesName} - ảnh phóng to ${activeImageIdx + 1}`
+                  }
                   className="max-h-[72vh] md:max-h-[78vh] max-w-full object-contain rounded-2xl shadow-2xl border border-white/10 select-none pointer-events-none"
                   draggable={false}
                   onError={(e) => {

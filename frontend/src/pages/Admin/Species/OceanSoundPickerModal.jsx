@@ -11,8 +11,27 @@ import {
   Globe,
 } from "lucide-react";
 import { useTheme } from "../../../hooks/useTheme";
+import { useLanguage } from "../../../hooks/useLanguage";
 import { useLockBodyScroll } from "../../../hooks/useLockBodyScroll";
 import { getOceanAudioLibrary, searchOceanAudioAdvanced } from "../../../services/speciesApi";
+
+const CATEGORY_OPTIONS = [
+  { value: "Tất cả", labelVi: "Tất cả", labelEn: "All" },
+  { value: "Cá voi & Thân mềm", labelVi: "Cá voi & Thân mềm", labelEn: "Whales & Mollusks" },
+  { value: "Cá heo & Cá mập", labelVi: "Cá heo & Cá mập", labelEn: "Dolphins & Sharks" },
+  { value: "Môi trường biển sâu", labelVi: "Môi trường biển sâu", labelEn: "Deep Sea Ambience" },
+  {
+    value: "Cơ sở dữ liệu Sinh học Biển",
+    labelVi: "Cơ sở dữ liệu Sinh học Biển",
+    labelEn: "Marine Biology Database",
+  },
+];
+
+const getCategoryLabel = (category, isEn) => {
+  const match = CATEGORY_OPTIONS.find((opt) => opt.value === category);
+  if (!match) return category;
+  return isEn ? match.labelEn : match.labelVi;
+};
 
 export default function OceanSoundPickerModal({
   isOpen,
@@ -21,6 +40,8 @@ export default function OceanSoundPickerModal({
   currentSoundUrl = "",
 }) {
   const { isDark } = useTheme();
+  const { language } = useLanguage();
+  const isEn = language === "en";
   useLockBodyScroll(isOpen);
 
   // Danh sách âm thanh đầy đủ tải từ API
@@ -31,19 +52,11 @@ export default function OceanSoundPickerModal({
 
   const [isLoadingInit, setIsLoadingInit] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
-  const [initError, setInitError] = useState(null);
+  const [initError, setInitError] = useState(false);
   const [searchError, setSearchError] = useState(null);
 
   const [playingId, setPlayingId] = useState(null);
   const audioRef = useRef(null);
-
-  const categories = [
-    "Tất cả",
-    "Cá voi & Thân mềm",
-    "Cá heo & Cá mập",
-    "Môi trường biển sâu",
-    "Cơ sở dữ liệu Sinh học Biển",
-  ];
 
   // ─── Load default catalog ONCE when modal opens ──────────────────────────
   useEffect(() => {
@@ -53,14 +66,14 @@ export default function OceanSoundPickerModal({
     let isMounted = true;
     const load = async () => {
       setIsLoadingInit(true);
-      setInitError(null);
+      setInitError(false);
       try {
         const res = await getOceanAudioLibrary("Tất cả");
         if (isMounted && res?.success && Array.isArray(res.data)) {
           setAllSounds(res.data);
         }
       } catch {
-        if (isMounted) setInitError("Không thể tải danh sách âm thanh. Kiểm tra kết nối Backend.");
+        if (isMounted) setInitError(true);
       } finally {
         if (isMounted) setIsLoadingInit(false);
       }
@@ -122,16 +135,32 @@ export default function OceanSoundPickerModal({
           return [...prev, ...newItems];
         });
       } else {
-        setSearchError(`Không tìm thấy bản ghi nào cho "${q}" trên Freesound.org.`);
+        setSearchError({ type: "not_found", query: q });
       }
     } catch {
-      setSearchError("Lỗi kết nối Freesound. Vui lòng thử lại.");
+      setSearchError({ type: "connection" });
     } finally {
       setIsSearching(false);
     }
   }, [searchTerm]);
 
   if (!isOpen) return null;
+
+  const initErrorMessage = initError
+    ? isEn
+      ? "Unable to load audio library. Please check the backend connection."
+      : "Không thể tải danh sách âm thanh. Kiểm tra kết nối Backend."
+    : null;
+
+  const searchErrorMessage = searchError
+    ? searchError.type === "not_found"
+      ? isEn
+        ? `No recordings found for "${searchError.query}" on Freesound.org.`
+        : `Không tìm thấy bản ghi nào cho "${searchError.query}" trên Freesound.org.`
+      : isEn
+        ? "Freesound connection error. Please try again."
+        : "Lỗi kết nối Freesound. Vui lòng thử lại."
+    : null;
 
   // ─── Audio play/pause ──────────────────────────────────────────────────────
   const handlePlayToggle = (sound) => {
@@ -186,19 +215,25 @@ export default function OceanSoundPickerModal({
             </div>
             <div>
               <h3 className="font-bold text-base flex items-center gap-2">
-                <span>Kho Âm Thanh Đại Dương</span>
+                <span>{isEn ? "Ocean Sound Library" : "Kho Âm Thanh Đại Dương"}</span>
                 <span className="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[11px] font-bold border border-cyan-400/30">
-                  {allSounds.length} bản ghi
+                  {isEn
+                    ? `${allSounds.length} recordings`
+                    : `${allSounds.length} bản ghi`}
                 </span>
               </h3>
               <p className={`text-[11px] mt-0.5 ${isDark ? "text-white/40" : "text-slate-400"}`}>
-                Dữ liệu thực tế từ Freesound.org Community Bioacoustics
+                {isEn
+                  ? "Real-world recordings from Freesound.org Community Bioacoustics"
+                  : "Dữ liệu thực tế từ Freesound.org Community Bioacoustics"}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={handleClose}
+            title={isEn ? "Close" : "Đóng"}
+            aria-label={isEn ? "Close" : "Đóng"}
             className={`p-2 rounded-xl border transition-all cursor-pointer ${
               isDark
                 ? "border-white/15 hover:bg-white/10 text-white/70"
@@ -220,7 +255,11 @@ export default function OceanSoundPickerModal({
               />
               <input
                 type="text"
-                placeholder="Lọc theo tên loài, âm thanh... (VD: cá voi, dolphin)"
+                placeholder={
+                  isEn
+                    ? "Filter by species or sound... (e.g., whale, dolphin)"
+                    : "Lọc theo tên loài, âm thanh... (VD: cá voi, dolphin)"
+                }
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleAdvancedSearch()}
@@ -236,7 +275,11 @@ export default function OceanSoundPickerModal({
               type="button"
               onClick={handleAdvancedSearch}
               disabled={!searchTerm.trim() || isSearching}
-              title="Tìm kiếm thêm trực tiếp trên Freesound.org"
+              title={
+                isEn
+                  ? "Search more directly on Freesound.org"
+                  : "Tìm kiếm thêm trực tiếp trên Freesound.org"
+              }
               className={`px-3 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shrink-0 ${
                 !searchTerm.trim() || isSearching
                   ? isDark ? "opacity-30 border-white/10 text-white/30" : "opacity-30 border-slate-200 text-slate-400"
@@ -255,28 +298,28 @@ export default function OceanSoundPickerModal({
           </div>
 
           {/* Search error / no results from advanced search */}
-          {searchError && (
+          {searchErrorMessage && (
             <p className="text-[11px] text-amber-400 flex items-center gap-1.5 px-1">
-              <AlertCircle size={12} /> {searchError}
+              <AlertCircle size={12} /> {searchErrorMessage}
             </p>
           )}
 
           {/* Category Tabs */}
           <div className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
-            {categories.map((cat) => (
+            {CATEGORY_OPTIONS.map((cat) => (
               <button
-                key={cat}
+                key={cat.value}
                 type="button"
-                onClick={() => setSelectedCategory(cat)}
+                onClick={() => setSelectedCategory(cat.value)}
                 className={`px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                  selectedCategory === cat
+                  selectedCategory === cat.value
                     ? "bg-cyan-500 text-white shadow-sm font-bold"
                     : isDark
                       ? "bg-white/5 hover:bg-white/10 text-white/70"
                       : "bg-white hover:bg-slate-200 border text-slate-600"
                 }`}
               >
-                {cat}
+                {isEn ? cat.labelEn : cat.labelVi}
               </button>
             ))}
           </div>
@@ -287,20 +330,28 @@ export default function OceanSoundPickerModal({
           {isLoadingInit ? (
             <div className="py-16 flex flex-col items-center justify-center text-sm text-cyan-400 gap-3">
               <Loader2 size={28} className="animate-spin" />
-              <span>Đang tải danh sách từ Freesound.org...</span>
+              <span>
+                {isEn
+                  ? "Loading audio library from Freesound.org..."
+                  : "Đang tải danh sách từ Freesound.org..."}
+              </span>
             </div>
-          ) : initError ? (
+          ) : initErrorMessage ? (
             <div className="py-12 flex flex-col items-center justify-center text-sm text-rose-400 gap-2 text-center p-4">
               <AlertCircle size={28} />
-              <span>{initError}</span>
+              <span>{initErrorMessage}</span>
             </div>
           ) : displayedSounds.length === 0 ? (
             <div className={`py-12 flex flex-col items-center justify-center gap-3 text-center ${isDark ? "text-white/40" : "text-slate-400"}`}>
               <Music size={36} className="opacity-30" />
               <p className="text-sm">
                 {searchTerm
-                  ? `Không có bản ghi nào khớp với "${searchTerm}" trong danh sách hiện tại.`
-                  : "Không có bản ghi nào trong danh mục này."}
+                  ? isEn
+                    ? `No recordings matching "${searchTerm}" in the current list.`
+                    : `Không có bản ghi nào khớp với "${searchTerm}" trong danh sách hiện tại.`
+                  : isEn
+                    ? "No recordings available in this category."
+                    : "Không có bản ghi nào trong danh mục này."}
               </p>
               {searchTerm && (
                 <button
@@ -310,7 +361,9 @@ export default function OceanSoundPickerModal({
                   className="mt-1 px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all"
                 >
                   {isSearching ? <Loader2 size={13} className="animate-spin" /> : <Globe size={13} />}
-                  Tìm "{searchTerm}" trên Freesound
+                  {isEn
+                    ? `Search "${searchTerm}" on Freesound`
+                    : `Tìm "${searchTerm}" trên Freesound`}
                 </button>
               )}
             </div>
@@ -337,6 +390,24 @@ export default function OceanSoundPickerModal({
                     <button
                       type="button"
                       onClick={() => handlePlayToggle(sound)}
+                      title={
+                        isPlaying
+                          ? isEn
+                            ? "Pause"
+                            : "Tạm dừng"
+                          : isEn
+                            ? "Play"
+                            : "Phát"
+                      }
+                      aria-label={
+                        isPlaying
+                          ? isEn
+                            ? "Pause"
+                            : "Tạm dừng"
+                          : isEn
+                            ? "Play"
+                            : "Phát"
+                      }
                       className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-all cursor-pointer shadow-md ${
                         isPlaying
                           ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white animate-pulse"
@@ -351,7 +422,7 @@ export default function OceanSoundPickerModal({
                         <span className="truncate">{sound.title}</span>
                         {isSelected && (
                           <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400 text-[10px] font-bold border border-emerald-500/30 flex items-center gap-1 shrink-0">
-                            <Check size={10} /> Đã chọn
+                            <Check size={10} /> {isEn ? "Selected" : "Đã chọn"}
                           </span>
                         )}
                       </h4>
@@ -367,7 +438,7 @@ export default function OceanSoundPickerModal({
                   {/* Action Bar */}
                   <div className={`pt-2 border-t flex items-center justify-between text-xs ${isDark ? "border-white/10" : "border-slate-100"}`}>
                     <span className={`font-mono text-[10px] px-2 py-0.5 rounded-md ${isDark ? "bg-white/5 text-white/40" : "bg-slate-100 text-slate-400"}`}>
-                      {sound.category}
+                      {getCategoryLabel(sound.category, isEn)}
                     </span>
                     <button
                       type="button"
@@ -379,7 +450,15 @@ export default function OceanSoundPickerModal({
                       }`}
                     >
                       <Check size={13} />
-                      <span>{isSelected ? "Đang sử dụng" : "Chọn âm thanh này"}</span>
+                      <span>
+                        {isSelected
+                          ? isEn
+                            ? "In use"
+                            : "Đang sử dụng"
+                          : isEn
+                            ? "Select this sound"
+                            : "Chọn âm thanh này"}
+                      </span>
                     </button>
                   </div>
                 </div>

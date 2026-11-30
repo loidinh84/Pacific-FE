@@ -34,36 +34,43 @@ const RELATIONSHIP_TYPES = [
   {
     value: "predator_prey",
     label: "Ăn thịt / Con mồi",
+    labelEn: "Predator / Prey",
     badgeStyle: "bg-rose-500/15 text-rose-300 border-rose-500/30",
   },
   {
     value: "symbiosis",
     label: "Cộng sinh tương hỗ",
+    labelEn: "Mutualistic Symbiosis",
     badgeStyle: "bg-blue-500/15 text-blue-300 border-blue-500/30",
   },
   {
     value: "habitat_provider",
     label: "Cung cấp nơi ở",
+    labelEn: "Habitat Provider",
     badgeStyle: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
   },
   {
     value: "herbivory",
     label: "Ăn thực vật / Gặm cỏ",
+    labelEn: "Herbivory / Grazing",
     badgeStyle: "bg-lime-500/15 text-lime-300 border-lime-500/30",
   },
   {
     value: "commensalism",
     label: "Hội sinh",
+    labelEn: "Commensalism",
     badgeStyle: "bg-cyan-500/15 text-cyan-300 border-cyan-500/30",
   },
   {
     value: "parasitism",
     label: "Ký sinh",
+    labelEn: "Parasitism",
     badgeStyle: "bg-purple-500/15 text-purple-300 border-purple-500/30",
   },
   {
     value: "competitor",
     label: "Cạnh tranh sinh thái",
+    labelEn: "Ecological Competition",
     badgeStyle: "bg-amber-500/15 text-amber-300 border-amber-500/30",
   },
 ];
@@ -74,12 +81,15 @@ function CustomSelect({
   value,
   onChange,
   isDark,
-  placeholder = "Chọn...",
+  placeholder,
   size = "md",
   className = "",
   searchable = false,
   direction = "down",
 }) {
+  const { language } = useLanguage();
+  const isEn = language === "en";
+  const resolvedPlaceholder = placeholder ?? (isEn ? "Select..." : "Chọn...");
   const [open, setOpen] = useState(false);
   const [filterText, setFilterText] = useState("");
   const ref = useRef(null);
@@ -125,7 +135,7 @@ function CustomSelect({
             : ""
         }`}
       >
-        <span className="truncate">{selectedOption?.label || placeholder}</span>
+        <span className="truncate">{selectedOption?.label || resolvedPlaceholder}</span>
         <ChevronDown
           size={size === "sm" ? 14 : 16}
           className={`shrink-0 transition-transform duration-200 ${
@@ -152,7 +162,7 @@ function CustomSelect({
                 type="text"
                 value={filterText}
                 onChange={(e) => setFilterText(e.target.value)}
-                placeholder="Tìm nhanh..."
+                placeholder={isEn ? "Quick search..." : "Tìm nhanh..."}
                 className={`w-full px-2.5 py-1.5 rounded-lg text-xs outline-none ${
                   isDark
                     ? "bg-white/5 text-white placeholder-white/40 border border-white/10"
@@ -165,7 +175,7 @@ function CustomSelect({
           <div className="max-h-56 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden space-y-0.5">
             {filteredOptions.length === 0 ? (
               <div className="px-3 py-2 text-xs text-slate-400 text-center">
-                Không tìm thấy loài phù hợp
+                {isEn ? "No matching species found" : "Không tìm thấy loài phù hợp"}
               </div>
             ) : (
               filteredOptions.map((opt) => {
@@ -255,7 +265,11 @@ export default function RelationshipsManagement() {
         setTotal(res.pagination?.total || 0);
       }
     } catch {
-      showError("Không thể tải danh sách quan hệ sinh thái");
+      showError(
+        isEn
+          ? "Unable to load ecological relationships"
+          : "Không thể tải danh sách quan hệ sinh thái"
+      );
     } finally {
       setLoading(false);
     }
@@ -298,14 +312,20 @@ export default function RelationshipsManagement() {
   // Options kiểu quan hệ cho CustomSelect
   const filterTypeOptions = useMemo(() => {
     return [
-      { value: "", label: "Tất cả kiểu quan hệ" },
-      ...RELATIONSHIP_TYPES.map((t) => ({ value: t.value, label: t.label })),
+      { value: "", label: isEn ? "All relationship types" : "Tất cả kiểu quan hệ" },
+      ...RELATIONSHIP_TYPES.map((t) => ({
+        value: t.value,
+        label: isEn ? t.labelEn : t.label,
+      })),
     ];
-  }, []);
+  }, [isEn]);
 
   const modalTypeOptions = useMemo(() => {
-    return RELATIONSHIP_TYPES.map((t) => ({ value: t.value, label: t.label }));
-  }, []);
+    return RELATIONSHIP_TYPES.map((t) => ({
+      value: t.value,
+      label: isEn ? t.labelEn : t.label,
+    }));
+  }, [isEn]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -342,11 +362,19 @@ export default function RelationshipsManagement() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.sourceSpeciesId || !formData.targetSpeciesId) {
-      showError("Vui lòng chọn đầy đủ loài nguồn và loài đích");
+      showError(
+        isEn
+          ? "Please select both source and target species"
+          : "Vui lòng chọn đầy đủ loài nguồn và loài đích"
+      );
       return;
     }
     if (formData.sourceSpeciesId === formData.targetSpeciesId) {
-      showError("Loài nguồn và loài đích không thể trùng nhau");
+      showError(
+        isEn
+          ? "Source and target species cannot be the same"
+          : "Loài nguồn và loài đích không thể trùng nhau"
+      );
       return;
     }
 
@@ -414,7 +442,9 @@ export default function RelationshipsManagement() {
               isDark ? "text-white" : "text-slate-900"
             }`}
           >
-            Quản lý mối quan hệ sinh thái
+            {isEn
+              ? "Ecological Relationships Management"
+              : "Quản lý mối quan hệ sinh thái"}
           </h1>
         </div>
 
@@ -423,7 +453,7 @@ export default function RelationshipsManagement() {
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-semibold transition-all shadow-md shrink-0 cursor-pointer active:scale-95"
         >
           <Plus size={16} />
-          <span>Thêm quan hệ mới</span>
+          <span>{isEn ? "Add New Relationship" : "Thêm quan hệ mới"}</span>
         </button>
       </div>
 
@@ -444,7 +474,11 @@ export default function RelationshipsManagement() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Tìm theo tên loài, mô tả, tác động..."
+            placeholder={
+              isEn
+                ? "Search by species name, description, impact..."
+                : "Tìm theo tên loài, mô tả, tác động..."
+            }
             className={`w-full pl-9 pr-4 py-2.5 rounded-xl text-sm outline-none border transition-all ${
               isDark
                 ? "bg-white/5 border-white/10 text-white placeholder-white/40 focus:border-cyan-400"
@@ -462,7 +496,7 @@ export default function RelationshipsManagement() {
               setPage(1);
             }}
             isDark={isDark}
-            placeholder="Tất cả kiểu quan hệ"
+            placeholder={isEn ? "All relationship types" : "Tất cả kiểu quan hệ"}
             size="md"
             className="w-full md:w-56"
           />
@@ -474,7 +508,8 @@ export default function RelationshipsManagement() {
               setPage(1);
               loadData();
             }}
-            title="Làm mới"
+            title={isEn ? "Refresh" : "Làm mới"}
+            aria-label={isEn ? "Refresh" : "Làm mới"}
             className={`p-2.5 rounded-xl border transition-colors cursor-pointer ${
               isDark
                 ? "bg-white/5 border-white/10 text-slate-300 hover:text-white hover:bg-white/10"
@@ -504,19 +539,23 @@ export default function RelationshipsManagement() {
                     : "border-slate-200 bg-slate-50 text-slate-700"
                 }`}
               >
-                <th className="py-3.5 px-4 font-semibold">Loài nguồn</th>
-                <th className="py-3.5 px-4 font-semibold text-center">
-                  Mối quan hệ
+                <th className="py-3.5 px-4 font-semibold">
+                  {isEn ? "Source Species" : "Loài nguồn"}
                 </th>
-                <th className="py-3.5 px-4 font-semibold">Loài đích</th>
                 <th className="py-3.5 px-4 font-semibold text-center">
-                  Trọng số
+                  {isEn ? "Relationship" : "Mối quan hệ"}
                 </th>
                 <th className="py-3.5 px-4 font-semibold">
-                  Tác động sinh thái
+                  {isEn ? "Target Species" : "Loài đích"}
+                </th>
+                <th className="py-3.5 px-4 font-semibold text-center">
+                  {isEn ? "Strength" : "Trọng số"}
+                </th>
+                <th className="py-3.5 px-4 font-semibold">
+                  {isEn ? "Ecological Impact" : "Tác động sinh thái"}
                 </th>
                 <th className="py-3.5 px-4 font-semibold text-right">
-                  Thao tác
+                  {isEn ? "Actions" : "Thao tác"}
                 </th>
               </tr>
             </thead>
@@ -525,13 +564,19 @@ export default function RelationshipsManagement() {
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-slate-400">
                     <div className="inline-block w-6 h-6 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin mb-2" />
-                    <p>Đang tải dữ liệu quan hệ sinh thái...</p>
+                    <p>
+                      {isEn
+                        ? "Loading ecological relationships..."
+                        : "Đang tải dữ liệu quan hệ sinh thái..."}
+                    </p>
                   </td>
                 </tr>
               ) : relationships.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-slate-400">
-                    Chưa tìm thấy mối quan hệ sinh thái nào phù hợp bộ lọc.
+                    {isEn
+                      ? "No ecological relationships found matching the current filters."
+                      : "Chưa tìm thấy mối quan hệ sinh thái nào phù hợp bộ lọc."}
                   </td>
                 </tr>
               ) : (
@@ -541,6 +586,7 @@ export default function RelationshipsManagement() {
                       (t) => t.value === rel.relationshipType
                     ) || {
                       label: rel.relationshipType,
+                      labelEn: rel.relationshipType,
                       badgeStyle:
                         "bg-slate-500/15 text-slate-300 border-slate-500/30",
                     };
@@ -583,7 +629,7 @@ export default function RelationshipsManagement() {
                         <span
                           className={`inline-flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-medium whitespace-nowrap shadow-sm ${typeObj.badgeStyle}`}
                         >
-                          <span>{typeObj.label}</span>
+                          <span>{isEn ? typeObj.labelEn : typeObj.label}</span>
                           <ArrowRight
                             size={13}
                             className="shrink-0 opacity-75"
@@ -650,14 +696,16 @@ export default function RelationshipsManagement() {
                         <div className="flex items-center justify-end gap-2">
                           <button
                             onClick={() => handleOpenEdit(rel)}
-                            title="Chỉnh sửa"
+                            title={isEn ? "Edit" : "Chỉnh sửa"}
+                            aria-label={isEn ? "Edit" : "Chỉnh sửa"}
                             className="p-2 rounded-lg text-slate-400 hover:text-cyan-400 hover:bg-cyan-500/10 transition-colors cursor-pointer"
                           >
                             <Pencil size={15} />
                           </button>
                           <button
                             onClick={() => setDeleteTarget(rel)}
-                            title="Xóa quan hệ"
+                            title={isEn ? "Delete relationship" : "Xóa quan hệ"}
+                            aria-label={isEn ? "Delete relationship" : "Xóa quan hệ"}
                             className="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
                           >
                             <Trash2 size={15} />
@@ -681,11 +729,11 @@ export default function RelationshipsManagement() {
           }`}
         >
           <span>
-            Tổng cộng:{" "}
+            {isEn ? "Total: " : "Tổng cộng: "}
             <strong className={isDark ? "text-white" : "text-slate-900"}>
               {total}
             </strong>{" "}
-            mối quan hệ
+            {isEn ? "relationships" : "mối quan hệ"}
           </span>
 
           <div className="flex items-center gap-2">
@@ -694,17 +742,17 @@ export default function RelationshipsManagement() {
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               className="px-3 py-1.5 rounded-lg border border-white/10 disabled:opacity-40 hover:bg-white/5 transition-colors cursor-pointer disabled:cursor-not-allowed"
             >
-              Trước
+              {isEn ? "Previous" : "Trước"}
             </button>
             <span>
-              Trang {page} / {totalPages}
+              {isEn ? `Page ${page} / ${totalPages}` : `Trang ${page} / ${totalPages}`}
             </span>
             <button
               disabled={page >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               className="px-3 py-1.5 rounded-lg border border-white/10 disabled:opacity-40 hover:bg-white/5 transition-colors cursor-pointer disabled:cursor-not-allowed"
             >
-              Sau
+              {isEn ? "Next" : "Sau"}
             </button>
           </div>
         </div>
@@ -727,11 +775,18 @@ export default function RelationshipsManagement() {
             {/* Header Modal */}
             <div className="flex items-center justify-between pb-3 mb-5 border-b border-white/10">
               <h2 className="text-lg font-bold font-heading text-white">
-                {editingItem ? "Chỉnh sửa quan hệ sinh thái" : "Thêm quan hệ mới"}
+                {editingItem
+                  ? isEn
+                    ? "Edit Ecological Relationship"
+                    : "Chỉnh sửa quan hệ sinh thái"
+                  : isEn
+                    ? "Add New Relationship"
+                    : "Thêm quan hệ mới"}
               </h2>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
+                aria-label={isEn ? "Close" : "Đóng"}
                 className="p-1.5 rounded-full hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer"
               >
                 <X size={18} />
@@ -743,7 +798,7 @@ export default function RelationshipsManagement() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold mb-1.5 text-slate-300">
-                    Loài nguồn
+                    {isEn ? "Source Species" : "Loài nguồn"}
                   </label>
                   <CustomSelect
                     options={speciesOptions}
@@ -752,7 +807,9 @@ export default function RelationshipsManagement() {
                       setFormData({ ...formData, sourceSpeciesId: val })
                     }
                     isDark={isDark}
-                    placeholder="Chọn loài nguồn..."
+                    placeholder={
+                      isEn ? "Select source species..." : "Chọn loài nguồn..."
+                    }
                     searchable={true}
                     size="md"
                   />
@@ -760,7 +817,7 @@ export default function RelationshipsManagement() {
 
                 <div>
                   <label className="block text-xs font-semibold mb-1.5 text-slate-300">
-                    Loài đích
+                    {isEn ? "Target Species" : "Loài đích"}
                   </label>
                   <CustomSelect
                     options={speciesOptions}
@@ -769,7 +826,9 @@ export default function RelationshipsManagement() {
                       setFormData({ ...formData, targetSpeciesId: val })
                     }
                     isDark={isDark}
-                    placeholder="Chọn loài đích..."
+                    placeholder={
+                      isEn ? "Select target species..." : "Chọn loài đích..."
+                    }
                     searchable={true}
                     size="md"
                   />
@@ -780,7 +839,7 @@ export default function RelationshipsManagement() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold mb-1.5 text-slate-300">
-                    Kiểu quan hệ
+                    {isEn ? "Relationship Type" : "Kiểu quan hệ"}
                   </label>
                   <CustomSelect
                     options={modalTypeOptions}
@@ -789,14 +848,16 @@ export default function RelationshipsManagement() {
                       setFormData({ ...formData, relationshipType: val })
                     }
                     isDark={isDark}
-                    placeholder="Chọn kiểu..."
+                    placeholder={isEn ? "Select type..." : "Chọn kiểu..."}
                     size="md"
                   />
                 </div>
 
                 <div>
                   <div className="flex justify-between text-xs font-semibold mb-1.5 text-slate-300">
-                    <span>Trọng số tương tác</span>
+                    <span>
+                      {isEn ? "Interaction Strength" : "Trọng số tương tác"}
+                    </span>
                     <span className="text-cyan-400 font-mono text-xs">
                       {Math.round(formData.strength * 100)}%
                     </span>
@@ -821,7 +882,9 @@ export default function RelationshipsManagement() {
               {/* Mô tả tập tính */}
               <div>
                 <label className="block text-xs font-semibold mb-1.5 text-slate-300">
-                  Mô tả dòng năng lượng / tập tính
+                  {isEn
+                    ? "Energy Flow / Behavioral Description"
+                    : "Mô tả dòng năng lượng / tập tính"}
                 </label>
                 <input
                   type="text"
@@ -829,7 +892,11 @@ export default function RelationshipsManagement() {
                   onChange={(e) =>
                     setFormData({ ...formData, description: e.target.value })
                   }
-                  placeholder="Ví dụ: Ốc tù và săn bắt sao biển gai trưởng thành..."
+                  placeholder={
+                    isEn
+                      ? "e.g. Triton's trumpet preys on adult crown-of-thorns starfish..."
+                      : "Ví dụ: Ốc tù và săn bắt sao biển gai trưởng thành..."
+                  }
                   className={`w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none transition-all ${
                     isDark
                       ? "bg-[#0d1730] border-white/15 text-white placeholder-white/30 focus:border-cyan-400"
@@ -841,7 +908,7 @@ export default function RelationshipsManagement() {
               {/* Tác động sinh thái */}
               <div>
                 <label className="block text-xs font-semibold mb-1.5 text-slate-300">
-                  Tác động sinh thái
+                  {isEn ? "Ecological Impact" : "Tác động sinh thái"}
                 </label>
                 <textarea
                   rows={3}
@@ -852,7 +919,11 @@ export default function RelationshipsManagement() {
                       ecologicalImpact: e.target.value,
                     })
                   }
-                  placeholder="Ví dụ: Giúp bảo vệ các rạn san hô khỏi bị tàn phá khi sao biển gai bùng phát dịch hại..."
+                  placeholder={
+                    isEn
+                      ? "e.g. Helps protect coral reefs from destruction during crown-of-thorns starfish outbreaks..."
+                      : "Ví dụ: Giúp bảo vệ các rạn san hô khỏi bị tàn phá khi sao biển gai bùng phát dịch hại..."
+                  }
                   className={`w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none resize-none transition-all ${
                     isDark
                       ? "bg-[#0d1730] border-white/15 text-white placeholder-white/30 focus:border-cyan-400"
@@ -868,7 +939,7 @@ export default function RelationshipsManagement() {
                   onClick={() => setIsModalOpen(false)}
                   className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white text-sm transition-colors cursor-pointer"
                 >
-                  Hủy bỏ
+                  {isEn ? "Cancel" : "Hủy bỏ"}
                 </button>
                 <button
                   type="submit"
@@ -876,10 +947,16 @@ export default function RelationshipsManagement() {
                   className="px-5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-sm transition-all shadow-md cursor-pointer disabled:opacity-50"
                 >
                   {submitting
-                    ? "Đang lưu..."
+                    ? isEn
+                      ? "Saving..."
+                      : "Đang lưu..."
                     : editingItem
-                      ? "Cập nhật"
-                      : "Tạo quan hệ"}
+                      ? isEn
+                        ? "Update"
+                        : "Cập nhật"
+                      : isEn
+                        ? "Create Relationship"
+                        : "Tạo quan hệ"}
                 </button>
               </div>
             </form>
@@ -903,18 +980,38 @@ export default function RelationshipsManagement() {
           >
             <h3 className="text-base font-bold text-red-400 mb-2 flex items-center gap-2">
               <AlertCircle size={18} />
-              <span>Xác nhận xóa quan hệ sinh thái</span>
+              <span>
+                {isEn
+                  ? "Confirm Delete Relationship"
+                  : "Xác nhận xóa quan hệ sinh thái"}
+              </span>
             </h3>
             <p className="text-sm text-slate-300 leading-relaxed mb-5">
-              Bạn có chắc chắn muốn xóa mối quan hệ giữa{" "}
-              <strong>
-                {cleanSpeciesName(deleteTarget.sourceSpecies?.commonName)}
-              </strong>{" "}
-              và{" "}
-              <strong>
-                {cleanSpeciesName(deleteTarget.targetSpecies?.commonName)}
-              </strong>{" "}
-              khỏi hệ thống không?
+              {isEn ? (
+                <>
+                  Are you sure you want to delete the relationship between{" "}
+                  <strong>
+                    {cleanSpeciesName(deleteTarget.sourceSpecies?.commonName)}
+                  </strong>{" "}
+                  and{" "}
+                  <strong>
+                    {cleanSpeciesName(deleteTarget.targetSpecies?.commonName)}
+                  </strong>{" "}
+                  from the system?
+                </>
+              ) : (
+                <>
+                  Bạn có chắc chắn muốn xóa mối quan hệ giữa{" "}
+                  <strong>
+                    {cleanSpeciesName(deleteTarget.sourceSpecies?.commonName)}
+                  </strong>{" "}
+                  và{" "}
+                  <strong>
+                    {cleanSpeciesName(deleteTarget.targetSpecies?.commonName)}
+                  </strong>{" "}
+                  khỏi hệ thống không?
+                </>
+              )}
             </p>
 
             <div className="flex justify-end gap-3 text-sm">
@@ -923,7 +1020,7 @@ export default function RelationshipsManagement() {
                 onClick={() => setDeleteTarget(null)}
                 className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white transition-colors cursor-pointer"
               >
-                Hủy
+                {isEn ? "Cancel" : "Hủy"}
               </button>
               <button
                 type="button"
@@ -931,7 +1028,13 @@ export default function RelationshipsManagement() {
                 onClick={handleDelete}
                 className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-semibold transition-colors cursor-pointer disabled:opacity-50"
               >
-                {deleting ? "Đang xóa..." : "Xác nhận xóa"}
+                {deleting
+                  ? isEn
+                    ? "Deleting..."
+                    : "Đang xóa..."
+                  : isEn
+                    ? "Confirm Delete"
+                    : "Xác nhận xóa"}
               </button>
             </div>
           </div>

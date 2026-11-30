@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import {
   Search,
   Plus,
@@ -12,6 +12,8 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { useTheme } from "../../../hooks/useTheme";
+import { useLanguage } from "../../../hooks/useLanguage";
+import { localizeMessage } from "../../../utils/errorTranslator";
 import SpeciesGroupCard from "./SpeciesGroupCard";
 import AddEditGroupModal from "./AddEditGroupModal";
 import AssignSpeciesModal from "./AssignSpeciesModal";
@@ -25,6 +27,13 @@ import {
 
 export default function SpeciesGroupsManagement() {
   const { isDark } = useTheme();
+  const { language } = useLanguage();
+  const isEn = language === "en";
+  const isEnRef = useRef(isEn);
+
+  useEffect(() => {
+    isEnRef.current = isEn;
+  }, [isEn]);
 
   // Data states
   const [groups, setGroups] = useState([]);
@@ -70,11 +79,16 @@ export default function SpeciesGroupsManagement() {
       }
     } catch (err) {
       console.error("Lỗi khi tải nhóm sinh vật:", err);
-      showToast("Không thể tải danh sách nhóm sinh vật.", "error");
+      showToast(
+        isEn
+          ? "Unable to load species groups."
+          : "Không thể tải danh sách nhóm sinh vật.",
+        "error",
+      );
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [isEn]);
 
   useEffect(() => {
     let ignore = false;
@@ -88,7 +102,12 @@ export default function SpeciesGroupsManagement() {
       } catch (err) {
         if (!ignore) {
           console.error("Lỗi khi tải nhóm sinh vật:", err);
-          showToast("Không thể tải danh sách nhóm sinh vật.", "error");
+          showToast(
+            isEnRef.current
+              ? "Unable to load species groups."
+              : "Không thể tải danh sách nhóm sinh vật.",
+            "error",
+          );
         }
       } finally {
         if (!ignore) {
@@ -142,7 +161,15 @@ export default function SpeciesGroupsManagement() {
         // Update
         const res = await updateAdminSpeciesGroup(editingGroup.id, formData);
         if (res.success) {
-          showToast(res.message || "Cập nhật nhóm sinh vật thành công!");
+          showToast(
+            localizeMessage(
+              res.message,
+              language,
+              isEn
+                ? "Species group updated successfully!"
+                : "Cập nhật nhóm sinh vật thành công!",
+            ),
+          );
           setIsAddEditOpen(false);
           await loadGroups();
         }
@@ -150,14 +177,27 @@ export default function SpeciesGroupsManagement() {
         // Create
         const res = await createAdminSpeciesGroup(formData);
         if (res.success) {
-          showToast(res.message || "Tạo nhóm sinh vật mới thành công!");
+          showToast(
+            localizeMessage(
+              res.message,
+              language,
+              isEn
+                ? "New species group created successfully!"
+                : "Tạo nhóm sinh vật mới thành công!",
+            ),
+          );
           setIsAddEditOpen(false);
           await loadGroups();
         }
       }
     } catch (err) {
-      const msg =
-        err.response?.data?.error || "Có lỗi xảy ra khi lưu nhóm sinh vật.";
+      const msg = localizeMessage(
+        err.response?.data?.error,
+        language,
+        isEn
+          ? "An error occurred while saving the species group."
+          : "Có lỗi xảy ra khi lưu nhóm sinh vật.",
+      );
       showToast(msg, "error");
     } finally {
       setIsModalLoading(false);
@@ -176,12 +216,26 @@ export default function SpeciesGroupsManagement() {
     try {
       const res = await deleteAdminSpeciesGroup(deletingGroup.id);
       if (res.success) {
-        showToast(res.message || "Đã xóa nhóm sinh vật thành công!");
+        showToast(
+          localizeMessage(
+            res.message,
+            language,
+            isEn
+              ? "Species group deleted successfully!"
+              : "Đã xóa nhóm sinh vật thành công!",
+          ),
+        );
         setIsDeleteOpen(false);
         await loadGroups();
       }
     } catch (err) {
-      const msg = err.response?.data?.error || "Có lỗi xảy ra khi xóa nhóm.";
+      const msg = localizeMessage(
+        err.response?.data?.error,
+        language,
+        isEn
+          ? "An error occurred while deleting the group."
+          : "Có lỗi xảy ra khi xóa nhóm.",
+      );
       showToast(msg, "error");
     } finally {
       setIsDeleteLoading(false);
@@ -217,7 +271,7 @@ export default function SpeciesGroupsManagement() {
               isDark ? "text-white" : "text-slate-900"
             }`}
           >
-            Nhóm sinh vật
+            {isEn ? "Species Groups" : "Nhóm sinh vật"}
           </h1>
 
           <button
@@ -226,7 +280,7 @@ export default function SpeciesGroupsManagement() {
             className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold transition-all shadow-lg active:scale-95 cursor-pointer shrink-0"
           >
             <Plus size={16} />
-            <span>Tạo nhóm mới</span>
+            <span>{isEn ? "Create New Group" : "Tạo nhóm mới"}</span>
           </button>
         </div>
 
@@ -240,7 +294,7 @@ export default function SpeciesGroupsManagement() {
             />
             <input
               type="text"
-              placeholder="Tìm kiếm tên nhóm"
+              placeholder={isEn ? "Search group name" : "Tìm kiếm tên nhóm"}
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
@@ -265,7 +319,9 @@ export default function SpeciesGroupsManagement() {
             }`}
           >
             <Layers size={15} className="text-cyan-400" />
-            <span>Gán sinh vật vào nhóm</span>
+            <span>
+              {isEn ? "Assign Species to Group" : "Gán sinh vật vào nhóm"}
+            </span>
           </button>
         </div>
       </div>
@@ -282,7 +338,9 @@ export default function SpeciesGroupsManagement() {
           <div className="py-24 flex flex-col items-center justify-center">
             <Loader2 size={36} className="animate-spin text-cyan-400 mb-3" />
             <p className="text-xs sm:text-sm font-semibold text-slate-400">
-              Đang tải danh sách nhóm sinh vật...
+              {isEn
+                ? "Loading species groups..."
+                : "Đang tải danh sách nhóm sinh vật..."}
             </p>
           </div>
         ) : filteredGroups.length === 0 ? (
@@ -291,12 +349,22 @@ export default function SpeciesGroupsManagement() {
               <Layers size={26} />
             </div>
             <h3 className="text-base font-bold">
-              {searchQuery ? "Không tìm thấy nhóm phù hợp" : "Chưa có nhóm nào"}
+              {searchQuery
+                ? isEn
+                  ? "No matching groups found"
+                  : "Không tìm thấy nhóm phù hợp"
+                : isEn
+                  ? "No groups yet"
+                  : "Chưa có nhóm nào"}
             </h3>
             <p className="text-xs text-slate-400 max-w-sm mx-auto">
               {searchQuery
-                ? `Không có kết quả nào khớp với "${searchQuery}". Hãy thử từ khóa khác.`
-                : "Hãy tạo nhóm sinh vật đầu tiên để bắt đầu phân loại thế giới đại dương."}
+                ? isEn
+                  ? `No results match "${searchQuery}". Try another keyword.`
+                  : `Không có kết quả nào khớp với "${searchQuery}". Hãy thử từ khóa khác.`
+                : isEn
+                  ? "Create your first species group to start classifying the ocean world."
+                  : "Hãy tạo nhóm sinh vật đầu tiên để bắt đầu phân loại thế giới đại dương."}
             </p>
             {!searchQuery && (
               <button
@@ -305,7 +373,7 @@ export default function SpeciesGroupsManagement() {
                 className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-all"
               >
                 <Plus size={14} />
-                <span>Tạo nhóm ngay</span>
+                <span>{isEn ? "Create Group Now" : "Tạo nhóm ngay"}</span>
               </button>
             )}
           </div>
@@ -332,7 +400,8 @@ export default function SpeciesGroupsManagement() {
                 onClick={() => setCurrentPage(1)}
                 disabled={currentPage === 1}
                 className="p-1.5 rounded-lg border border-white/10 hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent text-slate-400 hover:text-white transition-colors cursor-pointer"
-                title="Trang đầu"
+                title={isEn ? "First page" : "Trang đầu"}
+                aria-label={isEn ? "First page" : "Trang đầu"}
               >
                 <ChevronsLeft size={14} />
               </button>
@@ -342,7 +411,8 @@ export default function SpeciesGroupsManagement() {
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
                 className="p-1.5 rounded-lg border border-white/10 hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent text-slate-400 hover:text-white transition-colors cursor-pointer"
-                title="Trang trước"
+                title={isEn ? "Previous page" : "Trang trước"}
+                aria-label={isEn ? "Previous page" : "Trang trước"}
               >
                 <ChevronLeft size={14} />
               </button>
@@ -372,7 +442,8 @@ export default function SpeciesGroupsManagement() {
                 }
                 disabled={currentPage === totalPages}
                 className="p-1.5 rounded-lg border border-white/10 hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent text-slate-400 hover:text-white transition-colors cursor-pointer"
-                title="Trang sau"
+                title={isEn ? "Next page" : "Trang sau"}
+                aria-label={isEn ? "Next page" : "Trang sau"}
               >
                 <ChevronRight size={14} />
               </button>
@@ -382,7 +453,8 @@ export default function SpeciesGroupsManagement() {
                 onClick={() => setCurrentPage(totalPages)}
                 disabled={currentPage === totalPages}
                 className="p-1.5 rounded-lg border border-white/10 hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent text-slate-400 hover:text-white transition-colors cursor-pointer"
-                title="Trang cuối"
+                title={isEn ? "Last page" : "Trang cuối"}
+                aria-label={isEn ? "Last page" : "Trang cuối"}
               >
                 <ChevronsRight size={14} />
               </button>
@@ -390,7 +462,8 @@ export default function SpeciesGroupsManagement() {
 
             {/* Right: Counter */}
             <div className="text-xs font-semibold text-slate-400">
-              {filteredGroups.length}/{groups.length} nhóm sinh vật
+              {filteredGroups.length}/{groups.length}{" "}
+              {isEn ? "species groups" : "nhóm sinh vật"}
             </div>
           </div>
         )}

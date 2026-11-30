@@ -1,7 +1,10 @@
 import { useTheme } from "../../../hooks/useTheme";
+import { useLanguage } from "../../../hooks/useLanguage";
 
 export default function SpeciesGroupCard({ group, onEdit, onDelete }) {
   const { isDark } = useTheme();
+  const { language } = useLanguage();
+  const isEn = language === "en";
 
   const groupColor = group.color || "#3b82f6";
 
@@ -21,7 +24,7 @@ export default function SpeciesGroupCard({ group, onEdit, onDelete }) {
             <span
               className="w-3 h-3 rounded-full shrink-0 shadow-sm ring-2 ring-white/20"
               style={{ backgroundColor: groupColor }}
-              title={`Màu đại diện: ${groupColor}`}
+              title={isEn ? `Theme color: ${groupColor}` : `Màu đại diện: ${groupColor}`}
             />
             <h3
               className={`text-lg sm:text-xl font-bold font-heading truncate ${
@@ -34,7 +37,7 @@ export default function SpeciesGroupCard({ group, onEdit, onDelete }) {
             {/* Visibility badge */}
             {!group.is_visible && (
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                Ẩn
+                {isEn ? "Hidden" : "Ẩn"}
               </span>
             )}
           </div>
@@ -44,7 +47,10 @@ export default function SpeciesGroupCard({ group, onEdit, onDelete }) {
               isDark ? "text-slate-400" : "text-slate-600"
             }`}
           >
-            {group.description || "Chưa có mô tả chi tiết cho nhóm sinh vật này."}
+            {group.description ||
+              (isEn
+                ? "No detailed description for this species group yet."
+                : "Chưa có mô tả chi tiết cho nhóm sinh vật này.")}
           </p>
         </div>
 
@@ -60,7 +66,7 @@ export default function SpeciesGroupCard({ group, onEdit, onDelete }) {
               {group.creatureCount ?? 0}
             </span>
             <span className="text-[11px] sm:text-xs font-semibold text-slate-400 block -mt-0.5">
-              Sinh vật
+              {isEn ? "Species" : "Sinh vật"}
             </span>
           </div>
 
@@ -75,7 +81,7 @@ export default function SpeciesGroupCard({ group, onEdit, onDelete }) {
                   : "bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-800"
               }`}
             >
-              Sửa
+              {isEn ? "Edit" : "Sửa"}
             </button>
 
             <button
@@ -87,7 +93,7 @@ export default function SpeciesGroupCard({ group, onEdit, onDelete }) {
                   : "bg-slate-100 hover:bg-rose-50 border-slate-200 text-slate-700 hover:text-rose-600"
               }`}
             >
-              Xóa
+              {isEn ? "Delete" : "Xóa"}
             </button>
           </div>
         </div>

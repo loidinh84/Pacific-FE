@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { ChevronDown, Check } from "lucide-react";
+import { useLanguage } from "../../../../hooks/useLanguage";
 
 export default function CustomSelect({
   options = [],
@@ -11,8 +12,10 @@ export default function CustomSelect({
   className = "",
   buttonClassName = "",
   size = "md",
-  placeholder = "Chọn...",
+  placeholder,
 }) {
+  const { language } = useLanguage();
+  const resolvedPlaceholder = placeholder ?? (language === "en" ? "Select..." : "Chọn...");
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -51,7 +54,7 @@ export default function CustomSelect({
             : ""
         } ${buttonClassName}`}
       >
-        <span className="truncate">{selectedOption?.label || placeholder}</span>
+        <span className="truncate">{selectedOption?.label || resolvedPlaceholder}</span>
         <ChevronDown
           size={size === "sm" ? 14 : 16}
           className={`shrink-0 transition-transform duration-200 ${

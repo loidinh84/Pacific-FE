@@ -1,38 +1,76 @@
 import { Activity, Clock } from "lucide-react";
+import { useLanguage } from "../../../../hooks/useLanguage";
 
 export default function RecentActivity({
   activities = [],
   isDark = true,
   isLoading = false,
 }) {
+  const { language } = useLanguage();
+  const isEn = language === "en";
+
   const formatTimeAgo = (dateStr) => {
     if (!dateStr) return "";
     const date = new Date(dateStr);
     const now = new Date();
     const diffSec = Math.floor((now.getTime() - date.getTime()) / 1000);
 
-    if (diffSec < 60) return "Vừa xong";
-    if (diffSec < 3600) return `${Math.floor(diffSec / 60)} phút trước`;
-    if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} giờ trước`;
-    if (diffSec < 604800) return `${Math.floor(diffSec / 86400)} ngày trước`;
-    return date.toLocaleDateString("vi-VN");
+    if (diffSec < 60) return isEn ? "Just now" : "Vừa xong";
+    if (diffSec < 3600) {
+      const mins = Math.floor(diffSec / 60);
+      return isEn ? `${mins}m ago` : `${mins} phút trước`;
+    }
+    if (diffSec < 86400) {
+      const hrs = Math.floor(diffSec / 3600);
+      return isEn ? `${hrs}h ago` : `${hrs} giờ trước`;
+    }
+    if (diffSec < 604800) {
+      const d = Math.floor(diffSec / 86400);
+      return isEn ? `${d}d ago` : `${d} ngày trước`;
+    }
+    return date.toLocaleDateString(isEn ? "en-US" : "vi-VN");
   };
 
   const getActionBadge = (action = "") => {
     const act = action.toLowerCase();
     if (act.includes("create") || act.includes("thêm")) {
-      return { text: "Thêm mới", color: isDark ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" : "bg-emerald-50 text-emerald-700 border-emerald-200" };
+      return {
+        text: isEn ? "Created" : "Thêm mới",
+        color: isDark
+          ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
+          : "bg-emerald-50 text-emerald-700 border-emerald-200",
+      };
     }
     if (act.includes("update") || act.includes("sửa") || act.includes("cập nhật")) {
-      return { text: "Cập nhật", color: isDark ? "bg-cyan-500/15 text-cyan-400 border-cyan-500/30" : "bg-cyan-50 text-cyan-700 border-cyan-200" };
+      return {
+        text: isEn ? "Updated" : "Cập nhật",
+        color: isDark
+          ? "bg-cyan-500/15 text-cyan-400 border-cyan-500/30"
+          : "bg-cyan-50 text-cyan-700 border-cyan-200",
+      };
     }
     if (act.includes("delete") || act.includes("xóa")) {
-      return { text: "Đã xóa", color: isDark ? "bg-rose-500/15 text-rose-400 border-rose-500/30" : "bg-rose-50 text-rose-700 border-rose-200" };
+      return {
+        text: isEn ? "Deleted" : "Đã xóa",
+        color: isDark
+          ? "bg-rose-500/15 text-rose-400 border-rose-500/30"
+          : "bg-rose-50 text-rose-700 border-rose-200",
+      };
     }
     if (act.includes("login") || act.includes("đăng nhập")) {
-      return { text: "Đăng nhập", color: isDark ? "bg-blue-500/15 text-blue-400 border-blue-500/30" : "bg-blue-50 text-blue-700 border-blue-200" };
+      return {
+        text: isEn ? "Sign In" : "Đăng nhập",
+        color: isDark
+          ? "bg-blue-500/15 text-blue-400 border-blue-500/30"
+          : "bg-blue-50 text-blue-700 border-blue-200",
+      };
     }
-    return { text: action || "Hệ thống", color: isDark ? "bg-slate-500/15 text-slate-300 border-slate-500/30" : "bg-slate-100 text-slate-700 border-slate-200" };
+    return {
+      text: action || (isEn ? "System" : "Hệ thống"),
+      color: isDark
+        ? "bg-slate-500/15 text-slate-300 border-slate-500/30"
+        : "bg-slate-100 text-slate-700 border-slate-200",
+    };
   };
 
   return (
@@ -45,11 +83,11 @@ export default function RecentActivity({
         <div className="flex items-center gap-2">
           <Activity size={18} className="text-purple-400" />
           <h3 className={`text-base font-bold font-heading ${isDark ? "text-white" : "text-slate-900"}`}>
-            Hoạt động gần đây
+            {isEn ? "Recent Activity" : "Hoạt động gần đây"}
           </h3>
         </div>
         <span className={`text-xs font-semibold ${isDark ? "text-slate-400" : "text-slate-500"}`}>
-          Nhật ký hệ thống
+          {isEn ? "System logs" : "Nhật ký hệ thống"}
         </span>
       </div>
 
@@ -60,7 +98,7 @@ export default function RecentActivity({
           ))
         ) : !activities.length ? (
           <div className="py-8 text-center text-xs text-slate-400">
-            Chưa có ghi nhận hoạt động nào gần đây
+            {isEn ? "No recent activity recorded" : "Chưa có ghi nhận hoạt động nào gần đây"}
           </div>
         ) : (
           activities.map((item, idx) => {
@@ -89,7 +127,7 @@ export default function RecentActivity({
                   <div className="min-w-0">
                     <p className={`font-semibold ${isDark ? "text-slate-200" : "text-slate-800"}`}>
                       <span className="font-bold text-cyan-400">
-                        {item.user?.username || "Quản trị viên"}
+                        {item.user?.username || (isEn ? "Administrator" : "Quản trị viên")}
                       </span>{" "}
                       {item.description || item.action}
                     </p>

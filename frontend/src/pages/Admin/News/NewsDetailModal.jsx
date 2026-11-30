@@ -15,10 +15,11 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTheme } from "../../../hooks/useTheme";
+import { useLanguage } from "../../../hooks/useLanguage";
 
-const formatDate = (dateStr) => {
-  if (!dateStr) return "Chưa cập nhật";
-  return new Date(dateStr).toLocaleDateString("vi-VN", {
+const formatDate = (dateStr, isEn = false) => {
+  if (!dateStr) return isEn ? "Not updated" : "Chưa cập nhật";
+  return new Date(dateStr).toLocaleDateString(isEn ? "en-US" : "vi-VN", {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -34,8 +35,16 @@ export default function NewsDetailModal({
   onEdit,
 }) {
   const { isDark } = useTheme();
+  const { language, t } = useLanguage();
+  const isEn = language === "en";
 
   if (!isOpen || !article) return null;
+
+  const categoryLabel = article.category?.name
+    ? isEn && article.category.slug
+      ? t(`news.categories.${article.category.slug}`, article.category.name)
+      : article.category.name
+    : "";
 
   return (
     <div
@@ -59,33 +68,33 @@ export default function NewsDetailModal({
         >
           <div className="space-y-1.5 min-w-0 pr-2">
             <div className="flex flex-wrap items-center gap-2">
-              {article.category?.name && (
+              {categoryLabel && (
                 <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-400 border border-sky-400/30">
-                  {article.category.name}
+                  {categoryLabel}
                 </span>
               )}
               {article.status === "published" && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-400/30">
                   <CheckCircle2 size={12} />
-                  <span>Đã xuất bản</span>
+                  <span>{isEn ? "Published" : "Đã xuất bản"}</span>
                 </span>
               )}
               {article.status === "draft" && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-400/30">
                   <Clock size={12} />
-                  <span>Bản nháp</span>
+                  <span>{isEn ? "Draft" : "Bản nháp"}</span>
                 </span>
               )}
               {article.status === "archived" && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-500/15 text-slate-400 border border-slate-400/30">
                   <Archive size={12} />
-                  <span>Lưu trữ</span>
+                  <span>{isEn ? "Archived" : "Lưu trữ"}</span>
                 </span>
               )}
               {article.is_featured && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/30">
                   <Sparkles size={12} className="text-amber-400" />
-                  <span>Nổi bật</span>
+                  <span>{isEn ? "Featured" : "Nổi bật"}</span>
                 </span>
               )}
             </div>
@@ -102,7 +111,7 @@ export default function NewsDetailModal({
                 ? "hover:bg-white/10 text-slate-300"
                 : "hover:bg-slate-200 text-slate-500"
             }`}
-            title="Đóng"
+            title={isEn ? "Close" : "Đóng"}
           >
             <X size={20} />
           </button>
@@ -129,7 +138,9 @@ export default function NewsDetailModal({
           ) : (
             <div className="w-full h-36 rounded-xl border border-dashed border-white/10 flex flex-col items-center justify-center text-slate-400 gap-2">
               <Newspaper size={32} className="opacity-40" />
-              <span className="text-xs">Bài viết chưa có ảnh bìa</span>
+              <span className="text-xs">
+                {isEn ? "This article has no cover image yet" : "Bài viết chưa có ảnh bìa"}
+              </span>
             </div>
           )}
 
@@ -149,7 +160,11 @@ export default function NewsDetailModal({
                   </span>
                 )}
                 <p className="text-xs text-slate-300">
-                  Thông số nổi bật hiển thị ở thẻ &ldquo;Có thể bạn chưa biết&rdquo;
+                  {isEn ? (
+                    <>Featured metric displayed on the &ldquo;Did You Know&rdquo; card</>
+                  ) : (
+                    <>Thông số nổi bật hiển thị ở thẻ &ldquo;Có thể bạn chưa biết&rdquo;</>
+                  )}
                 </p>
               </div>
 
@@ -177,23 +192,33 @@ export default function NewsDetailModal({
             <div className="flex items-center gap-2">
               <Calendar size={15} className="text-sky-400 shrink-0" />
               <div>
-                <p className="text-[11px] text-slate-400">Xuất bản lúc</p>
-                <p className="font-semibold">{formatDate(article.published_at || article.created_at)}</p>
+                <p className="text-[11px] text-slate-400">
+                  {isEn ? "Published at" : "Xuất bản lúc"}
+                </p>
+                <p className="font-semibold">
+                  {formatDate(article.published_at || article.created_at, isEn)}
+                </p>
               </div>
             </div>
 
             <div className="flex items-center gap-2">
               <Eye size={15} className="text-emerald-400 shrink-0" />
               <div>
-                <p className="text-[11px] text-slate-400">Tổng lượt xem</p>
-                <p className="font-semibold">{Number(article.view_count || 0).toLocaleString("vi-VN")}</p>
+                <p className="text-[11px] text-slate-400">
+                  {isEn ? "Total views" : "Tổng lượt xem"}
+                </p>
+                <p className="font-semibold">
+                  {Number(article.view_count || 0).toLocaleString(isEn ? "en-US" : "vi-VN")}
+                </p>
               </div>
             </div>
 
             <div className="flex items-center gap-2 col-span-2 sm:col-span-1">
               <Tag size={15} className="text-purple-400 shrink-0" />
               <div className="min-w-0">
-                <p className="text-[11px] text-slate-400">Đường dẫn tĩnh</p>
+                <p className="text-[11px] text-slate-400">
+                  {isEn ? "Permalink" : "Đường dẫn tĩnh"}
+                </p>
                 <p className="font-mono text-cyan-400 truncate">/{article.slug}</p>
               </div>
             </div>
@@ -211,9 +236,10 @@ export default function NewsDetailModal({
               <div className="flex items-center gap-2">
                 <ShieldCheck size={16} className="text-emerald-400 shrink-0" />
                 <span>
-                  Nguồn tin chính thống:{" "}
+                  {isEn ? "Official source:" : "Nguồn tin chính thống:"}{" "}
                   <strong className="font-bold">
-                    {article.source?.name || "Cơ quan báo chí đối tác"}
+                    {article.source?.name ||
+                      (isEn ? "Partner press agency" : "Cơ quan báo chí đối tác")}
                   </strong>
                 </span>
               </div>
@@ -224,7 +250,7 @@ export default function NewsDetailModal({
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-sky-400 hover:text-sky-300 font-semibold cursor-pointer"
                 >
-                  <span>Mở bài báo gốc</span>
+                  <span>{isEn ? "Open original article" : "Mở bài báo gốc"}</span>
                   <ExternalLink size={12} />
                 </a>
               )}
@@ -237,7 +263,9 @@ export default function NewsDetailModal({
               <div className="flex items-center gap-2">
                 <Layers size={15} className="text-cyan-400" />
                 <p className="text-xs font-semibold text-slate-400">
-                  Bộ sưu tập ảnh ({article.gallery.length})
+                  {isEn
+                    ? `Photo gallery (${article.gallery.length})`
+                    : `Bộ sưu tập ảnh (${article.gallery.length})`}
                 </p>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -251,7 +279,7 @@ export default function NewsDetailModal({
                   >
                     <img
                       src={imgUrl}
-                      alt={`Ảnh minh họa ${i + 1}`}
+                      alt={isEn ? `Illustration ${i + 1}` : `Ảnh minh họa ${i + 1}`}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                     <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-semibold">
@@ -273,7 +301,7 @@ export default function NewsDetailModal({
               }`}
             >
               <p className="text-xs font-semibold text-sky-400 mb-1.5">
-                Tóm tắt nội dung
+                {isEn ? "Summary" : "Tóm tắt nội dung"}
               </p>
               <p className="text-xs sm:text-sm leading-relaxed italic">
                 {article.excerpt}
@@ -284,7 +312,7 @@ export default function NewsDetailModal({
           {/* Nội dung toàn văn */}
           <div className="space-y-2">
             <p className="text-xs font-semibold text-slate-400">
-              Nội dung bài viết
+              {isEn ? "Article Content" : "Nội dung bài viết"}
             </p>
             {article.content || article.clean_content ? (
               <div
@@ -303,7 +331,9 @@ export default function NewsDetailModal({
                     : "bg-slate-50 border-slate-200 text-slate-500"
                 }`}
               >
-                Chưa có nội dung chi tiết cho bài viết này.
+                {isEn
+                  ? "No detailed content available for this article yet."
+                  : "Chưa có nội dung chi tiết cho bài viết này."}
               </div>
             )}
           </div>
@@ -322,7 +352,7 @@ export default function NewsDetailModal({
             className="flex items-center gap-1.5 text-xs text-sky-400 hover:text-sky-300 font-semibold cursor-pointer transition-colors"
           >
             <ExternalLink size={14} />
-            <span>Xem trên website</span>
+            <span>{isEn ? "View on website" : "Xem trên website"}</span>
           </Link>
 
           <div className="flex items-center gap-2.5">
@@ -335,7 +365,7 @@ export default function NewsDetailModal({
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-600 text-white transition-all cursor-pointer active:scale-95 shadow-sm"
             >
               <Pencil size={13} />
-              <span>Chỉnh sửa bài viết</span>
+              <span>{isEn ? "Edit article" : "Chỉnh sửa bài viết"}</span>
             </button>
 
             <button
@@ -347,7 +377,7 @@ export default function NewsDetailModal({
                   : "bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-700"
               }`}
             >
-              Đóng
+              {isEn ? "Close" : "Đóng"}
             </button>
           </div>
         </div>

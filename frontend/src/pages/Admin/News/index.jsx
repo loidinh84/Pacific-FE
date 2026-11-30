@@ -34,9 +34,9 @@ import {
   toggleAdminNewsFeatured,
 } from "../../../services/adminNewsApi";
 
-const formatDate = (dateStr) => {
+const formatDate = (dateStr, isEn = false) => {
   if (!dateStr) return "—";
-  return new Date(dateStr).toLocaleDateString("vi-VN", {
+  return new Date(dateStr).toLocaleDateString(isEn ? "en-US" : "vi-VN", {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -45,9 +45,20 @@ const formatDate = (dateStr) => {
 
 export default function NewsManagement() {
   const { isDark } = useTheme();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const isEn = language === "en";
   const { toasts, showToast, removeToast } = useToast();
+
+  const getLocalizedCategoryName = useCallback(
+    (category) => {
+      if (!category) return isEn ? "General" : "Chung";
+      if (!isEn) return category.name || "Chung";
+      return category.slug
+        ? t(`news.categories.${category.slug}`, category.name || "General")
+        : category.name || "General";
+    },
+    [isEn, t],
+  );
 
   const [articles, setArticles] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -79,23 +90,26 @@ export default function NewsManagement() {
   // Filter options for CustomSelect
   const categoryFilterOptions = useMemo(
     () => [
-      { value: "all", label: "Tất cả chuyên mục" },
-      ...categories.map((c) => ({ value: String(c.id), label: c.name })),
+      { value: "all", label: isEn ? "All categories" : "Tất cả chuyên mục" },
+      ...categories.map((c) => ({
+        value: String(c.id),
+        label: getLocalizedCategoryName(c),
+      })),
     ],
-    [categories],
+    [categories, isEn, getLocalizedCategoryName],
   );
 
   const statusFilterOptions = [
-    { value: "all", label: "Tất cả trạng thái" },
-    { value: "published", label: "Đã xuất bản" },
-    { value: "draft", label: "Bản nháp" },
-    { value: "archived", label: "Lưu trữ" },
+    { value: "all", label: isEn ? "All statuses" : "Tất cả trạng thái" },
+    { value: "published", label: isEn ? "Published" : "Đã xuất bản" },
+    { value: "draft", label: isEn ? "Draft" : "Bản nháp" },
+    { value: "archived", label: isEn ? "Archived" : "Lưu trữ" },
   ];
 
   const featuredFilterOptions = [
-    { value: "all", label: "Tất cả vị trí" },
-    { value: "true", label: "Chỉ bài nổi bật", icon: Sparkles },
-    { value: "false", label: "Bài viết thông thường" },
+    { value: "all", label: isEn ? "All placements" : "Tất cả vị trí" },
+    { value: "true", label: isEn ? "Featured only" : "Chỉ bài nổi bật", icon: Sparkles },
+    { value: "false", label: isEn ? "Regular articles" : "Bài viết thông thường" },
   ];
 
   // Debounce search
@@ -262,7 +276,7 @@ export default function NewsManagement() {
               isDark ? "text-white" : "text-slate-900"
             }`}
           >
-            Quản lý tin tức
+            {isEn ? "News Management" : "Quản lý tin tức"}
           </h1>
         </div>
 
@@ -275,13 +289,13 @@ export default function NewsManagement() {
                 ? "bg-[#183c66] hover:bg-[#1f4a7d] border-white/15 text-white"
                 : "bg-white hover:bg-slate-50 border-slate-200 text-slate-700"
             }`}
-            title="Làm mới dữ liệu"
+            title={isEn ? "Refresh data" : "Làm mới dữ liệu"}
           >
             <RefreshCw
               size={14}
               className={isRefreshing ? "animate-spin text-sky-400" : ""}
             />
-            <span>Làm mới</span>
+            <span>{isEn ? "Refresh" : "Làm mới"}</span>
           </button>
 
           <button
@@ -292,7 +306,7 @@ export default function NewsManagement() {
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold transition-all shadow-md hover:shadow-sky-500/25 cursor-pointer active:scale-95"
           >
             <Plus size={16} />
-            <span>Thêm bài viết</span>
+            <span>{isEn ? "Add Article" : "Thêm bài viết"}</span>
           </button>
         </div>
       </div>
@@ -316,7 +330,7 @@ export default function NewsManagement() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Tìm theo tiêu đề, slug..."
+              placeholder={isEn ? "Search by title, slug..." : "Tìm theo tiêu đề, slug..."}
               className={`w-full pl-9 pr-3.5 py-2.5 rounded-xl border text-xs transition-all focus:outline-none ${
                 isDark
                   ? "bg-[#112d4e] border-white/15 text-white focus:border-cyan-400"
@@ -334,7 +348,7 @@ export default function NewsManagement() {
               setPagination((prev) => ({ ...prev, page: 1 }));
             }}
             isDark={isDark}
-            placeholder="Tất cả chuyên mục"
+            placeholder={isEn ? "All categories" : "Tất cả chuyên mục"}
           />
 
           {/* Lọc trạng thái */}
@@ -346,7 +360,7 @@ export default function NewsManagement() {
               setPagination((prev) => ({ ...prev, page: 1 }));
             }}
             isDark={isDark}
-            placeholder="Tất cả trạng thái"
+            placeholder={isEn ? "All statuses" : "Tất cả trạng thái"}
           />
 
           {/* Lọc nổi bật */}
@@ -358,7 +372,7 @@ export default function NewsManagement() {
               setPagination((prev) => ({ ...prev, page: 1 }));
             }}
             isDark={isDark}
-            placeholder="Tất cả vị trí"
+            placeholder={isEn ? "All placements" : "Tất cả vị trí"}
           />
         </div>
       </div>
@@ -379,14 +393,14 @@ export default function NewsManagement() {
                     : "bg-slate-50 border-slate-200 text-slate-600"
                 }`}
               >
-                <th className="py-3.5 px-4 w-12 text-center font-semibold">STT</th>
-                <th className="py-3.5 px-4 font-semibold">Bài viết & tiêu đề</th>
-                <th className="py-3.5 px-4 w-40 font-semibold">Chuyên mục</th>
-                <th className="py-3.5 px-4 w-32 text-center font-semibold">Trạng thái</th>
-                <th className="py-3.5 px-4 w-28 text-center font-semibold">Nổi bật</th>
-                <th className="py-3.5 px-4 w-24 text-center font-semibold">Lượt xem</th>
-                <th className="py-3.5 px-4 w-32 font-semibold">Ngày xuất bản</th>
-                <th className="py-3.5 px-4 w-32 text-right font-semibold">Thao tác</th>
+                <th className="py-3.5 px-4 w-12 text-center font-semibold">{isEn ? "#" : "STT"}</th>
+                <th className="py-3.5 px-4 font-semibold">{isEn ? "Article & Title" : "Bài viết & tiêu đề"}</th>
+                <th className="py-3.5 px-4 w-40 font-semibold">{isEn ? "Category" : "Chuyên mục"}</th>
+                <th className="py-3.5 px-4 w-32 text-center font-semibold">{isEn ? "Status" : "Trạng thái"}</th>
+                <th className="py-3.5 px-4 w-28 text-center font-semibold">{isEn ? "Featured" : "Nổi bật"}</th>
+                <th className="py-3.5 px-4 w-24 text-center font-semibold">{isEn ? "Views" : "Lượt xem"}</th>
+                <th className="py-3.5 px-4 w-32 font-semibold">{isEn ? "Published Date" : "Ngày xuất bản"}</th>
+                <th className="py-3.5 px-4 w-32 text-right font-semibold">{isEn ? "Actions" : "Thao tác"}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
@@ -394,14 +408,16 @@ export default function NewsManagement() {
                 <tr>
                   <td colSpan={8} className="py-12 text-center text-slate-400">
                     <div className="w-7 h-7 border-2 border-sky-400 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-                    Đang tải danh sách bài viết...
+                    {isEn ? "Loading articles..." : "Đang tải danh sách bài viết..."}
                   </td>
                 </tr>
               ) : articles.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="py-12 text-center text-slate-400">
                     <Newspaper size={32} className="mx-auto mb-2 opacity-40" />
-                    Không tìm thấy bài viết nào phù hợp với bộ lọc.
+                    {isEn
+                      ? "No articles match the selected filters."
+                      : "Không tìm thấy bài viết nào phù hợp với bộ lọc."}
                   </td>
                 </tr>
               ) : (
@@ -423,7 +439,7 @@ export default function NewsManagement() {
                         <div
                           className="flex items-center gap-3 cursor-pointer group"
                           onClick={() => setViewingArticle(art)}
-                          title="Xem chi tiết bài đăng"
+                          title={isEn ? "View article details" : "Xem chi tiết bài đăng"}
                         >
                           {art.cover_url ? (
                             <img
@@ -459,7 +475,7 @@ export default function NewsManagement() {
                       {/* Chuyên mục */}
                       <td className="py-3.5 px-4">
                         <span className="inline-block px-2.5 py-1 rounded-full text-[10px] font-semibold bg-sky-500/15 border border-sky-400/30 text-sky-300">
-                          {art.category?.name || "Chung"}
+                          {getLocalizedCategoryName(art.category)}
                         </span>
                       </td>
 
@@ -467,15 +483,15 @@ export default function NewsManagement() {
                       <td className="py-3.5 px-4 text-center">
                         {art.status === "published" ? (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">
-                            <CheckCircle2 size={11} /> Xuất bản
+                            <CheckCircle2 size={11} /> {isEn ? "Published" : "Xuất bản"}
                           </span>
                         ) : art.status === "draft" ? (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 border border-amber-400/30 text-amber-300">
-                            <Clock size={11} /> Bản nháp
+                            <Clock size={11} /> {isEn ? "Draft" : "Bản nháp"}
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-500/15 border border-slate-400/30 text-slate-300">
-                            <Archive size={11} /> Lưu trữ
+                            <Archive size={11} /> {isEn ? "Archived" : "Lưu trữ"}
                           </span>
                         )}
                       </td>
@@ -490,7 +506,15 @@ export default function NewsManagement() {
                               ? "bg-amber-500/20 text-amber-400 border-amber-400/40 hover:bg-amber-500/30"
                               : "bg-white/5 text-slate-500 border-white/10 hover:text-slate-300"
                           }`}
-                          title={art.is_featured ? "Bỏ ghim nổi bật" : "Ghim lên nổi bật"}
+                          title={
+                            art.is_featured
+                              ? isEn
+                                ? "Unpin from featured"
+                                : "Bỏ ghim nổi bật"
+                              : isEn
+                              ? "Pin to featured"
+                              : "Ghim lên nổi bật"
+                          }
                         >
                           <Sparkles size={14} className={art.is_featured ? "fill-amber-400" : ""} />
                         </button>
@@ -498,12 +522,12 @@ export default function NewsManagement() {
 
                       {/* Lượt xem */}
                       <td className="py-3.5 px-4 text-center font-mono text-slate-400">
-                        {Number(art.view_count || 0).toLocaleString()}
+                        {Number(art.view_count || 0).toLocaleString(isEn ? "en-US" : "vi-VN")}
                       </td>
 
                       {/* Ngày đăng */}
                       <td className="py-3.5 px-4 text-slate-400">
-                        {formatDate(art.published_at || art.created_at)}
+                        {formatDate(art.published_at || art.created_at, isEn)}
                       </td>
 
                       {/* Nút hành động */}
@@ -513,7 +537,7 @@ export default function NewsManagement() {
                             type="button"
                             onClick={() => setViewingArticle(art)}
                             className="p-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-400/20 transition-all cursor-pointer"
-                            title="Xem chi tiết bài đăng"
+                            title={isEn ? "View article details" : "Xem chi tiết bài đăng"}
                           >
                             <Eye size={13} />
                           </button>
@@ -524,7 +548,7 @@ export default function NewsManagement() {
                               setIsModalOpen(true);
                             }}
                             className="p-1.5 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-400/20 transition-all cursor-pointer"
-                            title="Chỉnh sửa bài viết"
+                            title={isEn ? "Edit article" : "Chỉnh sửa bài viết"}
                           >
                             <Pencil size={13} />
                           </button>
@@ -532,7 +556,7 @@ export default function NewsManagement() {
                             type="button"
                             onClick={() => setDeletingArticle(art)}
                             className="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-400/20 transition-all cursor-pointer"
-                            title="Xóa bài viết"
+                            title={isEn ? "Delete article" : "Xóa bài viết"}
                           >
                             <Trash2 size={13} />
                           </button>
@@ -554,7 +578,7 @@ export default function NewsManagement() {
             }`}
           >
             <div className="text-xs">
-              Hiển thị{" "}
+              {isEn ? "Showing" : "Hiển thị"}{" "}
               <span className="font-semibold text-white">
                 {(pagination.page - 1) * pagination.limit + 1}
               </span>{" "}
@@ -562,8 +586,9 @@ export default function NewsManagement() {
               <span className="font-semibold text-white">
                 {Math.min(pagination.page * pagination.limit, pagination.total)}
               </span>{" "}
-              trong tổng số{" "}
-              <span className="font-semibold text-white">{pagination.total}</span> bài viết
+              {isEn ? "of" : "trong tổng số"}{" "}
+              <span className="font-semibold text-white">{pagination.total}</span>{" "}
+              {isEn ? "articles" : "bài viết"}
             </div>
 
             <div className="flex items-center gap-2">
@@ -572,6 +597,7 @@ export default function NewsManagement() {
                   setPagination((prev) => ({ ...prev, page: Math.max(1, prev.page - 1) }))
                 }
                 disabled={pagination.page <= 1}
+                title={isEn ? "Previous page" : "Trang trước"}
                 className="p-2 rounded-xl border border-white/10 hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
               >
                 <ChevronLeft size={16} />
@@ -587,6 +613,7 @@ export default function NewsManagement() {
                   }))
                 }
                 disabled={pagination.page >= pagination.totalPages}
+                title={isEn ? "Next page" : "Trang sau"}
                 className="p-2 rounded-xl border border-white/10 hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
               >
                 <ChevronRight size={16} />
@@ -625,9 +652,14 @@ export default function NewsManagement() {
       {/* Modal xác nhận xóa */}
       <ConfirmModal
         isOpen={Boolean(deletingArticle)}
-        title="Xóa bài viết"
-        message={`Bạn có chắc chắn muốn xóa bài viết "${deletingArticle?.title}" không? Thao tác này có thể hoàn tác từ cơ sở dữ liệu.`}
-        confirmText="Xác nhận xóa"
+        title={isEn ? "Delete Article" : "Xóa bài viết"}
+        message={
+          isEn
+            ? `Are you sure you want to delete the article "${deletingArticle?.title}"? This action can be restored from the database.`
+            : `Bạn có chắc chắn muốn xóa bài viết "${deletingArticle?.title}" không? Thao tác này có thể hoàn tác từ cơ sở dữ liệu.`
+        }
+        confirmText={isEn ? "Confirm Delete" : "Xác nhận xóa"}
+        cancelText={isEn ? "Cancel" : "Hủy bỏ"}
         variant="danger"
         onConfirm={handleDeleteArticle}
         onClose={() => setDeletingArticle(null)}

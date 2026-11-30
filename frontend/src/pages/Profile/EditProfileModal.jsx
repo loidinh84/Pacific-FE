@@ -41,7 +41,11 @@ export default function EditProfileModal({ isOpen, onClose, user, onProfileUpdat
     if (!file) return;
 
     if (file.size > 5 * 1024 * 1024) {
-      setErrorMessage("Kích thước ảnh không được vượt quá 5MB");
+      setErrorMessage(
+        isEn
+          ? "Image size must not exceed 5MB"
+          : "Kích thước ảnh không được vượt quá 5MB"
+      );
       return;
     }
 
@@ -60,14 +64,22 @@ export default function EditProfileModal({ isOpen, onClose, user, onProfileUpdat
 
     // Form Validation
     if (fullName.trim().length > 0 && (fullName.trim().length < 2 || fullName.trim().length > 50)) {
-      setErrorMessage("Họ và tên phải từ 2 đến 50 ký tự");
+      setErrorMessage(
+        isEn
+          ? "Full name must be between 2 and 50 characters"
+          : "Họ và tên phải từ 2 đến 50 ký tự"
+      );
       return;
     }
 
     if (phoneNumber.trim().length > 0) {
       const phoneRegex = /^(\+84|0)[0-9]{9,10}$/;
       if (!phoneRegex.test(phoneNumber.trim())) {
-        setErrorMessage("Số điện thoại không đúng định dạng (Ví dụ: 0912345678 hoặc +84912345678)");
+        setErrorMessage(
+          isEn
+            ? "Invalid phone number format (e.g., 0912345678 or +84912345678)"
+            : "Số điện thoại không đúng định dạng (Ví dụ: 0912345678 hoặc +84912345678)"
+        );
         return;
       }
     }
@@ -76,7 +88,9 @@ export default function EditProfileModal({ isOpen, onClose, user, onProfileUpdat
       const dobDate = new Date(dateOfBirth);
       const ageYears = (Date.now() - dobDate.getTime()) / (1000 * 60 * 60 * 24 * 365.25);
       if (ageYears < 10) {
-        setErrorMessage("Tuổi phải từ 10 tuổi trở lên");
+        setErrorMessage(
+          isEn ? "You must be at least 10 years old" : "Tuổi phải từ 10 tuổi trở lên"
+        );
         return;
       }
     }

@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import { X, Loader2, Pipette } from "lucide-react";
 import { useTheme } from "../../../hooks/useTheme";
+import { useLanguage } from "../../../hooks/useLanguage";
 
 const PRESET_COLORS = [
   "#06b6d4", // Cyan
@@ -30,6 +31,8 @@ function AddEditGroupModalContent({
   isLoading = false,
 }) {
   const { isDark } = useTheme();
+  const { language } = useLanguage();
+  const isEn = language === "en";
 
   const [name, setName] = useState(editingGroup?.name || "");
   const [description, setDescription] = useState(editingGroup?.description || "");
@@ -37,26 +40,41 @@ function AddEditGroupModalContent({
   const [isVisible, setIsVisible] = useState(
     editingGroup?.is_visible !== undefined ? editingGroup.is_visible : true
   );
-  const [error, setError] = useState("");
+  const [errorKey, setErrorKey] = useState("");
 
   const customColorInputRef = useRef(null);
 
+  const errorMessage =
+    errorKey === "required"
+      ? isEn
+        ? "Please enter a species group name"
+        : "Vui lòng nhập tên nhóm sinh vật"
+      : errorKey === "length"
+        ? isEn
+          ? "Group name must be between 2 and 50 characters"
+          : "Tên nhóm phải từ 2 đến 50 ký tự"
+        : errorKey === "descLength"
+          ? isEn
+            ? "Description must not exceed 500 characters"
+            : "Mô tả không được vượt quá 500 ký tự"
+          : "";
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    setError("");
+    setErrorKey("");
 
     if (!name.trim()) {
-      setError("Vui lòng nhập tên nhóm sinh vật");
+      setErrorKey("required");
       return;
     }
 
     if (name.trim().length < 2 || name.trim().length > 50) {
-      setError("Tên nhóm phải từ 2 đến 50 ký tự");
+      setErrorKey("length");
       return;
     }
 
     if (description && description.length > 500) {
-      setError("Mô tả không được vượt quá 500 ký tự");
+      setErrorKey("descLength");
       return;
     }
 
@@ -87,13 +105,22 @@ function AddEditGroupModalContent({
         <div className="flex items-start justify-between pb-3 mb-2 border-b border-white/10">
           <div>
             <h2 className="text-base sm:text-lg font-bold font-heading tracking-tight text-white">
-              {isEdit ? "Chỉnh sửa nhóm" : "Thêm nhóm mới"}
+              {isEdit
+                ? isEn
+                  ? "Edit Group"
+                  : "Chỉnh sửa nhóm"
+                : isEn
+                  ? "Add New Group"
+                  : "Thêm nhóm mới"}
             </h2>
-            <p className="text-xs text-cyan-200/70 mt-0.5 font-medium">Thông tin nhóm sinh vật</p>
+            <p className="text-xs text-cyan-200/70 mt-0.5 font-medium">
+              {isEn ? "Species group details" : "Thông tin nhóm sinh vật"}
+            </p>
           </div>
           <button
             type="button"
             onClick={onClose}
+            aria-label={isEn ? "Close" : "Đóng"}
             className={`p-1.5 rounded-full border transition-colors cursor-pointer ${
               isDark
                 ? "bg-white/10 hover:bg-white/20 border-white/20 text-white"
@@ -105,9 +132,9 @@ function AddEditGroupModalContent({
         </div>
 
         {/* Error message */}
-        {error && (
+        {errorMessage && (
           <div className="mb-4 p-2.5 rounded-xl bg-rose-500/20 border border-rose-500/30 text-rose-200 text-xs font-semibold text-center">
-            {error}
+            {errorMessage}
           </div>
         )}
 
@@ -116,11 +143,15 @@ function AddEditGroupModalContent({
           {/* 1. Tên nhóm */}
           <div>
             <label className="block text-xs sm:text-sm font-semibold mb-1.5 text-slate-200">
-              Tên nhóm <span className="text-rose-400">*</span>
+              {isEn ? "Group Name" : "Tên nhóm"} <span className="text-rose-400">*</span>
             </label>
             <input
               type="text"
-              placeholder="Nhập tên nhóm sinh vật (VD: Cá, Giáp xác...)"
+              placeholder={
+                isEn
+                  ? "Enter species group name (e.g. Fish, Crustaceans...)"
+                  : "Nhập tên nhóm sinh vật (VD: Cá, Giáp xác...)"
+              }
               value={name}
               maxLength={50}
               onChange={(e) => setName(e.target.value)}
@@ -135,11 +166,15 @@ function AddEditGroupModalContent({
           {/* 2. Mô tả ngắn */}
           <div>
             <label className="block text-xs sm:text-sm font-semibold mb-1.5 text-slate-200">
-              Mô tả ngắn
+              {isEn ? "Short Description" : "Mô tả ngắn"}
             </label>
             <textarea
               rows={2}
-              placeholder="Mô tả tóm tắt về đặc điểm hoặc thành phần của nhóm..."
+              placeholder={
+                isEn
+                  ? "Brief description of the group's characteristics or members..."
+                  : "Mô tả tóm tắt về đặc điểm hoặc thành phần của nhóm..."
+              }
               value={description}
               maxLength={500}
               onChange={(e) => setDescription(e.target.value)}
@@ -154,7 +189,7 @@ function AddEditGroupModalContent({
           {/* 3. Màu sắc đại diện */}
           <div>
             <label className="block text-xs sm:text-sm font-semibold mb-2">
-              Màu sắc đại diện
+              {isEn ? "Representative Color" : "Màu sắc đại diện"}
             </label>
             <div className="flex items-center gap-2.5 flex-wrap">
               {PRESET_COLORS.map((preset) => {
@@ -165,6 +200,7 @@ function AddEditGroupModalContent({
                     type="button"
                     onClick={() => setColor(preset)}
                     style={{ backgroundColor: preset }}
+                    aria-label={isEn ? `Select color ${preset}` : `Chọn màu ${preset}`}
                     className={`w-6 h-6 rounded-full transition-all cursor-pointer relative ${
                       isSelected
                         ? "ring-3 ring-white scale-110 shadow-md"
@@ -194,7 +230,8 @@ function AddEditGroupModalContent({
                   style={{
                     backgroundColor: !PRESET_COLORS.includes(color) ? color : undefined,
                   }}
-                  title="Chọn màu tùy chỉnh"
+                  title={isEn ? "Choose custom color" : "Chọn màu tùy chỉnh"}
+                  aria-label={isEn ? "Choose custom color" : "Chọn màu tùy chỉnh"}
                 >
                   <Pipette size={12} className={!PRESET_COLORS.includes(color) ? "text-white" : ""} />
                 </button>
@@ -205,7 +242,7 @@ function AddEditGroupModalContent({
           {/* 4. Trạng thái trên trang người dùng */}
           <div>
             <label className="block text-xs sm:text-sm font-semibold mb-2">
-              Trạng thái trên trang người dùng
+              {isEn ? "Visibility on User Site" : "Trạng thái trên trang người dùng"}
             </label>
             <div className="inline-flex items-center gap-2">
               <button
@@ -217,7 +254,7 @@ function AddEditGroupModalContent({
                     : "bg-white/5 hover:bg-white/10 text-slate-400"
                 }`}
               >
-                Ẩn
+                {isEn ? "Hidden" : "Ẩn"}
               </button>
               <button
                 type="button"
@@ -228,7 +265,7 @@ function AddEditGroupModalContent({
                     : "bg-white/5 hover:bg-white/10 text-slate-400"
                 }`}
               >
-                Hiển thị
+                {isEn ? "Visible" : "Hiển thị"}
               </button>
             </div>
           </div>
@@ -241,7 +278,7 @@ function AddEditGroupModalContent({
               disabled={isLoading}
               className="px-5 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white transition-all cursor-pointer"
             >
-              Hủy
+              {isEn ? "Cancel" : "Hủy"}
             </button>
             <button
               type="submit"
@@ -249,7 +286,15 @@ function AddEditGroupModalContent({
               className="px-6 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white transition-all shadow-md active:scale-95 cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
             >
               {isLoading && <Loader2 size={13} className="animate-spin" />}
-              <span>{isEdit ? "Lưu thay đổi" : "Lưu nhóm"}</span>
+              <span>
+                {isEdit
+                  ? isEn
+                    ? "Save Changes"
+                    : "Lưu thay đổi"
+                  : isEn
+                    ? "Save Group"
+                    : "Lưu nhóm"}
+              </span>
             </button>
           </div>
         </form>

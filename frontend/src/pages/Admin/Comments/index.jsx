@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/set-state-in-effect */
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import {
   MessageSquare,
   Search,
@@ -20,7 +20,9 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTheme } from "../../../hooks/useTheme";
+import { useLanguage } from "../../../hooks/useLanguage";
 import { useToast } from "../../../hooks/useToast";
+import { localizeMessage } from "../../../utils/errorTranslator";
 import ToastContainer from "../../../hooks/ToastContainer";
 import ConfirmModal from "../Species/ConfirmModal";
 import {
@@ -32,21 +34,46 @@ import {
 } from "../../../services/adminCommentsApi";
 
 // Helper định dạng thời gian tương đối
-const formatRelativeTime = (dateStr) => {
-  if (!dateStr) return "Vừa xong";
+const formatRelativeTime = (dateStr, isEn = false) => {
+  if (!dateStr) return isEn ? "Just now" : "Vừa xong";
   const now = new Date();
   const date = new Date(dateStr);
   const diffInSeconds = Math.floor((now - date) / 1000);
 
-  if (diffInSeconds < 60) return "Vừa xong";
-  if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)} phút trước`;
-  if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)} giờ trước`;
-  if (diffInSeconds < 604800) return `${Math.floor(diffInSeconds / 86400)} ngày trước`;
-  return date.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
+  if (diffInSeconds < 60) return isEn ? "Just now" : "Vừa xong";
+  if (diffInSeconds < 3600) {
+    const mins = Math.floor(diffInSeconds / 60);
+    return isEn
+      ? `${mins} ${mins === 1 ? "minute" : "minutes"} ago`
+      : `${mins} phút trước`;
+  }
+  if (diffInSeconds < 86400) {
+    const hrs = Math.floor(diffInSeconds / 3600);
+    return isEn
+      ? `${hrs} ${hrs === 1 ? "hour" : "hours"} ago`
+      : `${hrs} giờ trước`;
+  }
+  if (diffInSeconds < 604800) {
+    const days = Math.floor(diffInSeconds / 86400);
+    return isEn
+      ? `${days} ${days === 1 ? "day" : "days"} ago`
+      : `${days} ngày trước`;
+  }
+  return date.toLocaleDateString(isEn ? "en-US" : "vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
 };
 
 export default function CommentsManagement() {
   const { isDark } = useTheme();
+  const { language } = useLanguage();
+  const isEn = language === "en";
+  const langRef = useRef({ language, isEn });
+  useEffect(() => {
+    langRef.current = { language, isEn };
+  }, [language, isEn]);
   const { toasts, showToast, removeToast } = useToast();
 
   // State dữ liệu & điều khiển
@@ -100,11 +127,22 @@ export default function CommentsManagement() {
           setCounts(res.counts);
         }
       } else {
-        showToast(res?.error || "Không thể tải danh sách bình luận", "error");
+        const { language: curLang, isEn: curIsEn } = langRef.current;
+        showToast(
+          curIsEn
+            ? localizeMessage(res?.error, curLang, "Unable to load comments")
+            : res?.error || "Không thể tải danh sách bình luận",
+          "error",
+        );
       }
     } catch (err) {
       console.error("Error loading comments:", err);
-      showToast("Lỗi kết nối khi tải danh sách bình luận", "error");
+      showToast(
+        langRef.current.isEn
+          ? "Connection error while loading comments"
+          : "Lỗi kết nối khi tải danh sách bình luận",
+        "error",
+      );
     } finally {
       setIsLoading(false);
     }
@@ -118,9 +156,11 @@ export default function CommentsManagement() {
   const handleDeleteComment = (comment) => {
     setConfirmModal({
       isOpen: true,
-      title: "Xóa bình luận",
-      message: `Bạn có chắc chắn muốn chuyển bình luận của "${comment.user?.fullName || "người dùng"}" vào thùng rác?`,
-      confirmText: "Xóa bình luận",
+      title: isEn ? "Delete Comment" : "Xóa bình luận",
+      message: isEn
+        ? `Are you sure you want to move "${comment.user?.fullName || "user"}"'s comment to the trash?`
+        : `Bạn có chắc chắn muốn chuyển bình luận của "${comment.user?.fullName || "người dùng"}" vào thùng rác?`,
+      confirmText: isEn ? "Delete Comment" : "Xóa bình luận",
       variant: "danger",
       isLoading: false,
       action: async () => {
@@ -128,14 +168,29 @@ export default function CommentsManagement() {
           setConfirmModal((prev) => ({ ...prev, isLoading: true }));
           const res = await deleteAdminComment(comment.id);
           if (res?.success) {
-            showToast("Đã chuyển bình luận vào thùng rác", "success");
+            showToast(
+              isEn
+                ? "Comment moved to trash"
+                : "Đã chuyển bình luận vào thùng rác",
+              "success",
+            );
             loadComments();
             window.dispatchEvent(new Event("pacific_admin_notification_update"));
           } else {
-            showToast(res?.error || "Không thể xóa bình luận", "error");
+            showToast(
+              isEn
+                ? localizeMessage(res?.error, language, "Unable to delete comment")
+                : res?.error || "Không thể xóa bình luận",
+              "error",
+            );
           }
         } catch {
-          showToast("Lỗi khi thực hiện xóa bình luận", "error");
+          showToast(
+            isEn
+              ? "Error while deleting comment"
+              : "Lỗi khi thực hiện xóa bình luận",
+            "error",
+          );
         } finally {
           setConfirmModal((prev) => ({ ...prev, isOpen: false, isLoading: false }));
         }
@@ -145,11 +200,14 @@ export default function CommentsManagement() {
 
   // Xử lý Giữ bình luận
   const handleDismissReports = (comment) => {
+    const reportCount = comment.reportCount || 1;
     setConfirmModal({
       isOpen: true,
-      title: "Giữ bình luận",
-      message: `Bạn muốn giữ bình luận này và bỏ qua toàn bộ ${comment.reportCount || 1} báo cáo vi phạm?`,
-      confirmText: "Giữ bình luận",
+      title: isEn ? "Keep Comment" : "Giữ bình luận",
+      message: isEn
+        ? `Do you want to keep this comment and dismiss all ${reportCount} violation ${reportCount === 1 ? "report" : "reports"}?`
+        : `Bạn muốn giữ bình luận này và bỏ qua toàn bộ ${reportCount} báo cáo vi phạm?`,
+      confirmText: isEn ? "Keep Comment" : "Giữ bình luận",
       variant: "info",
       isLoading: false,
       action: async () => {
@@ -157,14 +215,29 @@ export default function CommentsManagement() {
           setConfirmModal((prev) => ({ ...prev, isLoading: true }));
           const res = await dismissAdminCommentReports(comment.id);
           if (res?.success) {
-            showToast("Đã giữ bình luận và bỏ qua các báo cáo vi phạm", "success");
+            showToast(
+              isEn
+                ? "Comment kept and violation reports dismissed"
+                : "Đã giữ bình luận và bỏ qua các báo cáo vi phạm",
+              "success",
+            );
             loadComments();
             window.dispatchEvent(new Event("pacific_admin_notification_update"));
           } else {
-            showToast(res?.error || "Không thể xử lý yêu cầu", "error");
+            showToast(
+              isEn
+                ? localizeMessage(res?.error, language, "Unable to process request")
+                : res?.error || "Không thể xử lý yêu cầu",
+              "error",
+            );
           }
         } catch {
-          showToast("Lỗi khi thực hiện giữ bình luận", "error");
+          showToast(
+            isEn
+              ? "Error while keeping comment"
+              : "Lỗi khi thực hiện giữ bình luận",
+            "error",
+          );
         } finally {
           setConfirmModal((prev) => ({ ...prev, isOpen: false, isLoading: false }));
         }
@@ -177,37 +250,70 @@ export default function CommentsManagement() {
     try {
       const res = await restoreAdminComment(comment.id);
       if (res?.success) {
-        showToast("Đã khôi phục bình luận thành công", "success");
+        showToast(
+          isEn
+            ? "Comment restored successfully"
+            : "Đã khôi phục bình luận thành công",
+          "success",
+        );
         loadComments();
       } else {
-        showToast(res?.error || "Không thể khôi phục bình luận", "error");
+        showToast(
+          isEn
+            ? localizeMessage(res?.error, language, "Unable to restore comment")
+            : res?.error || "Không thể khôi phục bình luận",
+          "error",
+        );
       }
     } catch {
-      showToast("Lỗi khi thực hiện khôi phục bình luận", "error");
+      showToast(
+        isEn
+          ? "Error while restoring comment"
+          : "Lỗi khi thực hiện khôi phục bình luận",
+        "error",
+      );
     }
   };
 
   // Xử lý Ẩn / Hiện bình luận
   const handleToggleHide = async (comment) => {
+    const wasHidden = comment.status === "hidden";
     try {
       const res = await toggleHideAdminComment(comment.id);
       if (res?.success) {
-        showToast(res.message, "success");
+        showToast(
+          isEn
+            ? wasHidden
+              ? "Comment is now visible again"
+              : "Comment has been temporarily hidden"
+            : res.message,
+          "success",
+        );
         loadComments();
       } else {
-        showToast(res?.error || "Không thể đổi trạng thái", "error");
+        showToast(
+          isEn
+            ? localizeMessage(res?.error, language, "Unable to change status")
+            : res?.error || "Không thể đổi trạng thái",
+          "error",
+        );
       }
     } catch {
-      showToast("Lỗi khi thực hiện đổi trạng thái bình luận", "error");
+      showToast(
+        isEn
+          ? "Error while changing comment status"
+          : "Lỗi khi thực hiện đổi trạng thái bình luận",
+        "error",
+      );
     }
   };
 
   // Cấu hình tabs
   const tabs = [
-    { id: "all", label: "Tất cả", count: counts.all },
-    { id: "reported", label: "Bị báo cáo", count: counts.reported, isDanger: true },
-    { id: "deleted", label: "Đã xóa", count: counts.deleted },
-    { id: "today", label: "Hôm nay", count: counts.today },
+    { id: "all", label: isEn ? "All" : "Tất cả", count: counts.all },
+    { id: "reported", label: isEn ? "Reported" : "Bị báo cáo", count: counts.reported, isDanger: true },
+    { id: "deleted", label: isEn ? "Deleted" : "Đã xóa", count: counts.deleted },
+    { id: "today", label: isEn ? "Today" : "Hôm nay", count: counts.today },
   ];
 
   return (
@@ -218,7 +324,7 @@ export default function CommentsManagement() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className={`text-2xl md:text-3xl font-bold font-heading ${isDark ? "text-white" : "text-slate-900"}`}>
-            Quản lý bình luận
+            {isEn ? "Comment Management" : "Quản lý bình luận"}
           </h1>
         </div>
 
@@ -230,10 +336,10 @@ export default function CommentsManagement() {
               ? "bg-[#162040] border-white/10 hover:border-white/20 text-slate-300 hover:text-white"
               : "bg-white border-slate-200 hover:border-slate-300 text-slate-700 hover:text-slate-900 shadow-sm"
           }`}
-          title="Làm mới dữ liệu"
+          title={isEn ? "Refresh data" : "Làm mới dữ liệu"}
         >
           <RefreshCw size={14} className={isLoading ? "animate-spin text-cyan-400" : ""} />
-          <span>Làm mới</span>
+          <span>{isEn ? "Refresh" : "Làm mới"}</span>
         </button>
       </div>
 
@@ -250,7 +356,7 @@ export default function CommentsManagement() {
           <Search size={16} className="text-slate-400 shrink-0" />
           <input
             type="text"
-            placeholder="Tìm nội dung, tên người..."
+            placeholder={isEn ? "Search content, username..." : "Tìm nội dung, tên người..."}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className={`w-full bg-transparent text-xs sm:text-sm outline-none ${
@@ -261,6 +367,8 @@ export default function CommentsManagement() {
             <button
               onClick={() => setSearchQuery("")}
               className="text-slate-400 hover:text-white transition-colors cursor-pointer"
+              title={isEn ? "Clear search" : "Xóa tìm kiếm"}
+              aria-label={isEn ? "Clear search" : "Xóa tìm kiếm"}
             >
               <X size={14} />
             </button>
@@ -354,18 +462,32 @@ export default function CommentsManagement() {
             <div className="space-y-1">
               <h3 className={`text-base font-bold ${isDark ? "text-white" : "text-slate-900"}`}>
                 {activeTab === "reported"
-                  ? "Không có báo cáo vi phạm nào"
+                  ? isEn
+                    ? "No violation reports"
+                    : "Không có báo cáo vi phạm nào"
                   : activeTab === "deleted"
-                  ? "Thùng rác rỗng"
+                  ? isEn
+                    ? "Trash is empty"
+                    : "Thùng rác rỗng"
+                  : isEn
+                  ? "No matching comments found"
                   : "Chưa có bình luận nào phù hợp"}
               </h3>
               <p className={`text-xs max-w-md mx-auto ${isDark ? "text-slate-400" : "text-slate-500"}`}>
                 {activeTab === "reported"
-                  ? "Tất cả bình luận đều tuân thủ quy tắc và không có báo cáo vi phạm cần duyệt."
+                  ? isEn
+                    ? "All comments comply with the guidelines and there are no pending violation reports."
+                    : "Tất cả bình luận đều tuân thủ quy tắc và không có báo cáo vi phạm cần duyệt."
                   : activeTab === "deleted"
-                  ? "Không có bình luận nào đã bị xóa trong danh sách."
+                  ? isEn
+                    ? "There are no deleted comments in the list."
+                    : "Không có bình luận nào đã bị xóa trong danh sách."
                   : searchQuery
-                  ? "Thử thay đổi từ khóa tìm kiếm hoặc chọn bộ lọc khác."
+                  ? isEn
+                    ? "Try changing your search keywords or selecting a different filter."
+                    : "Thử thay đổi từ khóa tìm kiếm hoặc chọn bộ lọc khác."
+                  : isEn
+                  ? "Users have not posted any comments in the system yet."
                   : "Người dùng chưa gửi bình luận nào trong hệ thống."}
               </p>
             </div>
@@ -374,7 +496,7 @@ export default function CommentsManagement() {
                 onClick={() => setSearchQuery("")}
                 className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/25 transition-all cursor-pointer"
               >
-                <span>Xóa từ khóa tìm kiếm</span>
+                <span>{isEn ? "Clear search keywords" : "Xóa từ khóa tìm kiếm"}</span>
               </button>
             )}
           </div>
@@ -383,7 +505,7 @@ export default function CommentsManagement() {
           comments.map((comment) => {
             const isDeleted = comment.status === "deleted" || Boolean(comment.deletedAt) || activeTab === "deleted";
             const isReported = !isDeleted && Boolean(comment.hasPendingReports);
-            const userInitial = (comment.user?.fullName || comment.user?.username || "N")[0]?.toUpperCase();
+            const userInitial = (comment.user?.fullName || comment.user?.username || (isEn ? "U" : "N"))[0]?.toUpperCase();
 
             return (
               <div
@@ -425,7 +547,9 @@ export default function CommentsManagement() {
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm">
                         <span className={`font-bold truncate ${isDark ? "text-white" : "text-slate-900"}`}>
-                          {comment.user?.fullName || comment.user?.username || "Người dùng ẩn danh"}
+                          {comment.user?.fullName ||
+                            comment.user?.username ||
+                            (isEn ? "Anonymous User" : "Người dùng ẩn danh")}
                         </span>
 
                         <span className="text-slate-500">•</span>
@@ -436,19 +560,21 @@ export default function CommentsManagement() {
                             target="_blank"
                             rel="noopener noreferrer"
                             className="font-semibold text-cyan-400 hover:text-cyan-300 hover:underline inline-flex items-center gap-1 transition-colors"
-                            title="Xem chi tiết loài sinh vật này"
+                            title={isEn ? "View details of this species" : "Xem chi tiết loài sinh vật này"}
                           >
                             <span>{comment.species.commonName}</span>
                             <ExternalLink size={11} className="opacity-70" />
                           </Link>
                         ) : (
-                          <span className="font-semibold text-cyan-400">Đóng góp ý kiến</span>
+                          <span className="font-semibold text-cyan-400">
+                            {isEn ? "Feedback" : "Đóng góp ý kiến"}
+                          </span>
                         )}
 
                         <span className="text-slate-500">•</span>
 
                         <span className={`text-[11px] sm:text-xs ${isDark ? "text-slate-400" : "text-slate-500"}`}>
-                          {formatRelativeTime(comment.createdAt)}
+                          {formatRelativeTime(comment.createdAt, isEn)}
                         </span>
 
                         {/* Dấu hiệu nhận biết thông báo: Cần xử lý báo cáo vi phạm */}
@@ -458,7 +584,11 @@ export default function CommentsManagement() {
                               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
                               <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
                             </span>
-                            <span>Cần kiểm duyệt ({comment.reportCount || 1})</span>
+                            <span>
+                              {isEn
+                                ? `Needs review (${comment.reportCount || 1})`
+                                : `Cần kiểm duyệt (${comment.reportCount || 1})`}
+                            </span>
                           </span>
                         )}
 
@@ -466,13 +596,13 @@ export default function CommentsManagement() {
                         {comment.isDismissed && !isDeleted && !isReported && (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
                             <ShieldCheck size={11} className="shrink-0" />
-                            <span>Đã duyệt (Giữ lại)</span>
+                            <span>{isEn ? "Reviewed (Kept)" : "Đã duyệt (Giữ lại)"}</span>
                           </span>
                         )}
 
                         {comment.status === "hidden" && !isDeleted && (
                           <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/15 border border-amber-500/30 text-amber-400">
-                            Đang tạm ẩn
+                            {isEn ? "Temporarily hidden" : "Đang tạm ẩn"}
                           </span>
                         )}
                       </div>
@@ -486,7 +616,11 @@ export default function CommentsManagement() {
                       <div className="flex flex-col sm:items-end gap-1.5">
                         <span className={`text-[11px] flex items-center gap-1 ${isDark ? "text-slate-400" : "text-slate-500"}`}>
                           <Clock size={11} />
-                          <span>Đã xóa {formatRelativeTime(comment.deletedAt)}</span>
+                          <span>
+                            {isEn
+                              ? `Deleted ${formatRelativeTime(comment.deletedAt, isEn)}`
+                              : `Đã xóa ${formatRelativeTime(comment.deletedAt, isEn)}`}
+                          </span>
                         </span>
                         <button
                           onClick={() => handleRestoreComment(comment)}
@@ -497,7 +631,7 @@ export default function CommentsManagement() {
                           }`}
                         >
                           <RotateCcw size={13} />
-                          <span>Khôi phục</span>
+                          <span>{isEn ? "Restore" : "Khôi phục"}</span>
                         </button>
                       </div>
                     ) : isReported ? (
@@ -511,7 +645,7 @@ export default function CommentsManagement() {
                               : "bg-rose-50 border-rose-200 hover:bg-rose-100 text-rose-700"
                           }`}
                         >
-                          Xóa
+                          {isEn ? "Delete" : "Xóa"}
                         </button>
                         <button
                           onClick={() => handleDismissReports(comment)}
@@ -521,7 +655,7 @@ export default function CommentsManagement() {
                               : "bg-slate-100 border-slate-300 hover:bg-slate-200 text-slate-800"
                           }`}
                         >
-                          Giữ
+                          {isEn ? "Keep" : "Giữ"}
                         </button>
                       </div>
                     ) : (
@@ -536,7 +670,15 @@ export default function CommentsManagement() {
                               ? "border-white/10 hover:bg-white/10 text-slate-400 hover:text-white"
                               : "border-slate-200 hover:bg-slate-100 text-slate-500 hover:text-slate-900"
                           }`}
-                          title={comment.status === "hidden" ? "Hiển thị lại bình luận" : "Tạm ẩn bình luận"}
+                          title={
+                            comment.status === "hidden"
+                              ? isEn
+                                ? "Show comment again"
+                                : "Hiển thị lại bình luận"
+                              : isEn
+                                ? "Temporarily hide comment"
+                                : "Tạm ẩn bình luận"
+                          }
                         >
                           {comment.status === "hidden" ? <Eye size={14} /> : <EyeOff size={14} />}
                         </button>
@@ -548,7 +690,7 @@ export default function CommentsManagement() {
                               : "bg-slate-100 border-slate-200 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-slate-700"
                           }`}
                         >
-                          Xóa
+                          {isEn ? "Delete" : "Xóa"}
                         </button>
                       </div>
                     )}
@@ -579,7 +721,7 @@ export default function CommentsManagement() {
                   >
                     <div className="flex items-center gap-1.5 text-xs font-bold text-rose-400">
                       <AlertTriangle size={14} className="shrink-0" />
-                      <span>Lý do báo cáo:</span>
+                      <span>{isEn ? "Report reasons:" : "Lý do báo cáo:"}</span>
                     </div>
 
                     <div className="space-y-1 text-xs">
@@ -587,7 +729,9 @@ export default function CommentsManagement() {
                         <p key={idx} className="leading-relaxed">
                           “{item.reason}” —{" "}
                           <span className="font-semibold text-rose-300">
-                            Báo cáo bởi {item.count} người dùng
+                            {isEn
+                              ? `Reported by ${item.count} ${item.count === 1 ? "user" : "users"}`
+                              : `Báo cáo bởi ${item.count} người dùng`}
                           </span>
                         </p>
                       ))}
@@ -602,7 +746,11 @@ export default function CommentsManagement() {
                       isDark ? "bg-white/5 border-white/10 text-slate-400" : "bg-slate-100 border-slate-200 text-slate-500"
                     }`}>
                       <AlertTriangle size={12} className="opacity-60" />
-                      <span>Từng nhận báo cáo vi phạm trước khi xóa</span>
+                      <span>
+                        {isEn
+                          ? "Previously received violation reports before deletion"
+                          : "Từng nhận báo cáo vi phạm trước khi xóa"}
+                      </span>
                     </span>
                   </div>
                 )}
@@ -625,7 +773,7 @@ export default function CommentsManagement() {
                 ? "border-white/10 hover:bg-white/10 text-slate-300"
                 : "border-slate-200 hover:bg-slate-100 text-slate-700"
             }`}
-            title="Trang đầu"
+            title={isEn ? "First page" : "Trang đầu"}
           >
             <ChevronsLeft size={16} />
           </button>
@@ -640,7 +788,7 @@ export default function CommentsManagement() {
                 ? "border-white/10 hover:bg-white/10 text-slate-300"
                 : "border-slate-200 hover:bg-slate-100 text-slate-700"
             }`}
-            title="Trang trước"
+            title={isEn ? "Previous page" : "Trang trước"}
           >
             <ChevronLeft size={16} />
           </button>
@@ -691,7 +839,7 @@ export default function CommentsManagement() {
                 ? "border-white/10 hover:bg-white/10 text-slate-300"
                 : "border-slate-200 hover:bg-slate-100 text-slate-700"
             }`}
-            title="Trang kế tiếp"
+            title={isEn ? "Next page" : "Trang kế tiếp"}
           >
             <ChevronRight size={16} />
           </button>
@@ -706,7 +854,7 @@ export default function CommentsManagement() {
                 ? "border-white/10 hover:bg-white/10 text-slate-300"
                 : "border-slate-200 hover:bg-slate-100 text-slate-700"
             }`}
-            title="Trang cuối"
+            title={isEn ? "Last page" : "Trang cuối"}
           >
             <ChevronsRight size={16} />
           </button>
@@ -719,6 +867,7 @@ export default function CommentsManagement() {
         title={confirmModal.title}
         message={confirmModal.message}
         confirmText={confirmModal.confirmText}
+        cancelText={isEn ? "Cancel" : "Hủy bỏ"}
         variant={confirmModal.variant}
         isLoading={confirmModal.isLoading}
         onConfirm={confirmModal.action}

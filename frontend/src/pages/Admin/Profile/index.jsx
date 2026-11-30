@@ -33,7 +33,7 @@ export default function AdminProfile() {
       }
     } catch (err) {
       console.error("Lỗi khi tải hồ sơ quản trị viên:", err);
-      setError("Không thể tải thông tin hồ sơ Admin. Vui lòng kiểm tra lại quyền truy cập hoặc đăng nhập lại.");
+      setError(true);
     } finally {
       setIsLoading(false);
     }
@@ -52,7 +52,7 @@ export default function AdminProfile() {
       } catch (err) {
         if (!ignore) {
           console.error("Lỗi khi tải hồ sơ quản trị viên:", err);
-          setError("Không thể tải thông tin hồ sơ Admin. Vui lòng kiểm tra lại quyền truy cập hoặc đăng nhập lại.");
+          setError(true);
         }
       } finally {
         if (!ignore) setIsLoading(false);

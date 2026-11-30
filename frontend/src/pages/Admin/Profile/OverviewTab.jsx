@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import { Edit3, Camera, Loader2, Check } from "lucide-react";
 import { updateAdminAvatar } from "../../../services/adminProfileApi";
 import { useLanguage } from "../../../hooks/useLanguage";
+import { localizeMessage } from "../../../utils/errorTranslator";
 
 export default function OverviewTab({
   admin,
@@ -94,7 +95,11 @@ export default function OverviewTab({
           }
         } catch (err) {
           console.error("Lỗi cập nhật ảnh đại diện:", err);
-          const msg = err.response?.data?.error || (isEn ? "Failed to update avatar" : "Không thể cập nhật ảnh đại diện");
+          const msg = localizeMessage(
+            err,
+            language,
+            isEn ? "Failed to update avatar" : "Không thể cập nhật ảnh đại diện"
+          );
           setUploadError(msg);
           setTimeout(() => setUploadError(""), 3500);
         } finally {

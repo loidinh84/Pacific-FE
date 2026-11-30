@@ -112,6 +112,7 @@ export default function ChangePasswordModal({
           <button
             type="button"
             onClick={handleResetAndClose}
+            title={isEn ? "Close" : "Đóng"}
             className="p-1 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
           >
             <X size={18} />

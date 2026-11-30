@@ -205,6 +205,7 @@ function EditAdminProfileModalContent({
           <button
             type="button"
             onClick={onClose}
+            title={isEn ? "Close" : "Đóng"}
             className="p-2 rounded-xl border border-white/20 bg-white/10 hover:bg-white/20 text-white transition-all cursor-pointer"
           >
             <X size={18} />
@@ -234,7 +235,11 @@ function EditAdminProfileModalContent({
             <div className="relative group shrink-0">
               <div className="w-20 h-20 rounded-2xl bg-[#0e1732] border border-cyan-400/40 flex items-center justify-center text-white text-2xl font-bold overflow-hidden shadow-inner">
                 {avatarPreview ? (
-                  <img src={avatarPreview} alt="Avatar Admin" className="w-full h-full object-cover" />
+                  <img
+                    src={avatarPreview}
+                    alt={isEn ? "Admin Avatar" : "Ảnh đại diện Quản trị"}
+                    className="w-full h-full object-cover"
+                  />
                 ) : (
                   <span className="text-cyan-400">{username?.charAt(0).toUpperCase() || "A"}</span>
                 )}

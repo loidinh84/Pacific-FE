@@ -73,10 +73,14 @@ export const fetchEcosystemStats = async () => {
  * @param {string} query
  * @returns {Promise<Object>}
  */
-export const searchSemantic = async (query, signal = undefined) => {
+export const searchSemantic = async (query, signal = undefined, lang = undefined) => {
+  const activeLang =
+    lang ||
+    (typeof localStorage !== "undefined" ? localStorage.getItem("pacific_language") : "vi") ||
+    "vi";
   try {
     const response = await axios.get(`${API_BASE_URL}/species/search/semantic`, {
-      params: { q: query },
+      params: { q: query, lang: activeLang },
       signal,
     });
     if (response.data && response.data.success) {
@@ -97,11 +101,12 @@ export const searchSemantic = async (query, signal = undefined) => {
  * @param {{ imageBase64: string, mimeType?: string, hint?: string }} payload
  * @returns {Promise<Object>}
  */
-export const searchSpeciesByImage = async ({ imageBase64, mimeType = "image/jpeg", hint = "" }) => {
+export const searchSpeciesByImage = async ({ imageBase64, mimeType = "image/jpeg", hint = "", lang }) => {
+  const activeLang = lang || (typeof localStorage !== "undefined" ? localStorage.getItem("pacific_language") : "vi") || "vi";
   try {
     const response = await axios.post(
       `${API_BASE_URL}/species/search/image`,
-      { imageBase64, mimeType, hint },
+      { imageBase64, mimeType, hint, lang: activeLang },
       getAuthHeaders()
     );
     if (response.data && response.data.success) {
@@ -113,7 +118,11 @@ export const searchSpeciesByImage = async ({ imageBase64, mimeType = "image/jpeg
     console.error("Lỗi khi tìm kiếm bằng hình ảnh:", serverMsg || error.message);
     return {
       success: false,
-      message: serverMsg || "Không thể xử lý hình ảnh. Vui lòng thử lại.",
+      message:
+        serverMsg ||
+        (activeLang === "en"
+          ? "Unable to process this image. Please try again."
+          : "Không thể xử lý hình ảnh. Vui lòng thử lại."),
       data: [],
       suggestions: [],
     };

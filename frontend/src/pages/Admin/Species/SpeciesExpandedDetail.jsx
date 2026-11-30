@@ -12,6 +12,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { useTheme } from "../../../hooks/useTheme";
+import { useLanguage } from "../../../hooks/useLanguage";
 import { FishHidden } from "../../../assets/Images";
 import { fetchAdminSpeciesViews } from "../../../services/adminStatsApi";
 
@@ -24,6 +25,8 @@ export default function SpeciesExpandedDetail({
   handleDelete,
 }) {
   const { isDark } = useTheme();
+  const { language } = useLanguage();
+  const isEn = language === "en";
   const [dailyViews, setDailyViews] = useState([]);
   const [loadingViews, setLoadingViews] = useState(false);
 
@@ -94,7 +97,7 @@ export default function SpeciesExpandedDetail({
                   : "text-slate-500 hover:text-slate-900"
               }`}
             >
-              <span>Thông tin sinh vật</span>
+              <span>{isEn ? "Species Info" : "Thông tin sinh vật"}</span>
             </button>
             <button
               onClick={() => setActiveDetailTab("stats")}
@@ -107,7 +110,7 @@ export default function SpeciesExpandedDetail({
               }`}
             >
               <Activity size={14} />
-              <span>Thống kê hoạt động</span>
+              <span>{isEn ? "Activity Stats" : "Thống kê hoạt động"}</span>
             </button>
           </div>
 
@@ -123,7 +126,7 @@ export default function SpeciesExpandedDetail({
                 >
                   <img
                     src={selectedSpecies?.images?.[0] || FishHidden}
-                    alt={selectedSpecies?.name || "Species"}
+                    alt={selectedSpecies?.name || (isEn ? "Species" : "Sinh vật")}
                     className="w-full h-full object-cover"
                     onError={(e) => {
                       e.target.onerror = null;
@@ -156,9 +159,10 @@ export default function SpeciesExpandedDetail({
                   </div>
                 )}
                 <p className={`text-xs font-medium ${isDark ? "text-white/50" : "text-slate-500"}`}>
-                  Nguồn dữ liệu:{" "}
+                  {isEn ? "Data source:" : "Nguồn dữ liệu:"}{" "}
                   <strong className={isDark ? "text-white/80" : "text-slate-800"}>
-                    {selectedSpecies.source || "Cơ sở dữ liệu nội bộ"}
+                    {selectedSpecies.source ||
+                      (isEn ? "Internal database" : "Cơ sở dữ liệu nội bộ")}
                   </strong>
                 </p>
               </div>
@@ -170,38 +174,59 @@ export default function SpeciesExpandedDetail({
                 }`}
               >
                 <p>
-                  Tên sinh vật:{" "}
+                  {isEn ? "Species name:" : "Tên sinh vật:"}{" "}
                   <strong className={isDark ? "text-white" : "text-slate-900"}>
                     {selectedSpecies.name}
                   </strong>
                 </p>
                 <p>
-                  Tên khoa học:{" "}
+                  {isEn ? "Scientific name:" : "Tên khoa học:"}{" "}
                   <em className={`font-bold italic ${isDark ? "text-cyan-200" : "text-slate-900"}`}>
                     {selectedSpecies.scientificName}
                   </em>
                 </p>
-                <p>Phân loại: {selectedSpecies.classification}</p>
-                <p>Kích thước: {selectedSpecies.size}</p>
-                <p>Độ sâu sống: {selectedSpecies.depth}</p>
-                <p>Nhiệt độ nước: {selectedSpecies.waterTemp}</p>
-                <p>Vùng địa lý: {selectedSpecies.geoZone}</p>
-                <p>Chế độ ăn & tập tính: {selectedSpecies.diet || "Chưa cập nhật"}</p>
-                <p>Tuổi thọ: {selectedSpecies.lifespan}</p>
+                <p>
+                  {isEn ? "Classification:" : "Phân loại:"} {selectedSpecies.classification}
+                </p>
+                <p>
+                  {isEn ? "Size:" : "Kích thước:"} {selectedSpecies.size}
+                </p>
+                <p>
+                  {isEn ? "Depth range:" : "Độ sâu sống:"} {selectedSpecies.depth}
+                </p>
+                <p>
+                  {isEn ? "Water temperature:" : "Nhiệt độ nước:"} {selectedSpecies.waterTemp}
+                </p>
+                <p>
+                  {isEn ? "Geographic region:" : "Vùng địa lý:"} {selectedSpecies.geoZone}
+                </p>
+                <p>
+                  {isEn ? "Diet & behavior:" : "Chế độ ăn & tập tính:"}{" "}
+                  {selectedSpecies.diet || (isEn ? "Not updated" : "Chưa cập nhật")}
+                </p>
+                <p>
+                  {isEn ? "Lifespan:" : "Tuổi thọ:"} {selectedSpecies.lifespan}
+                </p>
               </div>
 
               {/* Right: Metadata + Action Buttons */}
               <div className="md:col-span-4 space-y-3">
                 <div className={`text-sm space-y-1 ${isDark ? "text-white/80" : "text-slate-700"}`}>
                   <p>
-                    Bảo tồn:{" "}
+                    {isEn ? "Conservation:" : "Bảo tồn:"}{" "}
                     <span className="text-rose-500 font-bold">
                       {selectedSpecies.conservation}
                     </span>
                   </p>
-                  <p>Nhóm sinh vật: {selectedSpecies.groupName}</p>
-                  <p>Trạng thái: {selectedSpecies.status}</p>
-                  <p>Ngày thêm: {selectedSpecies.dateAdded}</p>
+                  <p>
+                    {isEn ? "Species group:" : "Nhóm sinh vật:"} {selectedSpecies.groupName}
+                  </p>
+                  <p>
+                    {isEn ? "Status:" : "Trạng thái:"} {selectedSpecies.status}
+                  </p>
+                  <p>
+                    {isEn ? "Date added:" : "Ngày thêm:"} {selectedSpecies.dateAdded}
+                  </p>
                 </div>
 
                 {/* Description Box */}
@@ -212,7 +237,8 @@ export default function SpeciesExpandedDetail({
                       : "bg-white border-slate-200 text-slate-700 shadow-xs"
                   }`}
                 >
-                  {selectedSpecies.description || "Chưa có mô tả chi tiết."}
+                  {selectedSpecies.description ||
+                    (isEn ? "No detailed description yet." : "Chưa có mô tả chi tiết.")}
                 </div>
 
                 {/* Action Buttons Row */}
@@ -222,7 +248,7 @@ export default function SpeciesExpandedDetail({
                     className="flex-1 min-w-[100px] py-2 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-md active:scale-95"
                   >
                     <Edit size={14} />
-                    <span>Chỉnh sửa</span>
+                    <span>{isEn ? "Edit" : "Chỉnh sửa"}</span>
                   </button>
 
                   <button
@@ -236,12 +262,12 @@ export default function SpeciesExpandedDetail({
                     {selectedSpecies.is_visible ? (
                       <>
                         <EyeOff size={14} />
-                        <span>Ẩn</span>
+                        <span>{isEn ? "Hide" : "Ẩn"}</span>
                       </>
                     ) : (
                       <>
                         <Eye size={14} />
-                        <span>Hiện</span>
+                        <span>{isEn ? "Show" : "Hiện"}</span>
                       </>
                     )}
                   </button>
@@ -255,10 +281,14 @@ export default function SpeciesExpandedDetail({
                         ? "bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30 border border-cyan-500/40"
                         : "bg-cyan-50 text-cyan-700 hover:bg-cyan-100 border border-cyan-200"
                     }`}
-                    title="Mở xem trang công khai của sinh vật này"
+                    title={
+                      isEn
+                        ? "Open public page for this species"
+                        : "Mở xem trang công khai của sinh vật này"
+                    }
                   >
                     <ExternalLink size={14} />
-                    <span>Xem trang</span>
+                    <span>{isEn ? "View page" : "Xem trang"}</span>
                   </a>
 
                   <button
@@ -266,7 +296,7 @@ export default function SpeciesExpandedDetail({
                     className="py-2 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
                   >
                     <Trash2 size={14} />
-                    <span>Xóa</span>
+                    <span>{isEn ? "Delete" : "Xóa"}</span>
                   </button>
                 </div>
               </div>
@@ -285,10 +315,12 @@ export default function SpeciesExpandedDetail({
                 >
                   <div className="flex items-center gap-2 mb-1">
                     <Eye size={15} className="text-cyan-400" />
-                    <span className="text-xs font-semibold opacity-70">Tổng lượt xem</span>
+                    <span className="text-xs font-semibold opacity-70">
+                      {isEn ? "Total views" : "Tổng lượt xem"}
+                    </span>
                   </div>
                   <div className="text-xl font-bold font-mono text-cyan-400">
-                    {totalViews.toLocaleString()}
+                    {totalViews.toLocaleString(isEn ? "en-US" : "vi-VN")}
                   </div>
                 </div>
 
@@ -301,7 +333,9 @@ export default function SpeciesExpandedDetail({
                 >
                   <div className="flex items-center gap-2 mb-1">
                     <Activity size={15} className="text-emerald-400" />
-                    <span className="text-xs font-semibold opacity-70">Trạng thái</span>
+                    <span className="text-xs font-semibold opacity-70">
+                      {isEn ? "Status" : "Trạng thái"}
+                    </span>
                   </div>
                   <div className="text-sm font-bold mt-1">
                     <span
@@ -311,7 +345,13 @@ export default function SpeciesExpandedDetail({
                           : "bg-gray-500/20 text-gray-400 border border-gray-500/30"
                       }`}
                     >
-                      {selectedSpecies.is_visible ? "Đang công khai" : "Đã tạm ẩn"}
+                      {selectedSpecies.is_visible
+                        ? isEn
+                          ? "Public"
+                          : "Đang công khai"
+                        : isEn
+                          ? "Hidden"
+                          : "Đã tạm ẩn"}
                     </span>
                   </div>
                 </div>
@@ -325,10 +365,12 @@ export default function SpeciesExpandedDetail({
                 >
                   <div className="flex items-center gap-2 mb-1">
                     <Calendar size={15} className="text-amber-400" />
-                    <span className="text-xs font-semibold opacity-70">Ngày thêm</span>
+                    <span className="text-xs font-semibold opacity-70">
+                      {isEn ? "Date added" : "Ngày thêm"}
+                    </span>
                   </div>
                   <div className="text-sm font-bold font-mono mt-0.5">
-                    {selectedSpecies.dateAdded || "Chưa rõ"}
+                    {selectedSpecies.dateAdded || (isEn ? "Unknown" : "Chưa rõ")}
                   </div>
                 </div>
 
@@ -341,7 +383,9 @@ export default function SpeciesExpandedDetail({
                 >
                   <div className="flex items-center gap-2 mb-1">
                     <Database size={15} className="text-indigo-400" />
-                    <span className="text-xs font-semibold opacity-70">Mã GBIF / ID</span>
+                    <span className="text-xs font-semibold opacity-70">
+                      {isEn ? "GBIF / ID" : "Mã GBIF / ID"}
+                    </span>
                   </div>
                   <div className="text-xs font-mono font-bold truncate mt-0.5" title={selectedSpecies.gbifId}>
                     {selectedSpecies.gbifId || `#${selectedSpecies.id}`}
@@ -361,19 +405,19 @@ export default function SpeciesExpandedDetail({
                   <div className="flex items-center gap-2">
                     <BarChart3 size={16} className="text-cyan-400" />
                     <h4 className="text-xs font-bold">
-                      Biểu đồ tương tác 7 ngày qua
+                      {isEn ? "7-Day Interaction Chart" : "Biểu đồ tương tác 7 ngày qua"}
                     </h4>
                   </div>
                   <span className="text-[11px] opacity-60 flex items-center gap-1">
                     <TrendingUp size={12} className="text-emerald-400" />
-                    Xu hướng tương tác
+                    {isEn ? "Engagement trend" : "Xu hướng tương tác"}
                   </span>
                 </div>
 
                 <div className="flex items-end justify-between gap-2 h-28 pt-4 px-2">
                   {loadingViews ? (
                     <div className="w-full h-full flex items-center justify-center text-xs opacity-60">
-                      Đang tải dữ liệu lượt xem...
+                      {isEn ? "Loading view data..." : "Đang tải dữ liệu lượt xem..."}
                     </div>
                   ) : (
                     chartData.map((day, index) => {
@@ -406,7 +450,9 @@ export default function SpeciesExpandedDetail({
               {/* Quick Actions Row */}
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <p className="text-xs opacity-60">
-                  Dữ liệu được cập nhật tự động từ cổng cơ sở dữ liệu sinh học đại dương.
+                  {isEn
+                    ? "Data is automatically synced from the marine biology database gateway."
+                    : "Dữ liệu được cập nhật tự động từ cổng cơ sở dữ liệu sinh học đại dương."}
                 </p>
                 <div className="flex items-center gap-2">
                   <button
@@ -414,7 +460,7 @@ export default function SpeciesExpandedDetail({
                     className="py-1.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
                   >
                     <Edit size={13} />
-                    <span>Sửa thông tin</span>
+                    <span>{isEn ? "Edit info" : "Sửa thông tin"}</span>
                   </button>
                   <a
                     href={`/species/${selectedSpecies.gbifId || selectedSpecies.id}`}
@@ -427,7 +473,7 @@ export default function SpeciesExpandedDetail({
                     }`}
                   >
                     <ExternalLink size={13} />
-                    <span>Xem trang công khai</span>
+                    <span>{isEn ? "View public page" : "Xem trang công khai"}</span>
                   </a>
                 </div>
               </div>

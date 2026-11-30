@@ -24,17 +24,32 @@ import {
 } from "../../../services/feedbackApi";
 
 // Helper định dạng thời gian tương đối
-const formatRelativeTime = (dateStr) => {
-  if (!dateStr) return "Vừa xong";
+const formatRelativeTime = (dateStr, isEn = false) => {
+  if (!dateStr) return isEn ? "Just now" : "Vừa xong";
   const now = new Date();
   const date = new Date(dateStr);
   const diffInSeconds = Math.floor((now - date) / 1000);
 
-  if (diffInSeconds < 60) return "Vừa xong";
-  if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)} phút trước`;
-  if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)} giờ trước`;
-  if (diffInSeconds < 604800) return `${Math.floor(diffInSeconds / 86400)} ngày trước`;
-  return date.toLocaleDateString("vi-VN", {
+  if (diffInSeconds < 60) return isEn ? "Just now" : "Vừa xong";
+  if (diffInSeconds < 3600) {
+    const mins = Math.floor(diffInSeconds / 60);
+    return isEn
+      ? `${mins} ${mins === 1 ? "minute" : "minutes"} ago`
+      : `${mins} phút trước`;
+  }
+  if (diffInSeconds < 86400) {
+    const hrs = Math.floor(diffInSeconds / 3600);
+    return isEn
+      ? `${hrs} ${hrs === 1 ? "hour" : "hours"} ago`
+      : `${hrs} giờ trước`;
+  }
+  if (diffInSeconds < 604800) {
+    const days = Math.floor(diffInSeconds / 86400);
+    return isEn
+      ? `${days} ${days === 1 ? "day" : "days"} ago`
+      : `${days} ngày trước`;
+  }
+  return date.toLocaleDateString(isEn ? "en-US" : "vi-VN", {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -189,7 +204,7 @@ export default function FeedbackManagement() {
               isDark ? "text-white" : "text-slate-900"
             }`}
           >
-            Ý kiến đóng góp
+            {isEn ? "Feedback" : "Ý kiến đóng góp"}
           </h1>
         </div>
 
@@ -201,10 +216,10 @@ export default function FeedbackManagement() {
               ? "bg-[#162040] border-white/10 hover:border-white/20 text-slate-300 hover:text-white"
               : "bg-white border-slate-200 hover:border-slate-300 text-slate-700 hover:text-slate-900 shadow-sm"
           }`}
-          title="Làm mới dữ liệu"
+          title={isEn ? "Refresh data" : "Làm mới dữ liệu"}
         >
           <RefreshCw size={14} className={isLoading ? "animate-spin text-cyan-400" : ""} />
-          <span>Làm mới</span>
+          <span>{isEn ? "Refresh" : "Làm mới"}</span>
         </button>
       </div>
 
@@ -222,7 +237,9 @@ export default function FeedbackManagement() {
             <MessageSquare size={22} />
           </div>
           <div>
-            <p className="text-xs text-slate-400 font-medium">Tổng ý kiến</p>
+            <p className="text-xs text-slate-400 font-medium">
+              {isEn ? "Total Feedback" : "Tổng ý kiến"}
+            </p>
             <p className="text-2xl font-bold font-heading text-white">{stats.total}</p>
           </div>
         </div>
@@ -239,7 +256,9 @@ export default function FeedbackManagement() {
             <Clock size={22} />
           </div>
           <div>
-            <p className="text-xs text-slate-400 font-medium">Ý kiến hôm nay</p>
+            <p className="text-xs text-slate-400 font-medium">
+              {isEn ? "Today's Feedback" : "Ý kiến hôm nay"}
+            </p>
             <p className="text-2xl font-bold font-heading text-emerald-400">
               {stats.today}
             </p>
@@ -258,7 +277,9 @@ export default function FeedbackManagement() {
             <Users size={22} />
           </div>
           <div>
-            <p className="text-xs text-slate-400 font-medium">Khách / Thành viên</p>
+            <p className="text-xs text-slate-400 font-medium">
+              {isEn ? "Guests / Members" : "Khách / Thành viên"}
+            </p>
             <p className="text-base font-bold font-heading text-white">
               <span className="text-indigo-400">{stats.guest}</span>
               <span className="text-slate-500 mx-1">/</span>
@@ -281,7 +302,11 @@ export default function FeedbackManagement() {
           <Search size={16} className="text-slate-400 shrink-0" />
           <input
             type="text"
-            placeholder="Tìm theo nội dung, tên người gửi, email..."
+            placeholder={
+              isEn
+                ? "Search by content, sender name, email..."
+                : "Tìm theo nội dung, tên người gửi, email..."
+            }
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full bg-transparent text-xs text-white placeholder:text-slate-400 focus:outline-none"
@@ -297,9 +322,9 @@ export default function FeedbackManagement() {
             }`}
           >
             {[
-              { id: "all", label: "Tất cả" },
-              { id: "user", label: "Thành viên" },
-              { id: "guest", label: "Khách vãng lai" },
+              { id: "all", label: isEn ? "All" : "Tất cả" },
+              { id: "user", label: isEn ? "Members" : "Thành viên" },
+              { id: "guest", label: isEn ? "Guests" : "Khách vãng lai" },
             ].map((t) => (
               <button
                 key={t.id}
@@ -352,11 +377,17 @@ export default function FeedbackManagement() {
           <div className="w-14 h-14 rounded-full bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400">
             <MessageCircle size={28} />
           </div>
-          <h3 className="text-base font-bold text-white">Chưa có ý kiến đóng góp nào</h3>
+          <h3 className="text-base font-bold text-white">
+            {isEn ? "No feedback yet" : "Chưa có ý kiến đóng góp nào"}
+          </h3>
           <p className="text-xs text-slate-400 max-w-sm">
             {searchQuery || userTypeFilter !== "all"
-              ? "Không tìm thấy ý kiến nào phù hợp với bộ lọc hiện tại."
-              : "Các ý kiến đóng góp được gửi từ biểu mẫu chân trang (Footer) sẽ xuất hiện tại đây."}
+              ? isEn
+                ? "No feedback matches the current filter."
+                : "Không tìm thấy ý kiến nào phù hợp với bộ lọc hiện tại."
+              : isEn
+                ? "Feedback submitted from the Footer form will appear here."
+                : "Các ý kiến đóng góp được gửi từ biểu mẫu chân trang (Footer) sẽ xuất hiện tại đây."}
           </p>
         </div>
       ) : (
@@ -365,7 +396,9 @@ export default function FeedbackManagement() {
             const hasUser = !!item.users;
             const authorName = hasUser
               ? item.users.full_name || item.users.username
-              : "Khách vãng lai (Ẩn danh)";
+              : isEn
+                ? "Guest (Anonymous)"
+                : "Khách vãng lai (Ẩn danh)";
             const avatarUrl = item.users?.avatar_url;
             const userRole = item.users?.role;
 
@@ -415,11 +448,17 @@ export default function FeedbackManagement() {
                             }`}
                           >
                             <Shield size={10} />
-                            {userRole === "admin" ? "Quản trị viên" : "Thành viên"}
+                            {userRole === "admin"
+                              ? isEn
+                                ? "Admin"
+                                : "Quản trị viên"
+                              : isEn
+                                ? "Member"
+                                : "Thành viên"}
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-700/50 text-slate-300 border border-white/10">
-                            Khách vãng lai
+                            {isEn ? "Guest" : "Khách vãng lai"}
                           </span>
                         )}
                         {item.users?.email && (
@@ -432,7 +471,7 @@ export default function FeedbackManagement() {
                       {/* Timestamp */}
                       <div className="flex items-center gap-1.5 mt-1 text-xs text-slate-400">
                         <Clock size={11} className="text-slate-400" />
-                        <span>{formatRelativeTime(item.created_at)}</span>
+                        <span>{formatRelativeTime(item.created_at, isEn)}</span>
                       </div>
                     </div>
                   </div>
@@ -441,7 +480,7 @@ export default function FeedbackManagement() {
                   <button
                     onClick={() => handleDeleteClick(item.id)}
                     className="p-2 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-all cursor-pointer"
-                    title="Xóa ý kiến này"
+                    title={isEn ? "Delete this feedback" : "Xóa ý kiến này"}
                   >
                     <Trash2 size={16} />
                   </button>
@@ -465,14 +504,25 @@ export default function FeedbackManagement() {
       {totalPages > 1 && (
         <div className="flex items-center justify-between pt-4 border-t border-white/10">
           <p className="text-xs text-slate-400">
-            Hiển thị <span className="text-white font-bold">{feedbackList.length}</span> /{" "}
-            <span className="text-white font-bold">{totalCount}</span> ý kiến
+            {isEn ? (
+              <>
+                Showing <span className="text-white font-bold">{feedbackList.length}</span> /{" "}
+                <span className="text-white font-bold">{totalCount}</span> feedback
+              </>
+            ) : (
+              <>
+                Hiển thị <span className="text-white font-bold">{feedbackList.length}</span> /{" "}
+                <span className="text-white font-bold">{totalCount}</span> ý kiến
+              </>
+            )}
           </p>
 
           <div className="flex items-center gap-2">
             <button
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page <= 1}
+              title={isEn ? "Previous page" : "Trang trước"}
+              aria-label={isEn ? "Previous page" : "Trang trước"}
               className={`p-2 rounded-xl border text-xs font-medium transition-all ${
                 page <= 1
                   ? "opacity-40 cursor-not-allowed"
@@ -485,12 +535,14 @@ export default function FeedbackManagement() {
             </button>
 
             <span className="text-xs text-slate-400 px-2 font-medium">
-              Trang <span className="text-white font-bold">{page}</span> / {totalPages}
+              {isEn ? "Page" : "Trang"} <span className="text-white font-bold">{page}</span> / {totalPages}
             </span>
 
             <button
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page >= totalPages}
+              title={isEn ? "Next page" : "Trang kế tiếp"}
+              aria-label={isEn ? "Next page" : "Trang kế tiếp"}
               className={`p-2 rounded-xl border text-xs font-medium transition-all ${
                 page >= totalPages
                   ? "opacity-40 cursor-not-allowed"
@@ -508,9 +560,14 @@ export default function FeedbackManagement() {
       {/* Modal xác nhận xóa */}
       <ConfirmModal
         isOpen={confirmModal.isOpen}
-        title="Xác nhận xóa ý kiến"
-        message="Bạn có chắc chắn muốn xóa ý kiến đóng góp này? Dữ liệu sẽ bị xóa hoàn toàn khỏi hệ thống."
-        confirmText="Xóa ý kiến"
+        title={isEn ? "Confirm Delete Feedback" : "Xác nhận xóa ý kiến"}
+        message={
+          isEn
+            ? "Are you sure you want to delete this feedback? The data will be permanently removed from the system."
+            : "Bạn có chắc chắn muốn xóa ý kiến đóng góp này? Dữ liệu sẽ bị xóa hoàn toàn khỏi hệ thống."
+        }
+        confirmText={isEn ? "Delete Feedback" : "Xóa ý kiến"}
+        cancelText={isEn ? "Cancel" : "Hủy bỏ"}
         variant="danger"
         isLoading={confirmModal.isLoading}
         onConfirm={handleConfirmDelete}

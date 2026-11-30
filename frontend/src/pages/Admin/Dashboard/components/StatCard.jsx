@@ -1,11 +1,12 @@
 import { TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { useLanguage } from "../../../../hooks/useLanguage";
 
 export default function StatCard({
   title,
   value,
   icon: Icon,
   trend,
-  trendLabel = "so với tuần trước",
+  trendLabel,
   subtext,
   badge,
   badgeColor = "neutral", // "neutral" | "warning" | "danger" | "success"
@@ -13,6 +14,9 @@ export default function StatCard({
   isDark = true,
   isLoading = false,
 }) {
+  const { language } = useLanguage();
+  const isEn = language === "en";
+  const resolvedTrendLabel = trendLabel ?? (isEn ? "vs last week" : "so với tuần trước");
   const colorMap = {
     cyan: {
       bg: isDark ? "bg-cyan-500/10 text-cyan-400 border-cyan-500/20" : "bg-cyan-50 text-cyan-600 border-cyan-200",
@@ -62,7 +66,7 @@ export default function StatCard({
               <div className="h-8 w-20 bg-slate-700/30 animate-pulse rounded-md" />
             ) : (
               <span className={`text-2xl sm:text-3xl font-extrabold font-heading tracking-tight ${isDark ? "text-white" : "text-slate-900"}`}>
-                {typeof value === "number" ? value.toLocaleString("vi-VN") : value ?? 0}
+                {typeof value === "number" ? value.toLocaleString(isEn ? "en-US" : "vi-VN") : value ?? 0}
               </span>
             )}
           </div>
@@ -96,7 +100,7 @@ export default function StatCard({
                 </span>
               )}
               <span className={isDark ? "text-slate-400 text-[11px]" : "text-slate-500 text-[11px]"}>
-                {trendLabel}
+                {resolvedTrendLabel}
               </span>
             </div>
           ) : subtext ? (

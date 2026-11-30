@@ -1,7 +1,9 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { X, Search, Check, Plus, Loader2 } from "lucide-react";
 import { useTheme } from "../../../hooks/useTheme";
+import { useLanguage } from "../../../hooks/useLanguage";
 import { useLockBodyScroll } from "../../../hooks/useLockBodyScroll";
+import { localizeMessage } from "../../../utils/errorTranslator";
 import {
   fetchAllSpeciesForAssign,
   assignSpeciesToGroup,
@@ -14,6 +16,13 @@ export default function AssignSpeciesModal({
   onSuccess,
 }) {
   const { isDark } = useTheme();
+  const { language } = useLanguage();
+  const isEn = language === "en";
+  const isEnRef = useRef(isEn);
+
+  useEffect(() => {
+    isEnRef.current = isEn;
+  }, [isEn]);
 
   const [selectedGroupId, setSelectedGroupId] = useState(null);
   const [allSpecies, setAllSpecies] = useState([]);
@@ -73,7 +82,13 @@ export default function AssignSpeciesModal({
         }
       } catch (err) {
         console.error("Lỗi khi tải danh sách sinh vật:", err);
-        if (isMounted) setErrorMessage("Không thể tải danh sách sinh vật.");
+        if (isMounted) {
+          setErrorMessage(
+            isEnRef.current
+              ? "Unable to load species list."
+              : "Không thể tải danh sách sinh vật."
+          );
+        }
       } finally {
         if (isMounted) setIsLoadingSpecies(false);
       }
@@ -151,12 +166,24 @@ export default function AssignSpeciesModal({
       );
 
       if (onSuccess) {
-        onSuccess(`Đã cập nhật danh sách sinh vật cho nhóm "${currentGroup?.name}"`);
+        onSuccess(
+          isEn
+            ? `Updated species list for group "${currentGroup?.name}"`
+            : `Đã cập nhật danh sách sinh vật cho nhóm "${currentGroup?.name}"`
+        );
       }
       handleClose();
     } catch (err) {
       console.error("Lỗi khi gán sinh vật:", err);
-      setErrorMessage(err.response?.data?.error || "Có lỗi xảy ra khi lưu thay đổi.");
+      setErrorMessage(
+        localizeMessage(
+          err.response?.data?.error,
+          language,
+          isEn
+            ? "An error occurred while saving changes."
+            : "Có lỗi xảy ra khi lưu thay đổi."
+        )
+      );
     } finally {
       setIsSaving(false);
     }
@@ -186,15 +213,18 @@ export default function AssignSpeciesModal({
         >
           <div>
             <h2 className="text-base sm:text-xl font-bold font-heading tracking-tight text-white">
-              Gán sinh vật vào nhóm
+              {isEn ? "Assign Species to Group" : "Gán sinh vật vào nhóm"}
             </h2>
             <p className="text-xs text-cyan-200/70 mt-0.5 font-medium">
-              Phân loại và gán các loài sinh vật vào các nhóm tương ứng
+              {isEn
+                ? "Classify and assign marine species to their corresponding groups"
+                : "Phân loại và gán các loài sinh vật vào các nhóm tương ứng"}
             </p>
           </div>
           <button
             type="button"
             onClick={handleClose}
+            aria-label={isEn ? "Close" : "Đóng"}
             className={`p-2 rounded-xl border transition-colors cursor-pointer ${
               isDark
                 ? "bg-white/10 hover:bg-white/20 border-white/20 text-white"
@@ -223,7 +253,7 @@ export default function AssignSpeciesModal({
             }`}
           >
             <h3 className="text-xs font-bold text-slate-300 mb-2.5 px-1">
-              Chọn nhóm cần gán
+              {isEn ? "Select target group" : "Chọn nhóm cần gán"}
             </h3>
 
             <div className="space-y-1.5">
@@ -254,7 +284,7 @@ export default function AssignSpeciesModal({
                     </div>
 
                     <span className="text-[11px] font-semibold text-slate-300 shrink-0">
-                      {g.creatureCount ?? 0} loài
+                      {g.creatureCount ?? 0} {isEn ? "species" : "loài"}
                     </span>
                   </button>
                 );
@@ -267,7 +297,9 @@ export default function AssignSpeciesModal({
             {/* Title & Search bar */}
             <div className="mb-4 shrink-0">
               <h3 className="text-xs sm:text-sm font-semibold mb-2.5 flex items-center gap-1.5 truncate">
-                <span className="text-slate-200">Sinh vật thuộc nhóm</span>
+                <span className="text-slate-200">
+                  {isEn ? "Species in group" : "Sinh vật thuộc nhóm"}
+                </span>
                 <span className="text-cyan-300 font-bold truncate underline decoration-cyan-400/50 underline-offset-4">
                   {currentGroup?.name || "..."}
                 </span>
@@ -280,7 +312,11 @@ export default function AssignSpeciesModal({
                 />
                 <input
                   type="text"
-                  placeholder="Tìm kiếm sinh vật theo tên hoặc tên khoa học..."
+                  placeholder={
+                    isEn
+                      ? "Search species by common or scientific name..."
+                      : "Tìm kiếm sinh vật theo tên hoặc tên khoa học..."
+                  }
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className={`w-full pl-9 pr-4 py-2.5 rounded-xl text-xs sm:text-sm focus:outline-none transition-all ${
@@ -297,14 +333,20 @@ export default function AssignSpeciesModal({
               {isLoadingSpecies ? (
                 <div className="py-20 flex flex-col items-center justify-center">
                   <Loader2 size={28} className="animate-spin text-cyan-400 mb-2" />
-                  <span className="text-xs text-slate-300 font-medium">Đang tải danh sách sinh vật...</span>
+                  <span className="text-xs text-slate-300 font-medium">
+                    {isEn ? "Loading species list..." : "Đang tải danh sách sinh vật..."}
+                  </span>
                 </div>
               ) : filteredSpecies.length === 0 ? (
                 <div className="py-20 text-center space-y-2">
                   <p className="text-xs sm:text-sm text-slate-300 font-medium">
                     {searchTerm
-                      ? `Không tìm thấy sinh vật phù hợp với "${searchTerm}".`
-                      : "Chưa có sinh vật nào trong hệ thống. Hãy thêm sinh vật ở trang Quản lý Sinh vật."}
+                      ? isEn
+                        ? `No species found matching "${searchTerm}".`
+                        : `Không tìm thấy sinh vật phù hợp với "${searchTerm}".`
+                      : isEn
+                        ? "No species in the system yet. Please add species on the Species Management page."
+                        : "Chưa có sinh vật nào trong hệ thống. Hãy thêm sinh vật ở trang Quản lý Sinh vật."}
                   </p>
                 </div>
               ) : (
@@ -344,7 +386,7 @@ export default function AssignSpeciesModal({
                         />
                         <div className="min-w-0">
                           <p className="text-xs sm:text-sm font-bold truncate leading-tight text-white">
-                            {sp.name || sp.common_name || "Sinh vật biển"}
+                            {sp.name || sp.common_name || (isEn ? "Marine species" : "Sinh vật biển")}
                           </p>
                           <p className="text-[11px] text-slate-300 italic truncate leading-tight mt-0.5">
                             {sp.scientificName || "Species"}
@@ -355,6 +397,15 @@ export default function AssignSpeciesModal({
                       {/* Checkmark or Plus button */}
                       <button
                         type="button"
+                        aria-label={
+                          isChecked
+                            ? isEn
+                              ? "Remove from group"
+                              : "Bỏ khỏi nhóm"
+                            : isEn
+                              ? "Add to group"
+                              : "Thêm vào nhóm"
+                        }
                         className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-transform active:scale-90 ${
                           isChecked
                             ? "bg-emerald-500/25 text-emerald-300 border border-emerald-400"
@@ -374,7 +425,15 @@ export default function AssignSpeciesModal({
         {/* Footer */}
         <div className="flex items-center justify-between px-6 sm:px-8 py-4 border-t border-white/15 bg-white/[0.04] shrink-0">
           <span className="text-xs sm:text-sm font-semibold text-slate-300">
-            Đã chọn <strong className="text-white font-bold">{selectedCount}</strong>/ {totalCreaturesCount} sinh vật
+            {isEn ? (
+              <>
+                Selected <strong className="text-white font-bold">{selectedCount}</strong> / {totalCreaturesCount} species
+              </>
+            ) : (
+              <>
+                Đã chọn <strong className="text-white font-bold">{selectedCount}</strong>/ {totalCreaturesCount} sinh vật
+              </>
+            )}
           </span>
 
           <button
@@ -384,7 +443,7 @@ export default function AssignSpeciesModal({
             className="px-5 py-2.5 rounded-lg text-xs sm:text-sm font-medium bg-sky-600 hover:bg-sky-500 text-white transition-colors shadow-sm active:translate-y-0.5 cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
           >
             {isSaving && <Loader2 size={14} className="animate-spin" />}
-            <span>Lưu thay đổi</span>
+            <span>{isEn ? "Save Changes" : "Lưu thay đổi"}</span>
           </button>
         </div>
       </div>

@@ -17,6 +17,7 @@ import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
 import { fetchKnowledgeGraph } from "../../services/ecosystemApi";
 import { useLanguage } from "../../hooks/useLanguage";
+import { localizeEastSeaZone } from "../../utils/speciesFormatters";
 
 // Bậc Dinh Dưỡng Chuẩn Sinh Học Biển (Sắp xếp theo thứ tự số học tự nhiên từ 1 đến 5)
 const TROPHIC_TIERS = [
@@ -440,7 +441,9 @@ export default function KnowledgeGraph() {
                           )}
                         </div>
                         <div className="min-w-0">
-                          <div className="text-xs font-semibold truncate leading-tight text-[#0f172a]">{sp.name}</div>
+                          <div className="text-xs font-semibold truncate leading-tight text-[#0f172a]">
+                            {isEn ? sp.nameEn || sp.name : sp.name}
+                          </div>
                           <div className="text-[11px] text-[#475569] italic truncate font-serif">
                             {sp.scientificName}
                           </div>
@@ -456,7 +459,7 @@ export default function KnowledgeGraph() {
                             border: `1px solid ${tierColor}35`,
                           }}
                         >
-                          Bậc {sp.trophicTier}
+                          {isEn ? `Tier ${sp.trophicTier}` : `Bậc ${sp.trophicTier}`}
                         </span>
                         {["CR", "EN", "VU"].includes(sp.redList) && (
                           <span className="text-[10px] text-rose-700 font-semibold font-mono">{sp.redList}</span>
@@ -517,14 +520,16 @@ export default function KnowledgeGraph() {
                             </div>
                             <div className="min-w-0">
                               <div className="text-xs font-semibold text-[#0f172a] group-hover:text-rose-700 truncate">
-                                {species.name}
+                                {isEn ? species.nameEn || species.name : species.name}
                               </div>
                               <div className="text-[11px] text-[#475569] truncate">
-                                {link.description || "Thiên địch"}
+                                {isEn ? (link.descriptionEn || "Natural predator") : (link.description || "Thiên địch")}
                               </div>
                             </div>
                           </div>
-                          <span className="text-rose-700 text-xs font-semibold shrink-0">Bậc {species.trophicTier}</span>
+                          <span className="text-rose-700 text-xs font-semibold shrink-0">
+                            {isEn ? `Tier ${species.trophicTier}` : `Bậc ${species.trophicTier}`}
+                          </span>
                         </div>
                       ))}
                     </div>
@@ -550,7 +555,7 @@ export default function KnowledgeGraph() {
 
                     <div className="flex-1 text-center sm:text-left min-w-0">
                       <h3 className="text-base font-bold text-[#0f172a] leading-snug">
-                        {focalSpecies.name}
+                        {isEn ? focalSpecies.nameEn || focalSpecies.name : focalSpecies.name}
                       </h3>
                       <p className="text-xs text-[#475569] italic font-serif mb-2">
                         {focalSpecies.scientificName}
@@ -558,13 +563,15 @@ export default function KnowledgeGraph() {
 
                       <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 text-xs">
                         <span className="px-2 py-0.5 rounded bg-sky-600/12 text-[#0277bd] font-medium border border-[#0277bd]/25">
-                          Bậc dinh dưỡng {focalSpecies.trophicTier} (TL {focalSpecies.trophicLevel})
+                          {isEn
+                            ? `Trophic Tier ${focalSpecies.trophicTier} (TL ${focalSpecies.trophicLevel})`
+                            : `Bậc dinh dưỡng ${focalSpecies.trophicTier} (TL ${focalSpecies.trophicLevel})`}
                         </span>
                         <span className="px-2 py-0.5 rounded bg-[#0f172a]/6 text-[#334155] font-medium border border-[#0f172a]/10">
-                          {focalSpecies.eastSeaZone || "Biển Đông"}
+                          {localizeEastSeaZone(focalSpecies.eastSeaZone, language)}
                         </span>
                         <span className="px-2 py-0.5 rounded bg-rose-500/12 text-rose-700 font-medium border border-rose-500/25">
-                          Sách Đỏ: {focalSpecies.redList || "LC"}
+                          {isEn ? "Red List" : "Sách Đỏ"}: {focalSpecies.redList || "LC"}
                         </span>
                       </div>
                     </div>
@@ -617,14 +624,16 @@ export default function KnowledgeGraph() {
                             </div>
                             <div className="min-w-0">
                               <div className="text-xs font-semibold text-[#0f172a] group-hover:text-emerald-700 truncate">
-                                {species.name}
+                                {isEn ? species.nameEn || species.name : species.name}
                               </div>
                               <div className="text-[11px] text-[#475569] truncate">
-                                {link.description || "Con mồi"}
+                                {isEn ? (link.descriptionEn || "Prey source") : (link.description || "Con mồi")}
                               </div>
                             </div>
                           </div>
-                          <span className="text-emerald-700 text-xs font-semibold shrink-0">Bậc {species.trophicTier}</span>
+                          <span className="text-emerald-700 text-xs font-semibold shrink-0">
+                            {isEn ? `Tier ${species.trophicTier}` : `Bậc ${species.trophicTier}`}
+                          </span>
                         </div>
                       ))}
                     </div>
@@ -649,8 +658,12 @@ export default function KnowledgeGraph() {
                           <div className="flex items-center gap-2 min-w-0">
                             <Handshake size={13} className="text-[#0277bd] shrink-0" />
                             <div className="min-w-0">
-                              <div className="text-xs font-semibold text-[#0f172a] truncate">{species.name}</div>
-                              <div className="text-[11px] text-[#475569] truncate">{link.label || "Cộng sinh"}</div>
+                              <div className="text-xs font-semibold text-[#0f172a] truncate">
+                                {isEn ? species.nameEn || species.name : species.name}
+                              </div>
+                              <div className="text-[11px] text-[#475569] truncate">
+                                {isEn ? (link.labelEn || "Mutualism") : (link.label || "Cộng sinh")}
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -665,8 +678,12 @@ export default function KnowledgeGraph() {
                           <div className="flex items-center gap-2 min-w-0">
                             <Home size={13} className="text-emerald-700 shrink-0" />
                             <div className="min-w-0">
-                              <div className="text-xs font-semibold text-[#0f172a] truncate">{species.name}</div>
-                              <div className="text-[11px] text-[#475569] truncate">{link.label || "Nơi ở"}</div>
+                              <div className="text-xs font-semibold text-[#0f172a] truncate">
+                                {isEn ? species.nameEn || species.name : species.name}
+                              </div>
+                              <div className="text-[11px] text-[#475569] truncate">
+                                {isEn ? (link.labelEn || "Habitat") : (link.label || "Nơi ở")}
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -701,14 +718,20 @@ export default function KnowledgeGraph() {
                     )}
                   </div>
 
-                  <h4 className="text-sm font-bold text-[#0f172a] leading-tight mb-0.5">{focalSpecies.name}</h4>
+                  <h4 className="text-sm font-bold text-[#0f172a] leading-tight mb-0.5">
+                    {isEn ? focalSpecies.nameEn || focalSpecies.name : focalSpecies.name}
+                  </h4>
                   <p className="text-xs text-[#475569] italic font-serif mb-3">{focalSpecies.scientificName}</p>
 
                   {/* Bảng thông số */}
                   <div className="space-y-2 text-xs bg-white/80 p-3 rounded-xl border border-[#0f172a]/10">
                     <div className="flex items-center justify-between">
                       <span className="text-[#475569]">{isEn ? "Trophic level:" : "Bậc dinh dưỡng:"}</span>
-                      <span className="font-semibold text-[#0277bd]">Bậc {focalSpecies.trophicTier} ({focalSpecies.trophicLevel})</span>
+                      <span className="font-semibold text-[#0277bd]">
+                        {isEn
+                          ? `Tier ${focalSpecies.trophicTier} (${focalSpecies.trophicLevel})`
+                          : `Bậc ${focalSpecies.trophicTier} (${focalSpecies.trophicLevel})`}
+                      </span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-[#475569]">{isEn ? "Depth range:" : "Độ sâu sinh sống:"}</span>
@@ -720,7 +743,9 @@ export default function KnowledgeGraph() {
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-[#475569]">{isEn ? "Distribution:" : "Phân bố:"}</span>
-                      <span className="text-[#0f172a] font-medium text-right truncate max-w-[130px]">{focalSpecies.eastSeaZone || "Biển Đông"}</span>
+                      <span className="text-[#0f172a] font-medium text-right truncate max-w-[130px]">
+                        {localizeEastSeaZone(focalSpecies.eastSeaZone, language)}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -732,11 +757,19 @@ export default function KnowledgeGraph() {
                   </div>
                   <p className="text-[#334155] leading-relaxed text-[11.5px]">
                     {focalSpecies.trophicTier === 5
-                      ? "Là loài săn mồi đỉnh bảng kiểm soát cấu trúc quần xã từ trên xuống. Sự suy giảm của loài có thể khiến các loài ăn thịt cỡ trung bùng nổ mất kiểm soát (Mesopredator Release), gián tiếp làm cạn kiệt cá nhỏ và động vật ăn cỏ."
+                      ? isEn
+                        ? "An apex predator regulating community structure from the top down. Its decline could trigger mesopredator release, indirectly depleting small reef fishes and herbivorous species."
+                        : "Là loài săn mồi đỉnh bảng kiểm soát cấu trúc quần xã từ trên xuống. Sự suy giảm của loài có thể khiến các loài ăn thịt cỡ trung bùng nổ mất kiểm soát (Mesopredator Release), gián tiếp làm cạn kiệt cá nhỏ và động vật ăn cỏ."
                       : focalSpecies.groupId === 5
-                      ? "Là loài sinh cảnh nền tảng của hệ sinh thái. Sự suy giảm của loài sẽ trực tiếp phá hủy bãi đẻ và nơi ẩn náu của cá rạn con, làm lung lay chân đế của toàn bộ tháp dinh dưỡng."
+                      ? isEn
+                        ? "A foundational biogenic habitat species. Its loss directly destroys spawning nurseries and shelter for juvenile reef fish, destabilizing the base of the entire trophic pyramid."
+                        : "Là loài sinh cảnh nền tảng của hệ sinh thái. Sự suy giảm của loài sẽ trực tiếp phá hủy bãi đẻ và nơi ẩn náu của cá rạn con, làm lung lay chân đế của toàn bộ tháp dinh dưỡng."
                       : focalRelationships.predators.length === 0
-                      ? "Loài bảo tồn biểu tượng (Umbrella species), giữ vai trò gặm tỉa duy trì độ thông thoáng và sức tái sinh của thảm cỏ biển. Sự suy giảm của loài sẽ dẫn đến bồi lắng già cỗi bãi cỏ, làm mất bãi đẻ của tôm cá con."
+                      ? isEn
+                        ? "An umbrella conservation species whose grazing maintains healthy seagrass circulation and regeneration. Its decline accelerates seagrass siltation and diminishes nursery grounds for juvenile shrimp and fish."
+                        : "Loài bảo tồn biểu tượng (Umbrella species), giữ vai trò gặm tỉa duy trì độ thông thoáng và sức tái sinh của thảm cỏ biển. Sự suy giảm của loài sẽ dẫn đến bồi lắng già cỗi bãi cỏ, làm mất bãi đẻ của tôm cá con."
+                      : isEn
+                      ? `This species acts as a vital intermediate energy link supporting ${focalRelationships.predators.length} higher-tier predator species. A population drop would cause immediate prey scarcity up the food web.`
                       : `Loài này là mắt xích chuyển hóa năng lượng trung gian cho ${focalRelationships.predators.length} loài thiên địch phía trên. Sự suy giảm của nó sẽ gây thiếu hụt nguồn thức ăn trực tiếp.`}
                   </p>
                 </div>

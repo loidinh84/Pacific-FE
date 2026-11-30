@@ -1121,7 +1121,11 @@ export function Interactive3DAnatomyViewer({
           <button
             onClick={handleResetCamera}
             className="absolute top-14 sm:top-4 left-1/2 -translate-x-1/2 flex items-center gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-slate-950/90 hover:bg-cyan-950/95 border border-cyan-400/60 text-cyan-200 hover:text-white text-xs font-semibold shadow-lg backdrop-blur-md transition-all cursor-pointer z-10 whitespace-nowrap"
-            title="Quay lại góc nhìn toàn cảnh sinh vật"
+            title={
+              language === "vi"
+                ? "Quay lại góc nhìn toàn cảnh sinh vật"
+                : "Return to full species overview"
+            }
           >
             <RotateCcw size={13} className="text-cyan-400" />
             <span>
@@ -1139,14 +1143,14 @@ export function Interactive3DAnatomyViewer({
           <button
             onClick={handleZoomIn}
             className="p-2 rounded-lg text-xs bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white transition-all shrink-0"
-            title="Phóng to"
+            title={language === "vi" ? "Phóng to" : "Zoom in"}
           >
             <ZoomIn size={14} />
           </button>
           <button
             onClick={handleZoomOut}
             className="p-2 rounded-lg text-xs bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white transition-all shrink-0"
-            title="Thu nhỏ"
+            title={language === "vi" ? "Thu nhỏ" : "Zoom out"}
           >
             <ZoomOut size={14} />
           </button>
@@ -1168,10 +1172,22 @@ export function Interactive3DAnatomyViewer({
                 ? "bg-cyan-500/25 text-cyan-200 border border-cyan-400/50 font-semibold"
                 : "bg-white/5 text-slate-300 hover:bg-white/10 border border-transparent"
             }`}
-            title="Bật/Tắt ghim nhãn 3D trong không gian"
+            title={
+              language === "vi"
+                ? "Bật/Tắt ghim nhãn 3D trong không gian"
+                : "Toggle 3D anatomy label pins"
+            }
           >
             <Tag size={14} className={showPins ? "text-cyan-300" : ""} />
-            <span className="hidden sm:inline">{showPins ? "Nhãn: Bật" : "Nhãn"}</span>
+            <span className="hidden sm:inline">
+              {language === "vi"
+                ? showPins
+                  ? "Nhãn: Bật"
+                  : "Nhãn"
+                : showPins
+                ? "Labels: On"
+                : "Labels"}
+            </span>
           </button>
 
           {/* X-Ray Mode */}
@@ -1182,10 +1198,22 @@ export function Interactive3DAnatomyViewer({
                 ? "bg-cyan-500/25 text-cyan-200 border border-cyan-400/50 font-semibold"
                 : "bg-white/5 text-slate-300 hover:bg-white/10 border border-transparent"
             }`}
-            title="Chế độ X-Ray nhìn xuyên thấu quang học"
+            title={
+              language === "vi"
+                ? "Chế độ X-Ray nhìn xuyên thấu quang học"
+                : "Optical translucent X-Ray mode"
+            }
           >
             <Eye size={14} className={isXRay ? "text-cyan-300" : ""} />
-            <span className="hidden sm:inline">{isXRay ? "X-Ray: Bật" : "X-Ray"}</span>
+            <span className="hidden sm:inline">
+              {language === "vi"
+                ? isXRay
+                  ? "X-Ray: Bật"
+                  : "X-Ray"
+                : isXRay
+                ? "X-Ray: On"
+                : "X-Ray"}
+            </span>
           </button>
 
           {/* Wireframe Mode */}
@@ -1196,10 +1224,22 @@ export function Interactive3DAnatomyViewer({
                 ? "bg-cyan-500/25 text-cyan-200 border border-cyan-400/50 font-semibold"
                 : "bg-white/5 text-slate-300 hover:bg-white/10 border border-transparent"
             }`}
-            title="Chế độ khung lưới đa giác"
+            title={
+              language === "vi"
+                ? "Chế độ khung lưới đa giác"
+                : "Polygon wireframe mesh mode"
+            }
           >
             <Layers size={14} className={isWireframe ? "text-cyan-300" : ""} />
-            <span className="hidden sm:inline">{isWireframe ? "Lưới: Bật" : "Lưới"}</span>
+            <span className="hidden sm:inline">
+              {language === "vi"
+                ? isWireframe
+                  ? "Lưới: Bật"
+                  : "Lưới"
+                : isWireframe
+                ? "Mesh: On"
+                : "Mesh"}
+            </span>
           </button>
 
           {/* Mặt cắt vi phẫu 3D */}
@@ -1210,13 +1250,25 @@ export function Interactive3DAnatomyViewer({
                 ? "bg-amber-500/25 text-amber-200 border border-amber-400/50 font-semibold"
                 : "bg-white/5 text-slate-300 hover:bg-white/10 border border-transparent"
             }`}
-            title="Mặt cắt ngang giải phẫu (Cross-section)"
+            title={
+              language === "vi"
+                ? "Mặt cắt ngang giải phẫu (Cross-section)"
+                : "Anatomical cross-section slicing"
+            }
           >
             <Scissors
               size={14}
               className={isClipping ? "text-amber-300" : ""}
             />
-            <span className="hidden sm:inline">{isClipping ? "Cắt: Bật" : "Cắt"}</span>
+            <span className="hidden sm:inline">
+              {language === "vi"
+                ? isClipping
+                  ? "Cắt: Bật"
+                  : "Cắt"
+                : isClipping
+                ? "Slice: On"
+                : "Slice"}
+            </span>
           </button>
 
           {/* Reset Camera */}
@@ -1227,7 +1279,11 @@ export function Interactive3DAnatomyViewer({
                 ? "bg-cyan-500 text-slate-950 font-bold border border-cyan-300 shadow-md shadow-cyan-500/30"
                 : "bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white border border-transparent"
             }`}
-            title="Đặt lại góc nhìn camera toàn cảnh"
+            title={
+              language === "vi"
+                ? "Đặt lại góc nhìn camera toàn cảnh"
+                : "Reset overview camera angle"
+            }
           >
             <RotateCcw size={14} />
             <span className="hidden sm:inline">{language === "vi" ? "Đặt lại" : "Reset"}</span>

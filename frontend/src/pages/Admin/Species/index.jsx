@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { Plus, RefreshCw, AlertTriangle, LogIn, Download } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import AddEditSpeciesModal from "./AddEditSpeciesModal";
@@ -8,6 +8,7 @@ import SpeciesTable from "./SpeciesTable";
 import SpeciesBulkActionsBar from "./SpeciesBulkActionsBar";
 import ConfirmModal from "./ConfirmModal";
 import { useTheme } from "../../../hooks/useTheme";
+import { useLanguage } from "../../../hooks/useLanguage";
 import { useToast } from "../../../hooks/useToast";
 import ToastContainer from "../../../hooks/ToastContainer";
 import { clearStoredAuth } from "../../../utils/auth";
@@ -40,7 +41,19 @@ const CONSERVATION_VI_MAP = {
   NE: "Chưa đánh giá",
 };
 
-// Helper map backend item to table row item
+const CONSERVATION_EN_MAP = {
+  LC: "Least Concern",
+  NT: "Near Threatened",
+  VU: "Vulnerable",
+  EN: "Endangered",
+  CR: "Critically Endangered",
+  EW: "Extinct in the Wild",
+  EX: "Extinct",
+  DD: "Data Deficient",
+  NE: "Not Evaluated",
+};
+
+// Helper map backend item to base row item
 function mapSpeciesFromApi(item) {
   const cCode =
     item.conservation_statuses?.code ||
@@ -50,25 +63,23 @@ function mapSpeciesFromApi(item) {
   return {
     id: String(item.id),
     code: item.code || `SV${String(item.id).padStart(6, "0")}`,
-    name:
+    rawName:
       cleanLabel(item.common_name) ||
       cleanLabel(item.name) ||
       item.scientificName ||
-      "Sinh vật biển",
+      "",
     gbifId: item.slug || String(item.id),
     slug: item.slug || "",
-    source: item.source_api_id || "Cơ sở dữ liệu nội bộ",
-    location: cleanLabel(item.ocean_zones?.name) || "Tầng mặt",
+    sourceApiId: item.source_api_id || "",
+    rawLocation: cleanLabel(item.ocean_zones?.name) || "",
     oceanZone: cleanLabel(item.ocean_zones?.name) || item.oceanZone || "Tầng mặt",
-    conservation: CONSERVATION_VI_MAP[cCode] || cleanLabel(item.conservation_statuses?.name) || "Ít lo ngại",
+    rawConservationName: cleanLabel(item.conservation_statuses?.name) || "",
     conservationCode: cCode,
     views: Number(item.view_count) || 0,
-    status: item.is_visible ? "Hiển thị" : "Ẩn",
     is_visible: Boolean(item.is_visible),
-    scientificName:
-      item.scientificName || item.scientific_name || "Chưa cập nhật",
-    classification: cleanLabel(item.species_groups?.name) || "Động vật biển",
-    groupName: cleanLabel(item.species_groups?.name) || "Sinh vật biển",
+    rawScientificName: item.scientificName || item.scientific_name || "",
+    rawClassification: cleanLabel(item.species_groups?.name) || "",
+    rawGroupName: cleanLabel(item.species_groups?.name) || "",
     groupId:
       item.group_id != null
         ? String(item.group_id)
@@ -129,35 +140,12 @@ function mapSpeciesFromApi(item) {
         : item.tempMaxC != null
           ? String(item.tempMaxC)
           : "",
-    size:
-      item.size_min_cm != null && item.size_max_cm != null
-        ? `${item.size_min_cm} - ${item.size_max_cm} cm`
-        : item.size_min_cm != null
-          ? `${item.size_min_cm} cm`
-          : "Chưa cập nhật",
-    depth:
-      item.depth_min_m !== null && item.depth_max_m !== null
-        ? `${item.depth_min_m} - ${item.depth_max_m}m`
-        : item.depth_min_m !== null
-          ? `${item.depth_min_m}m`
-          : "Chưa cập nhật",
-    waterTemp:
-      item.temperature_min_c !== null
-        ? item.temperature_max_c !== null
-          ? `${item.temperature_min_c} - ${item.temperature_max_c}°C`
-          : `${item.temperature_min_c}°C`
-        : "Chưa cập nhật",
-    geoZone: item.east_sea_zone || item.ocean_zones?.name || "Biển Đông",
-    diet: item.diet || "Chưa cập nhật",
-    lifespan: item.lifespan_years
-      ? `${item.lifespan_years} năm`
-      : "Chưa cập nhật",
-    dateAdded: new Date(item.created_at || Date.now()).toLocaleDateString(
-      "vi-VN",
-    ),
+    rawGeoZone: item.east_sea_zone || item.ocean_zones?.name || "",
+    rawDiet: item.diet || "",
+    createdAtTimestamp: item.created_at || new Date().toISOString(),
     created_at: item.created_at,
     updated_at: item.updated_at,
-    description: item.description || "Chưa có mô tả chi tiết.",
+    rawDescription: item.description || "",
     model3dUrl: item.model_3d_url || item.model3dUrl || "",
     soundUrl: item.sound_url || item.soundUrl || "",
     images:
@@ -169,9 +157,76 @@ function mapSpeciesFromApi(item) {
   };
 }
 
+function localizeSpecies(sp, isEn) {
+  const notUpdated = isEn ? "Not updated" : "Chưa cập nhật";
+  const conservationMap = isEn ? CONSERVATION_EN_MAP : CONSERVATION_VI_MAP;
+
+  return {
+    ...sp,
+    name: sp.rawName || (isEn ? "Marine species" : "Sinh vật biển"),
+    source:
+      sp.sourceApiId || (isEn ? "Internal database" : "Cơ sở dữ liệu nội bộ"),
+    location: sp.rawLocation || (isEn ? "Surface zone" : "Tầng mặt"),
+    conservation:
+      conservationMap[sp.conservationCode] ||
+      sp.rawConservationName ||
+      (isEn ? "Least Concern" : "Ít lo ngại"),
+    status: sp.is_visible
+      ? isEn
+        ? "Visible"
+        : "Hiển thị"
+      : isEn
+        ? "Hidden"
+        : "Ẩn",
+    scientificName: sp.rawScientificName || notUpdated,
+    classification:
+      sp.rawClassification || (isEn ? "Marine animal" : "Động vật biển"),
+    groupName: sp.rawGroupName || (isEn ? "Marine species" : "Sinh vật biển"),
+    size:
+      sp.sizeMinCm !== "" && sp.sizeMaxCm !== ""
+        ? `${sp.sizeMinCm} - ${sp.sizeMaxCm} cm`
+        : sp.sizeMinCm !== ""
+          ? `${sp.sizeMinCm} cm`
+          : notUpdated,
+    depth:
+      sp.depthMin !== "" && sp.depthMax !== ""
+        ? `${sp.depthMin} - ${sp.depthMax}m`
+        : sp.depthMin !== ""
+          ? `${sp.depthMin}m`
+          : notUpdated,
+    waterTemp:
+      sp.tempMinC !== ""
+        ? sp.tempMaxC !== ""
+          ? `${sp.tempMinC} - ${sp.tempMaxC}°C`
+          : `${sp.tempMinC}°C`
+        : notUpdated,
+    geoZone: sp.rawGeoZone || (isEn ? "East Sea" : "Biển Đông"),
+    diet: sp.rawDiet || notUpdated,
+    lifespan:
+      sp.lifespanYears && sp.lifespanYears !== "0"
+        ? isEn
+          ? `${sp.lifespanYears} years`
+          : `${sp.lifespanYears} năm`
+        : notUpdated,
+    dateAdded: new Date(sp.createdAtTimestamp).toLocaleDateString(
+      isEn ? "en-US" : "vi-VN",
+    ),
+    description:
+      sp.rawDescription ||
+      (isEn ? "No detailed description yet." : "Chưa có mô tả chi tiết."),
+  };
+}
+
 export default function SpeciesManagement() {
   const navigate = useNavigate();
   const { isDark } = useTheme();
+  const { language } = useLanguage();
+  const isEn = language === "en";
+  const isEnRef = useRef(isEn);
+  useEffect(() => {
+    isEnRef.current = isEn;
+  }, [isEn]);
+
   const { toasts, showToast, removeToast } = useToast();
   const [speciesList, setSpeciesList] = useState([]);
   const [selectedRowId, setSelectedRowId] = useState(null);
@@ -278,7 +333,9 @@ export default function SpeciesManagement() {
             setAuthError(true);
           } else if (!err.response) {
             showToast(
-              "Không thể kết nối đến máy chủ (Port 3000). Vui lòng đảm bảo backend đang chạy.",
+              isEnRef.current
+                ? "Unable to connect to the server (Port 3000). Please make sure the backend is running."
+                : "Không thể kết nối đến máy chủ (Port 3000). Vui lòng đảm bảo backend đang chạy.",
               "error",
             );
           }
@@ -297,9 +354,14 @@ export default function SpeciesManagement() {
     };
   }, [refreshKey, page, perPage, sortBy, sortOrder, selectedGroupId, showToast]);
 
+  const localizedSpeciesList = useMemo(
+    () => (speciesList || []).map((sp) => localizeSpecies(sp, isEn)),
+    [speciesList, isEn],
+  );
+
   // Filtered & Client-Sorted Species
   const filteredList = useMemo(() => {
-    const list = (speciesList || []).filter((sp) => {
+    const list = (localizedSpeciesList || []).filter((sp) => {
       if (!sp) return false;
       const nameStr = (sp.name || "").toLowerCase();
       const codeStr = (sp.code || "").toLowerCase();
@@ -345,7 +407,7 @@ export default function SpeciesManagement() {
 
     return list;
   }, [
-    speciesList,
+    localizedSpeciesList,
     debouncedSearchTerm,
     selectedConservation,
     selectedGroupId,
@@ -354,7 +416,7 @@ export default function SpeciesManagement() {
   ]);
 
   const selectedSpecies = selectedRowId
-    ? speciesList.find((sp) => sp.id === selectedRowId) || null
+    ? localizedSpeciesList.find((sp) => sp.id === selectedRowId) || null
     : null;
 
   // Actions
@@ -399,16 +461,14 @@ export default function SpeciesManagement() {
 
   const handleToggleVisibility = async (id, e) => {
     if (e) e.stopPropagation();
-    const target = speciesList.find((sp) => sp.id === id);
+    const target = localizedSpeciesList.find((sp) => sp.id === id);
     if (!target) return;
     const newVis = !target.is_visible;
 
     // Optimistic update
     setSpeciesList((prev) =>
       prev.map((sp) =>
-        sp.id === id
-          ? { ...sp, is_visible: newVis, status: newVis ? "Hiển thị" : "Ẩn" }
-          : sp,
+        sp.id === id ? { ...sp, is_visible: newVis } : sp,
       ),
     );
 
@@ -416,27 +476,29 @@ export default function SpeciesManagement() {
       await toggleSpeciesVisibility(id, newVis);
       showToast(
         newVis
-          ? `Đã hiển thị sinh vật "${target.name}"`
-          : `Đã ẩn sinh vật "${target.name}"`,
+          ? isEn
+            ? `Shown species "${target.name}"`
+            : `Đã hiển thị sinh vật "${target.name}"`
+          : isEn
+            ? `Hidden species "${target.name}"`
+            : `Đã ẩn sinh vật "${target.name}"`,
         "success",
       );
     } catch (err) {
       // Rollback on failure
       setSpeciesList((prev) =>
         prev.map((sp) =>
-          sp.id === id
-            ? {
-                ...sp,
-                is_visible: !newVis,
-                status: !newVis ? "Hiển thị" : "Ẩn",
-              }
-            : sp,
+          sp.id === id ? { ...sp, is_visible: !newVis } : sp,
         ),
       );
       const msg =
         err?.response?.status === 401
-          ? "Phiên đăng nhập hết hạn. Vui lòng đăng nhập lại."
-          : "Không thể cập nhật trạng thái. Vui lòng thử lại.";
+          ? isEn
+            ? "Session expired. Please log in again."
+            : "Phiên đăng nhập hết hạn. Vui lòng đăng nhập lại."
+          : isEn
+            ? "Unable to update status. Please try again."
+            : "Không thể cập nhật trạng thái. Vui lòng thử lại.";
       showToast(msg, "error");
     }
   };
@@ -450,11 +512,7 @@ export default function SpeciesManagement() {
     setSpeciesList((prev) =>
       prev.map((sp) =>
         checkedIds.includes(sp.id)
-          ? {
-              ...sp,
-              is_visible: isVisible,
-              status: isVisible ? "Hiển thị" : "Ẩn",
-            }
+          ? { ...sp, is_visible: isVisible }
           : sp,
       ),
     );
@@ -466,21 +524,29 @@ export default function SpeciesManagement() {
       );
       if (failed.length > 0) {
         showToast(
-          `Cập nhật thành công ${successful.length} sinh vật, có ${failed.length} mục gặp lỗi.`,
+          isEn
+            ? `Successfully updated ${successful.length} species, ${failed.length} item(s) failed.`
+            : `Cập nhật thành công ${successful.length} sinh vật, có ${failed.length} mục gặp lỗi.`,
           "warning",
         );
       } else {
         showToast(
           isVisible
-            ? `Đã hiển thị ${successful.length} sinh vật đã chọn`
-            : `Đã ẩn ${successful.length} sinh vật đã chọn`,
+            ? isEn
+              ? `Shown ${successful.length} selected species`
+              : `Đã hiển thị ${successful.length} sinh vật đã chọn`
+            : isEn
+              ? `Hidden ${successful.length} selected species`
+              : `Đã ẩn ${successful.length} sinh vật đã chọn`,
           "success",
         );
       }
     } catch (err) {
       console.error("Lỗi cập nhật trạng thái hàng loạt:", err);
       showToast(
-        "Không thể cập nhật trạng thái hàng loạt. Đang tải lại dữ liệu...",
+        isEn
+          ? "Unable to update status in bulk. Reloading data..."
+          : "Không thể cập nhật trạng thái hàng loạt. Đang tải lại dữ liệu...",
         "error",
       );
       setRefreshKey((k) => k + 1);
@@ -494,8 +560,12 @@ export default function SpeciesManagement() {
     setConfirmModal({
       isOpen: true,
       type: "bulk",
-      title: "Xác nhận xóa hàng loạt sinh vật",
-      message: `Bạn có chắc chắn muốn xóa ${checkedIds.length} sinh vật đã chọn? Các mục này sẽ được chuyển vào trạng thái xóa mềm.`,
+      title: isEn
+        ? "Confirm bulk species deletion"
+        : "Xác nhận xóa hàng loạt sinh vật",
+      message: isEn
+        ? `Are you sure you want to delete ${checkedIds.length} selected species? These items will be soft-deleted.`
+        : `Bạn có chắc chắn muốn xóa ${checkedIds.length} sinh vật đã chọn? Các mục này sẽ được chuyển vào trạng thái xóa mềm.`,
       targetSpecies: null,
       targetId: null,
       ids: [...checkedIds],
@@ -506,12 +576,14 @@ export default function SpeciesManagement() {
   // Trigger single item delete with modal
   const handleDelete = (id, e) => {
     if (e) e.stopPropagation();
-    const target = speciesList.find((sp) => sp.id === id);
+    const target = localizedSpeciesList.find((sp) => sp.id === id);
     setConfirmModal({
       isOpen: true,
       type: "single",
-      title: "Xác nhận xóa sinh vật",
-      message: `Bạn có chắc chắn muốn xóa "${target?.name || "sinh vật này"}" (${target?.code || "Mã chưa cập nhật"}) khỏi danh sách?`,
+      title: isEn ? "Confirm species deletion" : "Xác nhận xóa sinh vật",
+      message: isEn
+        ? `Are you sure you want to delete "${target?.name || "this species"}" (${target?.code || "Code not updated"}) from the list?`
+        : `Bạn có chắc chắn muốn xóa "${target?.name || "sinh vật này"}" (${target?.code || "Mã chưa cập nhật"}) khỏi danh sách?`,
       targetSpecies: target,
       targetId: id,
       ids: [id],
@@ -532,7 +604,9 @@ export default function SpeciesManagement() {
         setCheckedIds((prev) => prev.filter((item) => item !== id));
         if (selectedRowId === id) setSelectedRowId(null);
         showToast(
-          `Đã xóa "${target?.name || "sinh vật"}" thành công.`,
+          isEn
+            ? `Successfully deleted "${target?.name || "species"}".`
+            : `Đã xóa "${target?.name || "sinh vật"}" thành công.`,
           "success",
         );
         setConfirmModal({
@@ -548,8 +622,12 @@ export default function SpeciesManagement() {
       } catch (err) {
         const msg =
           err?.response?.status === 401
-            ? "Phiên đăng nhập hết hạn. Vui lòng đăng nhập lại."
-            : "Không thể xóa sinh vật. Vui lòng thử lại.";
+            ? isEn
+              ? "Session expired. Please log in again."
+              : "Phiên đăng nhập hết hạn. Vui lòng đăng nhập lại."
+            : isEn
+              ? "Unable to delete species. Please try again."
+              : "Không thể xóa sinh vật. Vui lòng thử lại.";
         showToast(msg, "error");
         setConfirmModal((prev) => ({ ...prev, isLoading: false }));
       }
@@ -567,12 +645,16 @@ export default function SpeciesManagement() {
         }
         if (failed.length > 0) {
           showToast(
-            `Đã xóa ${successful.length} sinh vật, có ${failed.length} mục gặp lỗi.`,
+            isEn
+              ? `Deleted ${successful.length} species, ${failed.length} item(s) failed.`
+              : `Đã xóa ${successful.length} sinh vật, có ${failed.length} mục gặp lỗi.`,
             "warning",
           );
         } else {
           showToast(
-            `Đã xóa thành công ${successful.length} sinh vật đã chọn.`,
+            isEn
+              ? `Successfully deleted ${successful.length} selected species.`
+              : `Đã xóa thành công ${successful.length} sinh vật đã chọn.`,
             "success",
           );
         }
@@ -588,7 +670,12 @@ export default function SpeciesManagement() {
         });
       } catch (err) {
         console.error("Lỗi khi xóa hàng loạt sinh vật:", err);
-        showToast("Có lỗi xảy ra khi xóa hàng loạt sinh vật.", "error");
+        showToast(
+          isEn
+            ? "An error occurred while bulk deleting species."
+            : "Có lỗi xảy ra khi xóa hàng loạt sinh vật.",
+          "error",
+        );
         setConfirmModal((prev) => ({ ...prev, isLoading: false }));
       }
     }
@@ -611,11 +698,14 @@ export default function SpeciesManagement() {
         const res = await updateAdminSpecies(editingSpecies.id, form);
         if (res?.success && res?.data) {
           const updated = mapSpeciesFromApi(res.data);
+          const localizedUpdated = localizeSpecies(updated, isEn);
           setSpeciesList((prev) =>
             prev.map((sp) => (sp.id === editingSpecies.id ? updated : sp)),
           );
           showToast(
-            `Đã cập nhật sinh vật "${updated.name}" thành công!`,
+            isEn
+              ? `Successfully updated species "${localizedUpdated.name}"!`
+              : `Đã cập nhật sinh vật "${localizedUpdated.name}" thành công!`,
             "success",
           );
         } else {
@@ -630,10 +720,13 @@ export default function SpeciesManagement() {
         const res = await createAdminSpecies(form);
         if (res?.success && res?.data) {
           const newSp = mapSpeciesFromApi(res.data);
+          const localizedNewSp = localizeSpecies(newSp, isEn);
           setSpeciesList((prev) => [newSp, ...prev]);
           setSelectedRowId(newSp.id);
           showToast(
-            `Đã tạo mới sinh vật "${newSp.name}" thành công!`,
+            isEn
+              ? `Successfully created species "${localizedNewSp.name}"!`
+              : `Đã tạo mới sinh vật "${localizedNewSp.name}" thành công!`,
             "success",
           );
         } else {
@@ -670,20 +763,37 @@ export default function SpeciesManagement() {
 
   const handleExportCSV = () => {
     if (!filteredList || filteredList.length === 0) {
-      showToast("Không có dữ liệu sinh vật để xuất CSV", "warning");
+      showToast(
+        isEn
+          ? "No species data available to export CSV"
+          : "Không có dữ liệu sinh vật để xuất CSV",
+        "warning",
+      );
       return;
     }
-    const headers = [
-      "Mã SV",
-      "Tên sinh vật",
-      "Tên khoa học",
-      "Nhóm",
-      "Vùng sinh sống",
-      "Tình trạng bảo tồn",
-      "Lượt xem",
-      "Trạng thái",
-      "Ngày thêm",
-    ];
+    const headers = isEn
+      ? [
+          "Species Code",
+          "Species Name",
+          "Scientific Name",
+          "Group",
+          "Habitat Zone",
+          "Conservation Status",
+          "Views",
+          "Status",
+          "Date Added",
+        ]
+      : [
+          "Mã SV",
+          "Tên sinh vật",
+          "Tên khoa học",
+          "Nhóm",
+          "Vùng sinh sống",
+          "Tình trạng bảo tồn",
+          "Lượt xem",
+          "Trạng thái",
+          "Ngày thêm",
+        ];
 
     const rows = filteredList.map((sp) => [
       `"${sp.code || ""}"`,
@@ -706,14 +816,16 @@ export default function SpeciesManagement() {
     link.setAttribute("href", url);
     link.setAttribute(
       "download",
-      `danh_sach_sinh_vat_${new Date().toISOString().slice(0, 10)}.csv`,
+      `${isEn ? "species_list" : "danh_sach_sinh_vat"}_${new Date().toISOString().slice(0, 10)}.csv`,
     );
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
     showToast(
-      `Đã xuất thành công ${filteredList.length} sinh vật ra file CSV!`,
+      isEn
+        ? `Successfully exported ${filteredList.length} species to CSV!`
+        : `Đã xuất thành công ${filteredList.length} sinh vật ra file CSV!`,
       "success",
     );
   };
@@ -728,7 +840,7 @@ export default function SpeciesManagement() {
               isDark ? "text-white" : "text-slate-900"
             }`}
           >
-            Quản lý sinh vật
+            {isEn ? "Species Management" : "Quản lý sinh vật"}
           </h1>
         </div>
 
@@ -740,10 +852,14 @@ export default function SpeciesManagement() {
                 ? "bg-white/10 hover:bg-white/15 border-white/20 text-white"
                 : "bg-white hover:bg-slate-50 border-slate-200 text-slate-700 shadow-sm"
             }`}
-            title="Xuất danh sách sinh vật đang lọc ra file Excel/CSV"
+            title={
+              isEn
+                ? "Export filtered species list to Excel/CSV"
+                : "Xuất danh sách sinh vật đang lọc ra file Excel/CSV"
+            }
           >
             <Download size={16} />
-            <span>Xuất CSV</span>
+            <span>{isEn ? "Export CSV" : "Xuất CSV"}</span>
           </button>
 
           <button
@@ -755,7 +871,11 @@ export default function SpeciesManagement() {
             }`}
           >
             <RefreshCw size={16} />
-            <span>Đồng bộ API ({pagination.total || speciesList.length})</span>
+            <span>
+              {isEn
+                ? `API Sync (${pagination.total || speciesList.length})`
+                : `Đồng bộ API (${pagination.total || speciesList.length})`}
+            </span>
           </button>
 
           <button
@@ -763,7 +883,7 @@ export default function SpeciesManagement() {
             className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs md:text-sm font-semibold shadow-sm border border-sky-400/20 transition-all cursor-pointer active:scale-95"
           >
             <Plus size={16} />
-            <span>Thêm sinh vật</span>
+            <span>{isEn ? "Add Species" : "Thêm sinh vật"}</span>
           </button>
         </div>
       </div>
@@ -783,12 +903,25 @@ export default function SpeciesManagement() {
               size={22}
             />
             <div className="text-xs sm:text-sm">
-              <span className="font-bold">
-                Phiên đăng nhập quản trị đã hết hạn hoặc không hợp lệ (401).
-              </span>{" "}
-              Vui lòng đăng nhập lại tài khoản Admin (
-              <strong>adminOcean@gmail.com</strong>) để tải dữ liệu sinh vật và
-              thực hiện đồng bộ.
+              {isEn ? (
+                <>
+                  <span className="font-bold">
+                    Admin login session has expired or is invalid (401).
+                  </span>{" "}
+                  Please sign in again with the Admin account (
+                  <strong>adminOcean@gmail.com</strong>) to load species data and
+                  perform synchronization.
+                </>
+              ) : (
+                <>
+                  <span className="font-bold">
+                    Phiên đăng nhập quản trị đã hết hạn hoặc không hợp lệ (401).
+                  </span>{" "}
+                  Vui lòng đăng nhập lại tài khoản Admin (
+                  <strong>adminOcean@gmail.com</strong>) để tải dữ liệu sinh vật và
+                  thực hiện đồng bộ.
+                </>
+              )}
             </div>
           </div>
           <button
@@ -799,7 +932,7 @@ export default function SpeciesManagement() {
             className="flex items-center justify-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-xl shadow-md transition-all shrink-0 cursor-pointer active:scale-95"
           >
             <LogIn size={15} />
-            <span>Đăng nhập lại</span>
+            <span>{isEn ? "Sign in again" : "Đăng nhập lại"}</span>
           </button>
         </div>
       )}
@@ -887,7 +1020,13 @@ export default function SpeciesManagement() {
         title={confirmModal.title}
         message={confirmModal.message}
         confirmText={
-          confirmModal.type === "bulk" ? "Xóa tất cả đã chọn" : "Xác nhận xóa"
+          confirmModal.type === "bulk"
+            ? isEn
+              ? "Delete all selected"
+              : "Xóa tất cả đã chọn"
+            : isEn
+              ? "Confirm delete"
+              : "Xác nhận xóa"
         }
         variant="danger"
         isLoading={confirmModal.isLoading}

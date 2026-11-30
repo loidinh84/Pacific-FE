@@ -110,13 +110,18 @@ export default function ExploredTab() {
 
                 <div className="p-4 flex-1 flex flex-col justify-between">
                   <p className="text-xs text-[#334155] line-clamp-2 leading-relaxed">
-                    {item.description || "Vùng biển sâu với hệ sinh thái phong phú và độc đáo."}
+                    {item.description ||
+                      (isEn
+                        ? "Deep marine zone with a rich and unique ocean ecosystem."
+                        : "Vùng biển sâu với hệ sinh thái phong phú và độc đáo.")}
                   </p>
                   <div className="mt-4 pt-3 border-t border-[#0f172a]/10 flex items-center justify-between text-[11px] text-[#475569]">
                     <span>
-                      Khám phá:{" "}
+                      {isEn ? "Explored: " : "Khám phá: "}
                       {item.exploredDate
-                        ? new Date(item.exploredDate).toLocaleDateString("vi-VN")
+                        ? new Date(item.exploredDate).toLocaleDateString(isEn ? "en-US" : "vi-VN")
+                        : isEn
+                        ? "Recently"
                         : "Gần đây"}
                     </span>
                     <span className="text-emerald-700 font-semibold">
@@ -139,7 +144,7 @@ export default function ExploredTab() {
                 <ChevronLeft size={16} />
               </button>
               <span className="text-xs font-semibold text-[#334155] px-3">
-                Trang {pagination.page} / {pagination.totalPages}
+                {isEn ? "Page" : "Trang"} {pagination.page} / {pagination.totalPages}
               </span>
               <button
                 onClick={() => loadExplored(pagination.page + 1)}

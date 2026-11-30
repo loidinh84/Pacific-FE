@@ -6,9 +6,10 @@ import {
   useNavigate,
   useLocation,
 } from "react-router-dom";
-import { Settings, Sun, Moon, LogOut, User, ChevronDown } from "lucide-react";
+import { Settings, Sun, Moon, LogOut, User, ChevronDown, Globe } from "lucide-react";
 import * as Images from "../../assets/Images";
 import { useTheme } from "../../hooks/useTheme";
+import { useLanguage } from "../../hooks/useLanguage";
 import { useClickOutside } from "../../hooks/useClickOutside";
 import { getStoredUser, clearStoredAuth } from "../../utils/auth";
 import { fetchAdminNotifications } from "../../services/adminUserApi";
@@ -17,6 +18,8 @@ export default function AdminLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const { toggleTheme, isDark } = useTheme();
+  const { language, changeLanguage } = useLanguage();
+  const isEn = language === "en";
 
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const userMenuRef = useRef(null);
@@ -95,24 +98,24 @@ export default function AdminLayout() {
   };
 
   const adminTabs = [
-    { label: "Thống kê", path: "/admin/stats" },
-    { label: "Sinh vật", path: "/admin/species" },
-    { label: "Nhóm sinh vật", path: "/admin/groups" },
-    { label: "Quan hệ sinh thái", path: "/admin/relationships" },
-    { label: "Địa điểm", path: "/admin/locations" },
-    { label: "Tin tức", path: "/admin/news" },
+    { label: isEn ? "Analytics" : "Thống kê", path: "/admin/stats" },
+    { label: isEn ? "Species" : "Sinh vật", path: "/admin/species" },
+    { label: isEn ? "Species Groups" : "Nhóm sinh vật", path: "/admin/groups" },
+    { label: isEn ? "Relationships" : "Quan hệ sinh thái", path: "/admin/relationships" },
+    { label: isEn ? "Locations" : "Địa điểm", path: "/admin/locations" },
+    { label: isEn ? "News" : "Tin tức", path: "/admin/news" },
     {
-      label: "Người dùng",
+      label: isEn ? "Users" : "Người dùng",
       path: "/admin/users",
       badge: notifications.pendingUsers,
     },
     {
-      label: "Bình luận",
+      label: isEn ? "Comments" : "Bình luận",
       path: "/admin/comments",
       badge: notifications.pendingReports,
     },
     {
-      label: "Ý kiến đóng góp",
+      label: isEn ? "Feedback" : "Ý kiến đóng góp",
       path: "/admin/feedback",
     },
   ];
@@ -153,8 +156,23 @@ export default function AdminLayout() {
             </span>
           </Link>
 
-          {/* Right: Theme Toggle, Settings & User Greeting */}
-          <div className="flex items-center gap-4">
+          {/* Right: Language Toggle, Theme Toggle, Settings & User Greeting */}
+          <div className="flex items-center gap-3 sm:gap-4">
+            {/* Language Toggle (VI / EN) */}
+            <button
+              type="button"
+              onClick={() => changeLanguage(isEn ? "vi" : "en")}
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+                isDark
+                  ? "bg-white/5 hover:bg-white/10 border-white/10 text-cyan-300"
+                  : "bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-700"
+              }`}
+              title={isEn ? "Switch to Vietnamese" : "Chuyển sang tiếng Anh"}
+            >
+              <Globe size={14} />
+              <span>{isEn ? "EN" : "VI"}</span>
+            </button>
+
             {/* Dark / Light Mode Toggle */}
             <button
               onClick={toggleTheme}
@@ -164,7 +182,13 @@ export default function AdminLayout() {
                   : "bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-700 hover:text-slate-900"
               }`}
               title={
-                isDark ? "Chuyển sang chế độ Sáng" : "Chuyển sang chế độ Tối"
+                isEn
+                  ? isDark
+                    ? "Switch to Light Mode"
+                    : "Switch to Dark Mode"
+                  : isDark
+                  ? "Chuyển sang chế độ Sáng"
+                  : "Chuyển sang chế độ Tối"
               }
             >
               {isDark ? <Sun size={16} /> : <Moon size={16} />}
@@ -184,10 +208,10 @@ export default function AdminLayout() {
               }
             >
               <Settings size={15} />
-              <span>Thiết lập hệ thống</span>
+              <span>{isEn ? "System Settings" : "Thiết lập hệ thống"}</span>
             </NavLink>
 
-            {/* User Greeting: Xin chào, [Username] */}
+            {/* User Greeting: Xin chào / Hello, [Username] */}
             <div className="relative" ref={userMenuRef}>
               <button
                 onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
@@ -198,7 +222,7 @@ export default function AdminLayout() {
                 }`}
               >
                 <span>
-                  Xin chào,{" "}
+                  {isEn ? "Hello, " : "Xin chào, "}
                   <strong className="font-semibold text-cyan-400">
                     {currentUser.username || "Admin"}
                   </strong>
@@ -236,7 +260,7 @@ export default function AdminLayout() {
                     }`}
                   >
                     <User size={13} />
-                    <span>Hồ sơ của tôi</span>
+                    <span>{isEn ? "My Profile" : "Hồ sơ của tôi"}</span>
                   </Link>
                   <button
                     onClick={handleLogout}
@@ -245,7 +269,7 @@ export default function AdminLayout() {
                     }`}
                   >
                     <LogOut size={13} />
-                    <span>Đăng xuất</span>
+                    <span>{isEn ? "Log Out" : "Đăng xuất"}</span>
                   </button>
                 </div>
               )}

@@ -5,6 +5,7 @@ import { useLanguage } from "../../hooks/useLanguage";
 import { SEARCH_SPECIES_CATALOG } from "../../mocks/speciesMock";
 import { Ocean3DBg } from "../../assets/Images";
 import { fetchSpeciesDetail } from "../../services/speciesApi";
+import { formatConservationLabel } from "../../utils/speciesFormatters";
 
 const MOCK_SLUG_MAP = {
   "giant-octopus-3": "bach-tuoc-khong-lo",
@@ -54,15 +55,15 @@ export default function SpeciesView3D() {
           ...prev,
           id: apiData.id || id,
           slug: apiData.slug || id,
-          nameVi: apiData.commonName || prev?.nameVi,
-          nameEn: apiData.commonName || prev?.nameEn,
+          nameVi: apiData.commonNameVi || apiData.commonName || prev?.nameVi,
+          nameEn: apiData.commonNameEn || prev?.nameEn || apiData.commonName,
           sciName: apiData.scientificName || prev?.sciName,
-          descVi: apiData.description || prev?.descVi,
-          descEn: apiData.description || prev?.descEn,
+          descVi: apiData.descriptionVi || apiData.description || prev?.descVi,
+          descEn: apiData.descriptionEn || prev?.descEn || apiData.description,
           image: primaryImage || prev?.image,
           statusType: statusType,
-          statusVi: apiData.vietnamRedListStatus || prev?.statusVi || "Ít quan tâm",
-          statusEn: redList,
+          statusVi: formatConservationLabel(apiData.conservationStatus, redList, "vi"),
+          statusEn: formatConservationLabel(apiData.conservationStatus, redList, "en"),
         }));
       });
     }

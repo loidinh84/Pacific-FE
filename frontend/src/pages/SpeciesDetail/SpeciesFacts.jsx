@@ -25,17 +25,25 @@ export function SpeciesFacts({ species, language = "vi" }) {
       }));
     }
 
-    // 3. Kiểm tra facts từ cơ sở dữ liệu backend
+    // 3. Kiểm tra facts từ cơ sở dữ liệu backend (khi ở chế độ EN, chỉ dùng nếu không chứa dấu tiếng Việt)
+    const viCharRe = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i;
     if (Array.isArray(species.facts) && species.facts.length > 0) {
-      return species.facts.map((f, i) => ({
-        title: isEn ? `Discovery Fact #${i + 1}` : `Sự thật khoa học #${i + 1}`,
-        text: f.content || f,
-      }));
+      const usableFacts = isEn
+        ? species.facts.filter((f) => !viCharRe.test(String(f?.content || f || "")))
+        : species.facts;
+      if (usableFacts.length > 0) {
+        return usableFacts.map((f, i) => ({
+          title: isEn ? `Discovery Fact #${i + 1}` : `Sự thật khoa học #${i + 1}`,
+          text: f.content || f,
+        }));
+      }
     }
 
     // 4. Sinh sự thật khoa học bám sát nhóm phân loại & thông số thực tế của từng loài
-    const displayName = species.nameVi || species.commonName || "Loài sinh vật này";
-    const nameLower = displayName.toLowerCase();
+    const displayName = isEn
+      ? species.nameEn || species.scientificName || species.commonName || "This marine species"
+      : species.nameVi || species.commonName || "Loài sinh vật này";
+    const nameLower = `${species.nameVi || ""} ${species.commonName || ""} ${species.nameEn || ""}`.toLowerCase();
     const sciLower = (
       species.sciName ||
       species.scientificName ||

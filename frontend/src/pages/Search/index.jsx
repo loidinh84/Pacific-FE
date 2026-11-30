@@ -11,7 +11,11 @@ import { SEARCH_SPECIES_CATALOG } from "../../mocks/speciesMock";
 import { useLanguage } from "../../hooks/useLanguage";
 import { searchSemantic, searchSpeciesByImage } from "../../services/ecosystemApi";
 import { fetchSpeciesList } from "../../services/speciesApi";
-import { getLocalizedCategory, getLocalizedSpeciesName } from "../../utils/speciesFormatters";
+import {
+  getLocalizedCategory,
+  getLocalizedSpeciesName,
+  localizeEastSeaZone,
+} from "../../utils/speciesFormatters";
 
 const STATUS_RANK = {
   CR: 1,
@@ -113,11 +117,11 @@ export default function Search() {
       const controller = new AbortController();
       semanticAbortRef.current = controller;
 
-      lastExecutedSemanticRef.current = q;
+      lastExecutedSemanticRef.current = `${language}::${q}`;
       setSemanticLoading(true);
       setSemanticQuery(q);
       try {
-        const res = await searchSemantic(q, controller.signal);
+        const res = await searchSemantic(q, controller.signal, language);
         if (res?.canceled || requestId !== semanticRequestIdRef.current) {
           return;
         }
@@ -143,13 +147,14 @@ export default function Search() {
         }
       }
     },
-    []
+    [language]
   );
 
-  // Tự động kích hoạt Tìm kiếm Ngữ nghĩa khi truy cập trang với ?q=... từ Landing, F5 hoặc Back
+  // Tự động kích hoạt Tìm kiếm Ngữ nghĩa khi truy cập trang với ?q=... hoặc khi chuyển đổi ngôn ngữ VI/EN
   useEffect(() => {
     const trimmed = urlQuery.trim();
-    if (trimmed.length >= 2 && trimmed !== lastExecutedSemanticRef.current) {
+    const execKey = `${language}::${trimmed}`;
+    if (trimmed.length >= 2 && execKey !== lastExecutedSemanticRef.current) {
       let active = true;
       Promise.resolve().then(() => {
         if (active) executeSemanticSearch(trimmed, { skipScroll: true });
@@ -170,7 +175,7 @@ export default function Search() {
         active = false;
       };
     }
-  }, [urlQuery, executeSemanticSearch]);
+  }, [urlQuery, language, executeSemanticSearch]);
 
   // Hủy request semantic còn treo khi rời trang
   useEffect(() => {
@@ -219,8 +224,14 @@ export default function Search() {
                   (s.diet ? `Tập tính ăn: ${s.diet}.` : "") ||
                   `Phân bố tự nhiên tại vùng biển ${s.eastSeaZone || "Biển Đông"}.`,
                 descEn:
-                  s.description ||
-                  `Naturally distributed in ${s.eastSeaZone || "East Sea"}.`,
+                  s.descriptionEn ||
+                  (s.description &&
+                  !/[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i.test(
+                    s.description
+                  )
+                    ? s.description
+                    : "") ||
+                  `Naturally distributed across ${localizeEastSeaZone(s.eastSeaZone, "en")}.`,
                 image: s.image,
                 depth:
                   s.depthMin != null || s.depthMax != null
@@ -334,8 +345,11 @@ export default function Search() {
 
         const realDescEn =
           matchedCatalog?.descEn ||
-          item.description ||
-          `Naturally distributed in ${item.zone || "East Sea"}.`;
+          item.descriptionEn ||
+          (item.description && !/[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i.test(item.description)
+            ? item.description
+            : "") ||
+          `Naturally distributed across ${localizeEastSeaZone(item.zone, "en")}.`;
 
         return {
           id: matchedCatalog?.id || item.id,
@@ -414,10 +428,14 @@ export default function Search() {
     );
 
     try {
-      const res = await searchSpeciesByImage({ imageBase64, mimeType });
+      const res = await searchSpeciesByImage({ imageBase64, mimeType, lang: language });
       if (res && res.success) {
         setSemanticResults(res);
-        setSemanticQuery(res.visualMatch?.speciesNameVi || res.query || "");
+        setSemanticQuery(
+          language === "en"
+            ? res.visualMatch?.speciesNameEn || res.visualMatch?.scientificName || res.query || ""
+            : res.visualMatch?.speciesNameVi || res.query || ""
+        );
         setTimeout(() => {
           document
             .getElementById("search-results")
@@ -427,7 +445,11 @@ export default function Search() {
         setSemanticResults({
           success: true,
           outOfDomain: true,
-          message: res?.message || "Không thể nhận diện hình ảnh lúc này.",
+          message:
+            res?.message ||
+            (language === "en"
+              ? "Unable to identify this image right now."
+              : "Không thể nhận diện hình ảnh lúc này."),
           data: [],
           suggestions: [],
         });

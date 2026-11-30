@@ -13,6 +13,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { fetchSpeciesDetail } from "../../services/speciesApi";
+import { localizeEastSeaZone } from "../../utils/speciesFormatters";
 import { fetchSpeciesEcosystem } from "../../services/ecosystemApi";
 import { useLanguageStore } from "../../stores/useLanguageStore";
 
@@ -94,13 +95,19 @@ export default function DiveQuickDrawer({ creature, onClose, onSelectRelated }) 
   );
 
   const displayName = isEn
-    ? creature.nameEn || detail?.commonName || creature.nameVi
+    ? detail?.commonNameEn || creature.nameEn || detail?.scientificName || creature.nameVi
     : creature.nameVi || detail?.commonName || creature.nameEn;
 
   const sciName = detail?.scientificName || creature.sciName || "";
+  const viCharRe = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i;
   const description = isEn
-    ? creature.descEn || detail?.description || creature.descVi
+    ? detail?.descriptionEn ||
+      (creature.descEn && !viCharRe.test(creature.descEn) ? creature.descEn : "") ||
+      `Marine species recorded at ${creature.depthText || `${creature.depth || 0}m`} in the East Sea.`
     : detail?.description || creature.descVi || creature.descEn;
+  const dietDisplay = isEn
+    ? detail?.dietEn || (detail?.diet && !viCharRe.test(detail.diet) ? detail.diet : null)
+    : detail?.diet;
 
   const redListRaw =
     detail?.vietnamRedListStatus ||
@@ -120,7 +127,10 @@ export default function DiveQuickDrawer({ creature, onClose, onSelectRelated }) 
         : `${detail.sizeMaxCm} cm`
       : null;
 
-  const eastSeaZone = detail?.eastSeaZone || creature.eastSeaZone || "Biển Đông";
+  const eastSeaZone = localizeEastSeaZone(
+    detail?.eastSeaZone || creature.eastSeaZone,
+    language
+  );
 
   const heroImage =
     creature.image ||
@@ -227,13 +237,13 @@ export default function DiveQuickDrawer({ creature, onClose, onSelectRelated }) 
           )}
 
           {/* Diet summary if available */}
-          {detail?.diet && (
+          {dietDisplay && (
             <div className="od-drawer-section">
               <h4 className="od-drawer-section-title">
                 <Utensils size={13} />
                 <span>{isEn ? "Diet" : "Chế độ dinh dưỡng"}</span>
               </h4>
-              <p className="od-drawer-desc">{detail.diet}</p>
+              <p className="od-drawer-desc">{dietDisplay}</p>
             </div>
           )}
 
@@ -273,7 +283,7 @@ export default function DiveQuickDrawer({ creature, onClose, onSelectRelated }) 
                               slug: item.slug,
                               id: item.speciesId,
                               nameVi: item.name,
-                              nameEn: item.scientificName,
+                              nameEn: item.nameEn || item.scientificName,
                               sciName: item.scientificName,
                               image: item.image,
                               redList: item.redList,
@@ -281,7 +291,7 @@ export default function DiveQuickDrawer({ creature, onClose, onSelectRelated }) 
                             })
                           }
                         >
-                          <span>{item.name}</span>
+                          <span>{isEn ? item.nameEn || item.scientificName || item.name : item.name}</span>
                           <ArrowRight size={11} />
                         </button>
                       ))}
@@ -305,7 +315,7 @@ export default function DiveQuickDrawer({ creature, onClose, onSelectRelated }) 
                               slug: item.slug,
                               id: item.speciesId,
                               nameVi: item.name,
-                              nameEn: item.scientificName,
+                              nameEn: item.nameEn || item.scientificName,
                               sciName: item.scientificName,
                               image: item.image,
                               redList: item.redList,
@@ -313,7 +323,7 @@ export default function DiveQuickDrawer({ creature, onClose, onSelectRelated }) 
                             })
                           }
                         >
-                          <span>{item.name}</span>
+                          <span>{isEn ? item.nameEn || item.scientificName || item.name : item.name}</span>
                           <ArrowRight size={11} />
                         </button>
                       ))}
@@ -337,7 +347,7 @@ export default function DiveQuickDrawer({ creature, onClose, onSelectRelated }) 
                               slug: item.slug,
                               id: item.speciesId,
                               nameVi: item.name,
-                              nameEn: item.scientificName,
+                              nameEn: item.nameEn || item.scientificName,
                               sciName: item.scientificName,
                               image: item.image,
                               redList: item.redList,
@@ -345,7 +355,7 @@ export default function DiveQuickDrawer({ creature, onClose, onSelectRelated }) 
                             })
                           }
                         >
-                          <span>{item.name}</span>
+                          <span>{isEn ? item.nameEn || item.scientificName || item.name : item.name}</span>
                           <ArrowRight size={11} />
                         </button>
                       ))}

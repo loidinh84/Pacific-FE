@@ -227,7 +227,7 @@ export default function News() {
                 <AlertCircle size={28} />
               </div>
               <h3 className="text-base font-bold text-[#0f172a] mb-2">
-                Không thể tải dữ liệu tin tức
+                {language === "en" ? "Unable to load news data" : "Không thể tải dữ liệu tin tức"}
               </h3>
               <p className="text-xs text-[#334155] mb-6">{error}</p>
               <button
@@ -238,7 +238,7 @@ export default function News() {
                 className="px-5 py-2.5 rounded-xl bg-sky-600/10 hover:bg-cyan-500/30 text-[#0284c7] border border-sky-600/25 font-bold text-xs inline-flex items-center gap-2 transition-all cursor-pointer"
               >
                 <RefreshCw size={14} />
-                <span>Thử lại</span>
+                <span>{language === "en" ? "Try again" : "Thử lại"}</span>
               </button>
             </div>
           )}
@@ -273,7 +273,9 @@ export default function News() {
                 {t("news.noResults")}
               </h3>
               <p className="text-xs text-[#475569] mb-6">
-                Hãy thử đổi từ khóa tìm kiếm hoặc bỏ chọn các bộ lọc để xem bài viết khác.
+                {language === "en"
+                  ? "Try changing your search keyword or clearing active filters to view other articles."
+                  : "Hãy thử đổi từ khóa tìm kiếm hoặc bỏ chọn các bộ lọc để xem bài viết khác."}
               </p>
               <button
                 onClick={handleResetFilters}
@@ -305,7 +307,7 @@ export default function News() {
                     {isLoadingMore ? (
                       <>
                         <Loader2 size={16} className="animate-spin" />
-                        <span>Đang tải thêm...</span>
+                        <span>{language === "en" ? "Loading more..." : "Đang tải thêm..."}</span>
                       </>
                     ) : (
                       <span>{t("news.loadMore")}</span>

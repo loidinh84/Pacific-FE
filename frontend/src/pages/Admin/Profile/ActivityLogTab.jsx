@@ -123,7 +123,7 @@ export default function ActivityLogTab({ isDark = true }) {
           </div>
           <p className="text-xs sm:text-sm text-cyan-200/70 mt-1">
             {isEn
-              ? `${pagination.total} administrative actions recorded (automatic log)`
+              ? `${pagination.total} administrative ${pagination.total === 1 ? "action" : "actions"} recorded (automatic log)`
               : `${pagination.total} thao tác quản trị được hệ thống tự động ghi nhận`}
           </p>
         </div>
@@ -133,6 +133,7 @@ export default function ActivityLogTab({ isDark = true }) {
           type="button"
           onClick={() => loadActivities(pagination.page)}
           disabled={isLoading}
+          title={isEn ? "Refresh activity log" : "Làm mới lịch sử"}
           className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-[#17244c] hover:bg-[#1e2f60] border border-white/20 transition-all cursor-pointer shrink-0 disabled:opacity-50"
         >
           <RefreshCw size={14} className={isLoading ? "animate-spin text-cyan-400" : ""} />
@@ -227,6 +228,7 @@ export default function ActivityLogTab({ isDark = true }) {
               type="button"
               disabled={pagination.page <= 1 || isLoading}
               onClick={() => handlePageChange(pagination.page - 1)}
+              title={isEn ? "Previous page" : "Trang trước"}
               className="p-2 rounded-lg border border-white/15 hover:bg-white/10 text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
               <ChevronLeft size={16} />
@@ -235,6 +237,7 @@ export default function ActivityLogTab({ isDark = true }) {
               type="button"
               disabled={pagination.page >= pagination.totalPages || isLoading}
               onClick={() => handlePageChange(pagination.page + 1)}
+              title={isEn ? "Next page" : "Trang sau"}
               className="p-2 rounded-lg border border-white/15 hover:bg-white/10 text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
               <ChevronRight size={16} />

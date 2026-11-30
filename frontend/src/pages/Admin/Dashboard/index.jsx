@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "../../../hooks/useTheme";
+import { useLanguage } from "../../../hooks/useLanguage";
 import { useToast } from "../../../hooks/useToast";
 import ToastContainer from "../../../hooks/ToastContainer";
 import { clearStoredAuth } from "../../../utils/auth";
@@ -36,6 +37,8 @@ import CustomSelect from "./components/CustomSelect";
 export default function AdminDashboard() {
   const navigate = useNavigate();
   const { isDark } = useTheme();
+  const { language } = useLanguage();
+  const isEn = language === "en";
   const { toasts, showToast, removeToast } = useToast();
 
   const [days, setDays] = useState(7);
@@ -63,21 +66,29 @@ export default function AdminDashboard() {
         if (res?.success && res?.data) {
           setDashboardData(res.data);
           if (isManualRefresh) {
-            showToast("Đã cập nhật dữ liệu thống kê mới nhất!", "success");
+            showToast(
+              isEn
+                ? "Analytics data refreshed!"
+                : "Đã cập nhật dữ liệu thống kê mới nhất!",
+              "success"
+            );
           }
         }
       } catch (err) {
         if (err?.response?.status === 401 || err?.response?.status === 403) {
           setAuthError(true);
         } else {
-          showToast("Không thể tải dữ liệu thống kê.", "error");
+          showToast(
+            isEn ? "Unable to load analytics data." : "Không thể tải dữ liệu thống kê.",
+            "error"
+          );
         }
       } finally {
         setIsLoading(false);
         setIsRefreshing(false);
       }
     },
-    [showToast],
+    [showToast, isEn],
   );
 
   useEffect(() => {
@@ -105,16 +116,16 @@ export default function AdminDashboard() {
               isDark ? "text-white" : "text-slate-900"
             }`}
           >
-            Tổng quan hệ thống
+            {isEn ? "System Overview" : "Tổng quan hệ thống"}
           </h1>
         </div>
 
         <div className="flex items-center gap-2.5">
           <CustomSelect
             options={[
-              { value: "7", label: "7 ngày qua" },
-              { value: "14", label: "14 ngày qua" },
-              { value: "30", label: "30 ngày qua" },
+              { value: "7", label: isEn ? "Last 7 days" : "7 ngày qua" },
+              { value: "14", label: isEn ? "Last 14 days" : "14 ngày qua" },
+              { value: "30", label: isEn ? "Last 30 days" : "30 ngày qua" },
             ]}
             value={String(days)}
             onChange={(val) => setDays(Number(val))}
@@ -131,13 +142,21 @@ export default function AdminDashboard() {
                 ? "bg-[#162040] hover:bg-[#1e2c56] border-white/10 text-white"
                 : "bg-white hover:bg-slate-50 border-slate-200 text-slate-700"
             }`}
-            title="Làm mới toàn bộ số liệu"
+            title={isEn ? "Refresh all metrics" : "Làm mới toàn bộ số liệu"}
           >
             <RefreshCw
               size={14}
               className={isRefreshing ? "animate-spin text-cyan-400" : ""}
             />
-            <span>{isRefreshing ? "Đang tải..." : "Làm mới"}</span>
+            <span>
+              {isRefreshing
+                ? isEn
+                  ? "Loading..."
+                  : "Đang tải..."
+                : isEn
+                ? "Refresh"
+                : "Làm mới"}
+            </span>
           </button>
         </div>
       </div>
@@ -154,8 +173,9 @@ export default function AdminDashboard() {
           <div className="flex items-center gap-3">
             <AlertTriangle className="text-amber-400 shrink-0" size={20} />
             <p className="text-xs sm:text-sm font-medium">
-              Phiên đăng nhập hết hạn hoặc bạn không có quyền xem trang này. Vui
-              lòng đăng nhập lại.
+              {isEn
+                ? "Your session has expired or you do not have permission to view this page. Please sign in again."
+                : "Phiên đăng nhập hết hạn hoặc bạn không có quyền xem trang này. Vui lòng đăng nhập lại."}
             </p>
           </div>
           <button
@@ -166,7 +186,7 @@ export default function AdminDashboard() {
             className="flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition-all shrink-0 cursor-pointer"
           >
             <LogIn size={14} />
-            <span>Đăng nhập lại</span>
+            <span>{isEn ? "Sign in again" : "Đăng nhập lại"}</span>
           </button>
         </div>
       )}
@@ -176,49 +196,57 @@ export default function AdminDashboard() {
         <h2
           className={`text-sm font-semibold ${isDark ? "text-slate-300" : "text-slate-700"}`}
         >
-          Tài khoản người dùng
+          {isEn ? "User Accounts" : "Tài khoản người dùng"}
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard
-            title="Tổng tài khoản"
+            title={isEn ? "Total Accounts" : "Tổng tài khoản"}
             value={users?.totalUsers}
             icon={Users}
             iconColor="cyan"
             trend={users?.userGrowth}
-            trendLabel="so với tuần trước"
+            trendLabel={isEn ? "vs last week" : "so với tuần trước"}
             isDark={isDark}
             isLoading={isLoading}
           />
           <StatCard
-            title="Đang hoạt động"
+            title={isEn ? "Active" : "Đang hoạt động"}
             value={users?.activeUsers}
             icon={UserCheck}
             iconColor="emerald"
-            badge="Hoạt động"
+            badge={isEn ? "Active" : "Hoạt động"}
             badgeColor="success"
-            subtext="Tài khoản đã xác thực"
+            subtext={isEn ? "Verified accounts" : "Tài khoản đã xác thực"}
             isDark={isDark}
             isLoading={isLoading}
           />
           <StatCard
-            title="Chờ xác thực"
+            title={isEn ? "Pending Verification" : "Chờ xác thực"}
             value={users?.pendingUsers}
             icon={UserPlus}
             iconColor="amber"
-            badge="Chờ duyệt"
+            badge={isEn ? "Pending" : "Chờ duyệt"}
             badgeColor="warning"
-            subtext="Đăng ký chưa xác minh"
+            subtext={isEn ? "Unverified registrations" : "Đăng ký chưa xác minh"}
             isDark={isDark}
             isLoading={isLoading}
           />
           <StatCard
-            title="Tài khoản bị khóa"
+            title={isEn ? "Locked Accounts" : "Tài khoản bị khóa"}
             value={users?.lockedUsers}
             icon={UserX}
             iconColor="rose"
-            badge={users?.lockedUsers > 0 ? "Cần lưu ý" : "Bình thường"}
+            badge={
+              users?.lockedUsers > 0
+                ? isEn
+                  ? "Attention"
+                  : "Cần lưu ý"
+                : isEn
+                ? "Normal"
+                : "Bình thường"
+            }
             badgeColor={users?.lockedUsers > 0 ? "danger" : "neutral"}
-            subtext="Vi phạm hoặc tạm khóa"
+            subtext={isEn ? "Policy violations or suspended" : "Vi phạm hoặc tạm khóa"}
             isDark={isDark}
             isLoading={isLoading}
           />
@@ -230,52 +258,52 @@ export default function AdminDashboard() {
         <h2
           className={`text-sm font-semibold ${isDark ? "text-slate-300" : "text-slate-700"}`}
         >
-          Nội dung & Lượt tương tác
+          {isEn ? "Content & Engagement" : "Nội dung & Lượt tương tác"}
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
           <StatCard
-            title="Tổng sinh vật"
+            title={isEn ? "Total Species" : "Tổng sinh vật"}
             value={contentAndView?.totalSpecies}
             icon={Fish}
             iconColor="blue"
-            subtext="Sinh vật trong cơ sở dữ liệu"
+            subtext={isEn ? "Species in database" : "Sinh vật trong cơ sở dữ liệu"}
             isDark={isDark}
             isLoading={isLoading}
           />
           <StatCard
-            title="Bài viết & Tin tức"
+            title={isEn ? "News & Articles" : "Bài viết & Tin tức"}
             value={contentAndView?.totalNews}
             icon={Newspaper}
             iconColor="emerald"
-            subtext="Bài viết & thông tin khoa học"
+            subtext={isEn ? "Articles & science briefs" : "Bài viết & thông tin khoa học"}
             isDark={isDark}
             isLoading={isLoading}
           />
           <StatCard
-            title="Lượt xem chi tiết"
+            title={isEn ? "Species Views" : "Lượt xem chi tiết"}
             value={contentAndView?.totalViews}
             icon={Eye}
             iconColor="cyan"
             trend={contentAndView?.viewGrowth}
-            trendLabel="so với tuần trước"
+            trendLabel={isEn ? "vs last week" : "so với tuần trước"}
             isDark={isDark}
             isLoading={isLoading}
           />
           <StatCard
-            title="Lượt tìm kiếm"
+            title={isEn ? "Searches" : "Lượt tìm kiếm"}
             value={contentAndView?.totalSearches}
             icon={Search}
             iconColor="purple"
-            subtext="Nhật ký tìm kiếm từ người dùng"
+            subtext={isEn ? "User search query logs" : "Nhật ký tìm kiếm từ người dùng"}
             isDark={isDark}
             isLoading={isLoading}
           />
           <StatCard
-            title="Được sưu tập"
+            title={isEn ? "Favorites" : "Được sưu tập"}
             value={contentAndView?.totalFavorites}
             icon={Heart}
             iconColor="rose"
-            subtext="Tổng số lượt lưu yêu thích"
+            subtext={isEn ? "Total saved favorites" : "Tổng số lượt lưu yêu thích"}
             isDark={isDark}
             isLoading={isLoading}
           />
@@ -287,44 +315,52 @@ export default function AdminDashboard() {
         <h2
           className={`text-sm font-semibold ${isDark ? "text-slate-300" : "text-slate-700"}`}
         >
-          Bình luận & Báo cáo vi phạm
+          {isEn ? "Comments & Moderation" : "Bình luận & Báo cáo vi phạm"}
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard
-            title="Tổng bình luận"
+            title={isEn ? "Total Comments" : "Tổng bình luận"}
             value={comments?.totalComments}
             icon={MessageSquare}
             iconColor="indigo"
-            subtext="Tất cả thảo luận công khai"
+            subtext={isEn ? "All public discussions" : "Tất cả thảo luận công khai"}
             isDark={isDark}
             isLoading={isLoading}
           />
           <StatCard
-            title="Báo cáo vi phạm"
+            title={isEn ? "Violation Reports" : "Báo cáo vi phạm"}
             value={comments?.reportedComments}
             icon={AlertTriangle}
             iconColor="amber"
-            badge={comments?.reportedComments > 0 ? "Chờ duyệt" : "An toàn"}
+            badge={
+              comments?.reportedComments > 0
+                ? isEn
+                  ? "Pending"
+                  : "Chờ duyệt"
+                : isEn
+                ? "Safe"
+                : "An toàn"
+            }
             badgeColor={comments?.reportedComments > 0 ? "warning" : "success"}
-            subtext="Báo cáo cần xử lý"
+            subtext={isEn ? "Reports awaiting review" : "Báo cáo cần xử lý"}
             isDark={isDark}
             isLoading={isLoading}
           />
           <StatCard
-            title="Bình luận hôm nay"
+            title={isEn ? "Today's Comments" : "Bình luận hôm nay"}
             value={comments?.todayComments}
             icon={MessageCircle}
             iconColor="emerald"
-            subtext="Tương tác mới trong ngày"
+            subtext={isEn ? "New activity today" : "Tương tác mới trong ngày"}
             isDark={isDark}
             isLoading={isLoading}
           />
           <StatCard
-            title="Bình luận đã xóa"
+            title={isEn ? "Deleted Comments" : "Bình luận đã xóa"}
             value={comments?.deletedComments}
             icon={Trash2}
             iconColor="rose"
-            subtext="Nội dung đã gỡ bỏ"
+            subtext={isEn ? "Removed content" : "Nội dung đã gỡ bỏ"}
             isDark={isDark}
             isLoading={isLoading}
           />

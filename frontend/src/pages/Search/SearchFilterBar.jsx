@@ -100,7 +100,7 @@ export function SearchFilterBar({ selectedCategory, setSelectedCategory, sortBy,
               <button
                 onClick={scrollLeft}
                 className="hidden sm:flex absolute left-0 z-10 p-1.5 rounded-full liquid-glass-strong text-[#0f172a] hover:text-[#0284c7] transition-colors cursor-pointer shrink-0"
-                title="Lướt sang trái"
+                title={language === "en" ? "Scroll left" : "Lướt sang trái"}
               >
                 <ChevronLeft size={14} />
               </button>
@@ -149,7 +149,7 @@ export function SearchFilterBar({ selectedCategory, setSelectedCategory, sortBy,
               <button
                 onClick={scrollRight}
                 className="hidden sm:flex absolute right-0 z-10 p-1.5 rounded-full liquid-glass-strong text-[#0f172a] hover:text-[#0284c7] transition-colors cursor-pointer shrink-0"
-                title="Lướt sang phải"
+                title={language === "en" ? "Scroll right" : "Lướt sang phải"}
               >
                 <ChevronRight size={14} />
               </button>

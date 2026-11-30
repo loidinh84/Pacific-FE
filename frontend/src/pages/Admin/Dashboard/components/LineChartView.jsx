@@ -8,8 +8,9 @@ import {
   Tooltip,
 } from "recharts";
 import { Eye } from "lucide-react";
+import { useLanguage } from "../../../../hooks/useLanguage";
 
-function CustomLineTooltip({ active, payload, label, isDark }) {
+function CustomLineTooltip({ active, payload, label, isDark, isEn }) {
   if (active && payload && payload.length) {
     return (
       <div
@@ -20,12 +21,13 @@ function CustomLineTooltip({ active, payload, label, isDark }) {
         }`}
       >
         <p className="font-semibold text-slate-400 mb-1">
-          Ngày: {payload[0]?.payload?.date || label}
+          {isEn ? "Date:" : "Ngày:"} {payload[0]?.payload?.date || label}
         </p>
         <div className="flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-cyan-400" />
           <span className="font-bold text-cyan-400">
-            {payload[0].value.toLocaleString("vi-VN")} lượt xem
+            {payload[0].value.toLocaleString(isEn ? "en-US" : "vi-VN")}{" "}
+            {isEn ? "views" : "lượt xem"}
           </span>
         </div>
       </div>
@@ -40,6 +42,8 @@ export default function LineChartView({
   isLoading = false,
   days = 7,
 }) {
+  const { language } = useLanguage();
+  const isEn = language === "en";
   const total = data.reduce((acc, curr) => acc + (curr.count || 0), 0);
 
   return (
@@ -53,19 +57,19 @@ export default function LineChartView({
           <div className="flex items-center gap-2">
             <Eye size={18} className="text-cyan-400" />
             <h3 className={`text-base font-bold font-heading ${isDark ? "text-white" : "text-slate-900"}`}>
-              Lượt xem chi tiết ({days} ngày qua)
+              {isEn ? `Species Views (Last ${days} days)` : `Lượt xem chi tiết (${days} ngày qua)`}
             </h3>
           </div>
           <p className={`text-xs mt-0.5 ${isDark ? "text-slate-400" : "text-slate-500"}`}>
-            Xu hướng truy cập các trang sinh vật đại dương
+            {isEn ? "Traffic trend across marine species pages" : "Xu hướng truy cập các trang sinh vật đại dương"}
           </p>
         </div>
         <div className="text-right">
           <span className={`text-xl font-extrabold font-heading ${isDark ? "text-cyan-400" : "text-cyan-600"}`}>
-            {total.toLocaleString("vi-VN")}
+            {total.toLocaleString(isEn ? "en-US" : "vi-VN")}
           </span>
           <span className={`block text-[11px] ${isDark ? "text-slate-400" : "text-slate-500"}`}>
-            Tổng lượt
+            {isEn ? "Total views" : "Tổng lượt"}
           </span>
         </div>
       </div>
@@ -77,7 +81,9 @@ export default function LineChartView({
           </div>
         ) : !data.length ? (
           <div className="h-full w-full flex items-center justify-center text-xs text-slate-400">
-            Chưa có dữ liệu lượt xem trong khoảng thời gian này
+            {isEn
+              ? "No view data recorded in this period"
+              : "Chưa có dữ liệu lượt xem trong khoảng thời gian này"}
           </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
@@ -105,7 +111,7 @@ export default function LineChartView({
                 axisLine={false}
                 tick={{ fill: isDark ? "#94a3b8" : "#64748b", fontSize: 11 }}
               />
-              <Tooltip content={(props) => <CustomLineTooltip {...props} isDark={isDark} />} />
+              <Tooltip content={(props) => <CustomLineTooltip {...props} isDark={isDark} isEn={isEn} />} />
               <Area
                 type="monotone"
                 dataKey="count"

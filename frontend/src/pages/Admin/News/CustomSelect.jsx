@@ -1,15 +1,19 @@
 import { useState, useRef, useEffect } from "react";
 import { ChevronDown, Check } from "lucide-react";
+import { useLanguage } from "../../../hooks/useLanguage";
 
 export default function CustomSelect({
   options = [],
   value,
   onChange,
   isDark,
-  placeholder = "Chọn...",
+  placeholder,
   className = "",
   size = "md",
 }) {
+  const { language } = useLanguage();
+  const isEn = language === "en";
+  const resolvedPlaceholder = placeholder ?? (isEn ? "Select..." : "Chọn...");
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef(null);
 
@@ -46,7 +50,7 @@ export default function CustomSelect({
       >
         <span className="truncate flex items-center gap-1.5">
           {selectedOption?.icon && <selectedOption.icon size={13} className="shrink-0 text-amber-400" />}
-          <span>{selectedOption?.label || placeholder}</span>
+          <span>{selectedOption?.label || resolvedPlaceholder}</span>
         </span>
         <ChevronDown
           size={14}

@@ -17,6 +17,11 @@ import {
 import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
 import { useLanguage } from "../../hooks/useLanguage";
+import {
+  getLocalizedCategory,
+  localizeEastSeaZone,
+  formatConservationLabel,
+} from "../../utils/speciesFormatters";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -210,14 +215,29 @@ export default function OceanMap() {
       const redListColor = RED_LIST_COLORS[creature.redList || "LC"] || "#10b981";
       const creatureName = escapeHtml(isEn ? creature.nameEn : creature.nameVi);
       const sciName = escapeHtml(creature.sciName);
-      const groupName = escapeHtml(creature.groupName || (isEn ? "Marine Species" : "Sinh vật biển"));
-      const coordDec = escapeHtml(
-        creature.coordDecimal || `${creature.lat.toFixed(3)}° B, ${creature.lng.toFixed(3)}° Đ`
+      const groupName = escapeHtml(
+        getLocalizedCategory(creature.groupName, isEn ? "en" : "vi")
       );
-      const coordText = creature.coordText ? escapeHtml(creature.coordText) : "";
-      const zoneNameVi = escapeHtml(creature.zoneNameVi);
+      const coordDec = escapeHtml(
+        isEn
+          ? creature.coordDecimalEn ||
+              `${creature.lat.toFixed(3)}° N, ${creature.lng.toFixed(3)}° E`
+          : creature.coordDecimal ||
+              `${creature.lat.toFixed(3)}° B, ${creature.lng.toFixed(3)}° Đ`
+      );
+      const coordText =
+        !isEn && creature.coordText ? escapeHtml(creature.coordText) : "";
+      const zoneNameVi = escapeHtml(
+        localizeEastSeaZone(creature.zoneNameVi, isEn ? "en" : "vi")
+      );
       const depth = escapeHtml(creature.depth);
-      const conservationName = escapeHtml(creature.conservationName || creature.redList || "LC");
+      const conservationName = escapeHtml(
+        formatConservationLabel(
+          { code: creature.redList, name: creature.conservationName },
+          creature.redList,
+          isEn ? "en" : "vi"
+        )
+      );
       const imgSrc = escapeHtml(creature.image || clownfishFallbackImg);
       const slug = encodeURIComponent(creature.slug || creature.id);
 
@@ -1248,12 +1268,14 @@ export default function OceanMap() {
                             <div className="flex items-center justify-between text-xs font-semibold leading-tight">
                               <span className="truncate">{isEn ? c.nameEn : c.nameVi}</span>
                               <span className="text-[10px] text-[#0277bd] font-mono tabular-nums ml-2 flex-shrink-0">
-                                {c.coordDecimal}
+                                {isEn ? c.coordDecimalEn || `${c.lat.toFixed(3)}° N, ${c.lng.toFixed(3)}° E` : c.coordDecimal}
                               </span>
                             </div>
                             <div className="flex items-center justify-between text-[11px] text-[#475569]">
                               <span className="italic truncate">{c.sciName}</span>
-                              <span className="text-[10px] text-[#475569] truncate ml-1">{c.zoneNameVi}</span>
+                              <span className="text-[10px] text-[#475569] truncate ml-1">
+                                {localizeEastSeaZone(c.zoneNameVi, isEn ? "en" : "vi")}
+                              </span>
                             </div>
                           </div>
                         </button>
@@ -1317,7 +1339,7 @@ export default function OceanMap() {
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-[#0284c7]" />
                   <h3 className="text-xs sm:text-sm font-semibold text-[#0f172a]">
-                    {activeCluster.name}
+                    {localizeEastSeaZone(activeCluster.name, isEn ? "en" : "vi")}
                   </h3>
                 </div>
                 <div className="flex items-center gap-2">
@@ -1382,7 +1404,7 @@ export default function OceanMap() {
                         {sp.sciName}
                       </div>
                       <div className="text-[10px] text-[#0277bd] font-mono tabular-nums mt-0.5 truncate">
-                        {sp.coordDecimal}
+                        {isEn ? sp.coordDecimalEn || `${sp.lat.toFixed(3)}° N, ${sp.lng.toFixed(3)}° E` : sp.coordDecimal}
                       </div>
                     </div>
                   </div>
